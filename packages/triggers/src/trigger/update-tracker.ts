@@ -35,7 +35,7 @@ import {
 	type TaskPayload,
 } from "@trigger.dev/sdk";
 import { eq, sql } from "drizzle-orm";
-import { chunk, uniq, uniqBy, zip } from "es-toolkit";
+import { uniq, uniqBy, zip } from "es-toolkit";
 import { pick } from "es-toolkit/fp";
 import z from "zod";
 
@@ -56,6 +56,8 @@ export const updateTracker = schedules.task({
 			metadata.set("hash.update", hashes);
 			await redis().hset(GBP.responses, hashes);
 		}
+
+		await metadata.flush();
 	},
 
 	run: async ({ timestamp }, { ctx }) => {
@@ -133,7 +135,7 @@ export const updateTracker = schedules.task({
 			const hash = GBP.hash.ranking(reference);
 			if (ranking.response.hash === hashes?.[hash.full]) {
 				references.splice(references.indexOf(reference), 1);
-				await tags.add(`${reference.type}_skip`);
+				await tags.add(`${reference.type}_unchanged`);
 				continue;
 			}
 
@@ -249,6 +251,7 @@ export const updateTracker = schedules.task({
 			}
 
 			if (values.length > 0) top.push({ snapshot, values, sessions });
+			else await tags.add(`${reference.type}_noop`);
 		}
 		if (top.length === 0) return;
 
@@ -285,24 +288,31 @@ export const updateTracker = schedules.task({
 							uid: sql.raw(`excluded.${trackerSnapshotsTop.uid.name}`),
 						},
 					})
-					.returning({ id: trackerSnapshotsTop.id }),
+					.returning({ id: trackerSnapshotsTop.id, snapshotId: trackerSnapshotsTop.snapshotId }),
 			] as const;
 
-		metadata.set(
-			"upsert",
-			zip(top.map(pick(["values"])), references.map(pick(["snapshots"]))) as never,
-		);
+		// metadata.set(
+		// 	"upsert",
+		// 	zip(top.map(pick(["values"])), references.map(pick(["snapshots"]))) as never,
+		// );
 		const results = await db().batch(top.flatMap(upsert) as [...ReturnType<typeof upsert>]);
 
-		await db()
-			.insert(trackerSnapshotsToTop)
-			.values(
-				chunk(results, 3).flatMap((result) => {
-					type R<I extends 0 | 2> = Awaited<ReturnType<typeof upsert>[I]>;
-					const [snapshot] = result[0] as R<0>;
-					return (result[2] as R<2>).map(({ id }) => ({ snapshotId: snapshot.id, topId: id }));
-				}),
-			);
+		let inserted = 0;
+		const junctions = [] as (typeof trackerSnapshotsToTop.$inferInsert)[];
+		for (let idx = 0; idx < results.length; idx += 3) {
+			type R<I extends 0 | 2> = Awaited<ReturnType<typeof upsert>[I]>;
+			const [snapshot] = results[idx] as R<0>;
+			const upserted = results[idx + 2] as R<2>;
+			for (let jdx = 0; jdx < upserted.length; jdx += 1) {
+				const value = upserted[jdx];
+				junctions.push({ snapshotId: snapshot.id, topId: value.id });
+				if (value.snapshotId === snapshot.id) inserted += 1;
+			}
+		}
+
+		await tags.add(`insert_${inserted}`);
+		// metadata.set("upsert.results", chunk(results, 3).map(pick([0, 2])) as never);
+		await db().insert(trackerSnapshotsToTop).values(junctions);
 		if (syncProfiles.length > 0)
 			await updateTrackerProfile.trigger({ version, users: syncProfiles });
 	},
