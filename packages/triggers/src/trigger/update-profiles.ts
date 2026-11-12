@@ -1,5 +1,3 @@
-import "zod/compile";
-import { dayjs } from "@hina-record/shared/date";
 import { db, GBP, redis } from "@hina-record/shared/db";
 import {
 	type NewProfileSnapshot,
@@ -55,8 +53,11 @@ export const updateProfiles = schedules.task({
 			value: uid.toString(),
 		}));
 
-		const now = dayjs(timestamp);
-		const today = now.startOf("day").toDate();
+		const now = timestamp.toTemporalInstant();
+		const today = now
+			.toZonedDateTimeISO("UTC")
+			.round({ smallestUnit: "day", roundingMode: "floor" })
+			.toInstant();
 		const previousSnapshots = await (async () => {
 			const ids = uids.map(({ latest }) => latest).filter((id) => typeof id === "number");
 			if (ids.length === 0) return;
@@ -81,9 +82,9 @@ export const updateProfiles = schedules.task({
 
 		await updateProfile.batchTrigger(
 			chunk(shuffle(uids), 100).map((uids, idx) => ({
-				options: { delay: now.add(idx * 3, "minutes").toDate() },
+				options: { delay: new Date(now.add({ minutes: idx * 3 }).epochMilliseconds) },
 				payload: {
-					today,
+					today: new Date(now.epochMilliseconds),
 					uids: uids.map(({ value }) => ({
 						value,
 						previous: previousSnapshots?.[value],
@@ -121,7 +122,9 @@ export const updateProfile = schemaTask({
 		});
 	},
 
-	run: async ({ uids, today, version }, { ctx }) => {
+	run: async (payload, { ctx }) => {
+		const today = payload.today.toTemporalInstant();
+		const { uids, version } = payload;
 		const credentials = ctx.task.credentials as GbpCredentials;
 		const hashes =
 			(await redis().hmget<Partial<Record<string, number>>>(

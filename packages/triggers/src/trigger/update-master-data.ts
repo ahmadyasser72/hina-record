@@ -1,5 +1,4 @@
 import { create, toJson } from "@bufbuild/protobuf";
-import { dayjs } from "@hina-record/shared/date";
 import { db, GBP, redis } from "@hina-record/shared/db";
 import { type Tracker, trackerReferences } from "@hina-record/shared/db/schema";
 import { TrackerProtoSchema, type TrackerType } from "@hina-record/shared/db/types";
@@ -12,6 +11,7 @@ import { AbortTaskRunError, metadata, schedules, tags } from "@trigger.dev/sdk";
 import { once } from "es-toolkit";
 import { pick } from "es-toolkit/fp";
 import { camelCase } from "es-toolkit/string";
+import { isAfter, isBefore, isSameMonth } from "temporal-fmt";
 
 import { bangDream, type GbpCredentials } from "#root/fetch.ts";
 
@@ -38,7 +38,7 @@ export const updateMasterData = schedules.task({
 			return;
 		}
 
-		const now = dayjs(timestamp);
+		const now = timestamp.toTemporalInstant().toZonedDateTimeISO("UTC");
 		const references = [] as Tracker.NewReference[];
 
 		const { masterEventMap, masterMusicList, masterMonthlyRankingList } = master.data;
@@ -54,12 +54,15 @@ export const updateMasterData = schedules.task({
 			medley: "masterMedleyEventMap",
 		} satisfies Record<Exclude<TrackerType, "monthly">, keyof SuiteMasterGetResponse>;
 
+		const toTemporalInstant = (t: string) =>
+			Temporal.Instant.fromEpochMilliseconds(Number(t)).toZonedDateTimeISO("UTC");
+
 		if (masterEventMap) {
 			for (const id in masterEventMap.entries) {
 				const event = masterEventMap.entries[id];
 
-				const [startAt, endAt] = [event.startAt, event.endAt].map(Number).map((t) => new Date(t));
-				if (now.isAfter(startAt)) continue;
+				const [startAt, endAt] = [event.startAt, event.endAt].map(toTemporalInstant);
+				if (isAfter(now, startAt)) continue;
 
 				const type = camelCase(event.type) as Exclude<TrackerType, "monthly">;
 				const data = create(TrackerMetadataSchema, {
@@ -93,8 +96,8 @@ export const updateMasterData = schedules.task({
 					kind: "event",
 					name: event.name,
 					type,
-					startAt,
-					endAt,
+					startAt: startAt.toInstant(),
+					endAt: endAt.toInstant(),
 					data,
 				});
 			}
@@ -102,17 +105,15 @@ export const updateMasterData = schedules.task({
 
 		if (masterMonthlyRankingList) {
 			for (const monthly of masterMonthlyRankingList.entries) {
-				const [startAt, endAt] = [monthly.startAt, monthly.endAt]
-					.map(Number)
-					.map((t) => new Date(t));
-				if (now.isSame(startAt, "month") && now.isBefore(startAt)) {
+				const [startAt, endAt] = [monthly.startAt, monthly.endAt].map(toTemporalInstant);
+				if (isSameMonth(now, startAt) && isBefore(now, startAt)) {
 					references.push({
 						id: monthly.id,
 						kind: "monthly",
 						name: monthly.name,
 						type: "monthly",
-						startAt,
-						endAt,
+						startAt: startAt.toInstant(),
+						endAt: endAt.toInstant(),
 						data: create(TrackerMetadataSchema, {
 							metadata: { case: "monthly", value: monthly },
 							rankingPath: `/monthlyranking/${monthly.id}/ranking`,

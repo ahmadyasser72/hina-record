@@ -1,5 +1,4 @@
 import { create, type MessageInitShape, toBinary } from "@bufbuild/protobuf";
-import { dayjs } from "@hina-record/shared/date";
 import { createId, db, GBP, redis } from "@hina-record/shared/db";
 import {
 	type Tracker,
@@ -61,8 +60,11 @@ export const updateTracker = schedules.task({
 	},
 
 	run: async ({ timestamp }, { ctx }) => {
-		const now = dayjs(timestamp).startOf("minute").add(1, "minute");
-		await wait.until({ date: now.toDate() });
+		const now = timestamp
+			.toTemporalInstant()
+			.round({ smallestUnit: "minute", roundingMode: "ceil" });
+		const delay = Temporal.Now.instant().until(now).seconds;
+		if (delay > 5) await wait.for({ seconds: delay });
 
 		const [version, maintenance] = await redis().mget<[string | null, true | null]>(
 			GBP.version,
@@ -72,10 +74,7 @@ export const updateTracker = schedules.task({
 
 		const references = await db().query.trackerReferences.findMany({
 			columns: { kind: true, id: true, type: true, name: true, data: true },
-			where: {
-				startAt: { lte: now.toDate() },
-				endAt: { gte: now.add(30, "minutes").toDate() },
-			},
+			where: { startAt: { lte: now }, endAt: { gte: now.add({ minutes: 30 }) } },
 			with: {
 				snapshots: {
 					columns: {},
@@ -91,7 +90,7 @@ export const updateTracker = schedules.task({
 							},
 							with: {
 								session: {
-									where: { endAt: { lte: now.add(30, "minutes").toDate() } },
+									where: { endAt: { lte: now.add({ minutes: 30 }) } },
 								},
 							},
 						},
@@ -145,7 +144,7 @@ export const updateTracker = schedules.task({
 				id: createId(),
 				trackerKind: reference.kind,
 				trackerId: reference.id,
-				timestamp: now.toDate(),
+				timestamp: now,
 				data: ranking.data,
 			});
 		}
@@ -187,15 +186,15 @@ export const updateTracker = schedules.task({
 						const session = previous?.session ?? {
 							id: createId(),
 							uid: user.uid,
-							startAt: now.toDate(),
-							endAt: now.toDate(),
+							startAt: now,
+							endAt: now,
 							points: 0,
 							games: 0,
 						};
 
 						session.points += pointGain;
 						session.games += 1;
-						session.endAt = now.toDate();
+						session.endAt = now;
 						sessions.push(session);
 						sessionId = session.id;
 					}

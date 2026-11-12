@@ -12,7 +12,7 @@ import { TrackerMetadataSchema } from "#root/gbp/gen/tracker_metadata_pb.ts";
 import { TrackerProfileSchema } from "#root/gbp/gen/tracker_profile_pb.ts";
 import { TrackerSnapshotSchema } from "#root/gbp/gen/tracker_snapshot_pb.ts";
 
-import { wrapProto } from "./proto";
+import { WrapProto, WrapTemporal } from "./custom";
 import type { TrackerKind, TrackerType } from "./tracker.types";
 
 export const trackerReferences = snakeCase.table(
@@ -22,10 +22,10 @@ export const trackerReferences = snakeCase.table(
 		id: integer().notNull(),
 		name: text().notNull(),
 		type: text().notNull().$type<TrackerType>(),
-		startAt: integer({ mode: "timestamp_ms" }).notNull(),
-		endAt: integer({ mode: "timestamp_ms" }).notNull(),
+		startAt: WrapTemporal().notNull(),
+		endAt: WrapTemporal().notNull(),
 
-		data: wrapProto(TrackerMetadataSchema)().notNull(),
+		data: WrapProto(TrackerMetadataSchema)().notNull(),
 	},
 	(t) => [
 		primaryKey({ columns: [t.kind, t.id] }),
@@ -40,8 +40,8 @@ export const trackerSnapshots = snakeCase.table(
 		trackerKind: text().notNull().$type<TrackerKind>(),
 		trackerId: integer().notNull(),
 
-		data: wrapProto(TrackerSnapshotSchema)(),
-		timestamp: integer({ mode: "timestamp_ms" }).notNull(),
+		data: WrapProto(TrackerSnapshotSchema)(),
+		timestamp: WrapTemporal().notNull(),
 	},
 	(t) => [
 		foreignKey({
@@ -67,7 +67,7 @@ export const trackerSnapshotsTop = snakeCase.table(
 		rank: integer().notNull(),
 		point: integer().notNull(),
 		pointGain: integer().notNull(),
-		timestamp: integer({ mode: "timestamp_ms" }).notNull(),
+		timestamp: WrapTemporal().notNull(),
 
 		profileId: text(),
 		sessionId: text(),
@@ -99,7 +99,7 @@ export const trackerSnapshotsTopProfiles = snakeCase.table(
 		id: text().primaryKey(),
 
 		uid: text().notNull(),
-		data: wrapProto(TrackerProfileSchema)().notNull(),
+		data: WrapProto(TrackerProfileSchema)().notNull(),
 		hash: integer().notNull(),
 	},
 	(t) => [unique().on(t.uid, t.hash)],
@@ -111,8 +111,8 @@ export const trackerSnapshotsTopSessions = snakeCase.table(
 		id: text().primaryKey(),
 
 		uid: text().notNull(),
-		startAt: integer({ mode: "timestamp_ms" }).notNull(),
-		endAt: integer({ mode: "timestamp_ms" }).notNull(),
+		startAt: WrapTemporal().notNull(),
+		endAt: WrapTemporal().notNull(),
 		points: integer().notNull(),
 		games: integer().notNull(),
 	},

@@ -14,6 +14,8 @@
 		"@trigger.dev/sdk": "4.8.4",
 		"drizzle-orm": "1.0.0-rc.5-ab785fc",
 		"es-toolkit": "1.53.2",
+		"temporal-fmt": "0.9.82",
+		"temporal-polyfill": "1.0.8",
 		"xxhash-wasm": "1.1.0",
 		"zod": "4.6.7"
 	},

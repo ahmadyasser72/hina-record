@@ -2,6 +2,7 @@ import { foreignKey, index, integer, snakeCase, text, unique } from "drizzle-orm
 
 import { UserProfileSchema } from "#root/gbp/gen/profile_pb.ts";
 
+import { WrapProto, WrapTemporal } from "./custom";
 import type {
 	DeckRating,
 	GbpBand,
@@ -10,14 +11,13 @@ import type {
 	MusicClear,
 	MusicDifficulty,
 } from "./profile.types";
-import { wrapProto } from "./proto";
 
 export const profileSnapshots = snakeCase.table(
 	"profile_snapshots",
 	{
 		id: integer().primaryKey({ autoIncrement: true }),
 		uid: text().notNull(),
-		timestamp: integer({ mode: "timestamp_ms" }).notNull(),
+		timestamp: WrapTemporal().notNull(),
 		previousId: integer().unique(),
 
 		username: text().notNull(),
@@ -35,7 +35,7 @@ export const profileSnapshots = snakeCase.table(
 		stageChallenge: text({ mode: "json" }).$type<Record<number, number>>(),
 		musicClear: text({ mode: "json" }).$type<Record<MusicDifficulty, MusicClear>>(),
 
-		data: wrapProto(UserProfileSchema)().notNull(),
+		data: WrapProto(UserProfileSchema)().notNull(),
 	},
 	(t) => [
 		unique().on(t.timestamp, t.uid),
@@ -65,7 +65,7 @@ export const profileSnapshotChanges = snakeCase.table(
 		id: integer().primaryKey({ autoIncrement: true }),
 
 		uid: text().notNull(),
-		timestamp: integer({ mode: "timestamp_ms" }).notNull(),
+		timestamp: WrapTemporal().notNull(),
 		value: text().notNull().$type<SnapshotChange>(),
 	},
 	(t) => [

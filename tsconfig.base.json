@@ -4,7 +4,7 @@
 		"allowJs": true,
 		"jsx": "react-jsx",
 		// Environment setup & latest features
-		"lib": ["ESNext"],
+		"lib": ["esnext"],
 		"module": "Preserve",
 		"moduleDetection": "force",
 
@@ -25,7 +25,7 @@
 		"strict": true,
 		"target": "ESNext",
 
-		"types": ["node", "bun"],
+		"types": ["node", "bun", "temporal-polyfill/types/global"],
 		"verbatimModuleSyntax": true
 	}
 }

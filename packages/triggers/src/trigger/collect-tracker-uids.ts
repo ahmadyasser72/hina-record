@@ -1,4 +1,3 @@
-import { dayjs } from "@hina-record/shared/date";
 import { db, GBP, redis } from "@hina-record/shared/db";
 import type { RankingUserList } from "@hina-record/shared/gbp/gen/tracker_ranking_pb";
 import { schedules, tags } from "@trigger.dev/sdk";
@@ -10,17 +9,16 @@ export const collectTracker = schedules.task({
 	retry: { maxAttempts: 1 },
 
 	run: async ({ timestamp }) => {
-		const now = dayjs(timestamp).startOf("hour").add(1, "hour");
+		const now = timestamp
+			.toTemporalInstant()
+			.round({ smallestUnit: "minute", roundingMode: "ceil" });
 		const references = await db().query.trackerReferences.findMany({
 			columns: {},
-			where: {
-				startAt: { lte: now.toDate() },
-				endAt: { gte: now.add(30, "minutes").toDate() },
-			},
+			where: { startAt: { lte: now }, endAt: { gte: now.add({ minutes: 30 }) } },
 			with: {
 				snapshots: {
 					columns: { data: true },
-					where: { timestamp: { gte: now.subtract(1, "hour").toDate() } },
+					where: { timestamp: { gte: now.subtract({ hours: 1 }) } },
 					orderBy: { id: "desc" },
 				},
 			},

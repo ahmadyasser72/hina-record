@@ -17,11 +17,10 @@
 		"@bufbuild/protobuf": "2.17.0",
 		"@libsql/client": "0.18.0",
 		"@upstash/redis": "1.41.0",
-		"base-unicode": "1.0.0",
-		"dayjs": "1.11.23",
 		"drizzle-orm": "1.0.0-rc.5-ab785fc",
 		"es-toolkit": "1.53.2",
 		"nope-id": "1.4.2",
+		"temporal-polyfill": "1.0.8",
 		"xxhash-wasm": "1.1.0"
 	},
 	"devDependencies": {

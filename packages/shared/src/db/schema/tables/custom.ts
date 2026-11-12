@@ -2,8 +2,9 @@ import { zstdCompressSync, zstdDecompressSync } from "node:zlib";
 
 import { type DescMessage, fromBinary, type MessageShape, toBinary } from "@bufbuild/protobuf";
 import { customType } from "drizzle-orm/sqlite-core";
+import { Temporal } from "temporal-polyfill/full";
 
-export const wrapProto = <Desc extends DescMessage>(schema: Desc) =>
+export const WrapProto = <Desc extends DescMessage>(schema: Desc) =>
 	customType<{
 		data: MessageShape<Desc>;
 		driverData: Buffer;
@@ -30,3 +31,9 @@ export const wrapProto = <Desc extends DescMessage>(schema: Desc) =>
 			return zstdCompressSync(buffer);
 		},
 	});
+
+export const WrapTemporal = customType<{ data: Temporal.Instant; driverData: number }>({
+	dataType: () => "integer",
+	fromDriver: (value) => Temporal.Instant.fromEpochMilliseconds(value),
+	toDriver: (value) => value.epochMilliseconds,
+});
