@@ -9,7 +9,7 @@ import {
 	trackerSnapshotsToTop,
 } from "@hina-record/shared/db/schema";
 import { GbpBandByCharacter, type GbpCharacter } from "@hina-record/shared/db/schema/types";
-import type { UserProfile } from "@hina-record/shared/gbp/gen/profile_pb";
+import { UserSituationListSchema, type UserProfile } from "@hina-record/shared/gbp/gen/profile_pb";
 import type {
 	MasterAreaItem,
 	MasterCharacterSituation,
@@ -215,13 +215,13 @@ export const updateTracker = schedules.task({
 						timestamp: snapshot.timestamp,
 					};
 
-					if ((!value.profileId || pointGain > 0) && user.userSituationList) {
+					if ((!previous || pointGain > 0) && user.userSituationList) {
 						const key = hash.userDeck(user.uid);
-						const deckHash = xxhash.h32(
-							user.userSituationList.entries.flatMap(Object.values).join(","),
+						const deckHash = xxhash.h32Raw(
+							toBinary(UserSituationListSchema, user.userSituationList),
 						);
 
-						if (hashes?.[key] !== deckHash) {
+						if (!value.profileId || hashes?.[key] !== deckHash) {
 							value.profileId = null;
 							syncProfiles.push({
 								top: value.id,
