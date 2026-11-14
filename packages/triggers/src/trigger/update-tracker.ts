@@ -74,7 +74,7 @@ export const updateTracker = schedules.task({
 
 		const references = await db().query.trackerReferences.findMany({
 			columns: { kind: true, id: true, type: true, name: true, data: true },
-			where: { startAt: { lte: now }, endAt: { gte: now.add({ minutes: 30 }) } },
+			where: { startAt: { lte: now }, endAt: { gte: now.subtract({ minutes: 30 }) } },
 			with: {
 				snapshots: {
 					columns: {},
@@ -90,7 +90,7 @@ export const updateTracker = schedules.task({
 							},
 							with: {
 								session: {
-									where: { endAt: { lte: now.add({ minutes: 30 }) } },
+									where: { endAt: { gte: now.subtract({ minutes: 30 }) } },
 								},
 							},
 						},
