@@ -83,10 +83,13 @@ export const updateTracker = schedules.task({
 					with: {
 						top: {
 							columns: {
+								id: true,
 								musicId: true,
 								uid: true,
 								point: true,
+								pointGain: true,
 								profileId: true,
+								lastPlayed: true,
 							},
 							with: {
 								session: {
@@ -199,6 +202,11 @@ export const updateTracker = schedules.task({
 						sessionId = session.id;
 					}
 
+					let lastPlayed: Tracker.NewSnapshotTop["lastPlayed"];
+					if (pointGain > 0) lastPlayed = null;
+					else if (previous && previous.pointGain > 0) lastPlayed = previous.id;
+					else lastPlayed = previous?.lastPlayed;
+
 					const value: Tracker.NewSnapshotTop = {
 						id: createId(),
 						trackerKind: reference.kind,
@@ -213,6 +221,7 @@ export const updateTracker = schedules.task({
 						profileId: previous?.profileId,
 						sessionId,
 						timestamp: snapshot.timestamp,
+						lastPlayed,
 					};
 
 					if ((!previous || pointGain > 0) && user.userSituationList) {

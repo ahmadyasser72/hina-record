@@ -71,6 +71,7 @@ export const trackerSnapshotsTop = snakeCase.table(
 
 		profileId: text(),
 		sessionId: text(),
+		lastPlayed: text(),
 	},
 	(t) => [
 		foreignKey({
@@ -89,7 +90,12 @@ export const trackerSnapshotsTop = snakeCase.table(
 			columns: [t.sessionId],
 			foreignColumns: [trackerSnapshotsTopSessions.id],
 		}),
+		foreignKey({
+			columns: [t.lastPlayed],
+			foreignColumns: [t.id],
+		}),
 		unique().on(t.trackerKind, t.trackerId, t.musicId, t.rank, t.uid, t.name, t.point),
+		index("tracker_snapshot_top_last_played").on(t.lastPlayed),
 	],
 );
 
