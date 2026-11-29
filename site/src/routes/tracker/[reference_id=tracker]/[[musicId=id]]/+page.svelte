@@ -24,7 +24,8 @@
 	import NumberFlow, { continuous } from "@number-flow/svelte";
 	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
 	import { debounce, flattenObject, kebabCase, sentenceCase } from "es-toolkit";
-	import { onMount, tick } from "svelte";
+	import { PersistedState } from "runed";
+	import { onMount, tick, untrack } from "svelte";
 
 	import { setGlobalTracking, track } from "#lib/analytics.ts";
 	import * as assets from "#lib/bang-dream.ts";
@@ -45,18 +46,36 @@
 	let { data, params }: PageProps = $props();
 
 	let now = $state(Temporal.Now.instant());
+	const lastRefresh = new PersistedState(
+		"tracker.last-refresh",
+		untrack(() => now),
+	);
 	onMount(() => {
-		const start = now;
-		const handle = setInterval(() => {
-			now = Temporal.Now.instant();
-			if (Math.round(now.since(start).total("seconds")) % 60 === 0) {
-				invalidate(data.key).then(() => {
-					track("tracker.poll", flattenObject(settings));
-				});
-			}
-		}, 1000);
+		const nowInterval = setInterval(() => (now = Temporal.Now.instant()), 1000);
 
-		return () => clearInterval(handle);
+		let reloadTimer = (() => {
+			const updateReloadTimer = () => setTimeout(callback, 60_000);
+
+			const callback = () => {
+				if (document.visibilityState === "hidden") reloadOnVisible();
+				else reload();
+			};
+			const reloadOnVisible = () =>
+				document.addEventListener("visibilitychange", callback, { once: true });
+			const reload = async () => {
+				await invalidate(data.key);
+				lastRefresh.current = Temporal.Now.instant();
+				reloadTimer = updateReloadTimer();
+				track("tracker.poll", flattenObject(settings));
+			};
+
+			return updateReloadTimer();
+		})();
+
+		return () => {
+			clearInterval(nowInterval);
+			clearTimeout(reloadTimer);
+		};
 	});
 
 	const reference = $derived(data.reference);
@@ -313,8 +332,17 @@
 						{#snippet trigger()}
 							<ClockIcon />
 							{dateTimeFormat(timestamp)}
+
 							{#if !data.timestamp}
-								<span class="badge preset-filled-brand">latest</span>
+								{const sinceLastRefresh = $derived(
+									Temporal.Now.instant().since(lastRefresh.current),
+								)}
+
+								{#if sinceLastRefresh.total("minutes") <= 5}
+									<span class="badge preset-filled-brand">latest</span>
+								{:else}
+									<span class="badge preset-filled-warning-500">stale</span>
+								{/if}
 							{/if}
 						{/snippet}
 					</DatetimePicker>
