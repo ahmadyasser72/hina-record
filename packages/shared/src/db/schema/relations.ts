@@ -5,11 +5,6 @@ import * as tracker from "./tables/tracker";
 
 export const relations = defineRelations({ ...profile, ...tracker }, (r) => ({
 	profileSnapshots: {
-		changes: r.many.profileSnapshotChanges({
-			from: [r.profileSnapshots.timestamp, r.profileSnapshots.uid],
-			to: [r.profileSnapshotChanges.timestamp, r.profileSnapshotChanges.uid],
-		}),
-
 		previous: r.one.profileSnapshots({
 			from: r.profileSnapshots.previousId,
 			to: r.profileSnapshots.id,
@@ -24,14 +19,18 @@ export const relations = defineRelations({ ...profile, ...tracker }, (r) => ({
 
 	trackerReferences: {
 		snapshots: r.many.trackerSnapshots({
-			from: [r.trackerReferences.kind, r.trackerReferences.id],
-			to: [r.trackerSnapshots.trackerKind, r.trackerSnapshots.trackerId],
+			from: r.trackerReferences.id,
+			to: r.trackerSnapshots.referenceId,
 		}),
 	},
 	trackerSnapshots: {
 		top: r.many.trackerSnapshotsTop({
 			from: r.trackerSnapshots.id.through(r.trackerSnapshotsToTop.snapshotId),
 			to: r.trackerSnapshotsTop.id.through(r.trackerSnapshotsToTop.topId),
+		}),
+		top_exact: r.many.trackerSnapshotsTop({
+			from: r.trackerSnapshots.id,
+			to: r.trackerSnapshotsTop.snapshotId,
 		}),
 	},
 	trackerSnapshotsTop: {
@@ -40,15 +39,24 @@ export const relations = defineRelations({ ...profile, ...tracker }, (r) => ({
 			to: r.trackerSnapshots.id,
 			optional: false,
 		}),
-		profile: r.one.trackerSnapshotsTopProfiles({
-			from: r.trackerSnapshotsTop.profileId,
-			to: r.trackerSnapshotsTopProfiles.id,
-			optional: true,
+		profiles: r.many.trackerSnapshotsTopProfiles({
+			from: [
+				r.trackerSnapshotsTop.referenceId,
+				r.trackerSnapshotsTop.musicId,
+				r.trackerSnapshotsTop.uid,
+			],
+			to: [
+				r.trackerSnapshotsTopProfiles.referenceId,
+				r.trackerSnapshotsTopProfiles.musicId,
+				r.trackerSnapshotsTopProfiles.uid,
+			],
 		}),
-		session: r.one.trackerSnapshotsTopSessions({
-			from: r.trackerSnapshotsTop.sessionId,
-			to: r.trackerSnapshotsTopSessions.id,
-			optional: true,
+		sessions: r.many.trackerSnapshotsTopSessions({
+			from: [r.trackerSnapshotsTop.referenceId, r.trackerSnapshotsTop.uid],
+			to: [
+				r.trackerSnapshotsTopSessions.referenceId,
+				r.trackerSnapshotsTopSessions.uid,
+			],
 		}),
 	},
 }));

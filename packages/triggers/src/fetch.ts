@@ -2,6 +2,9 @@ import { createCipheriv, createDecipheriv } from "node:crypto";
 
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import BZip2 from "@digitaldefiance/bzip2-wasm";
+import { AbortTaskRunError, logger, metadata } from "@trigger.dev/sdk";
+import { limitAsync, retry } from "es-toolkit";
+
 import { GBP, redis } from "@hina-record/shared/db";
 import type { Tracker } from "@hina-record/shared/db/schema";
 import { TrackerRankingProtoSchema } from "@hina-record/shared/db/types";
@@ -10,13 +13,16 @@ import { UserProfileSchema } from "@hina-record/shared/gbp/gen/profile_pb";
 import { SuiteMasterGetResponseSchema } from "@hina-record/shared/gbp/gen/suite_master_pb";
 import { TrackerSnapshotSchema } from "@hina-record/shared/gbp/gen/tracker_snapshot_pb";
 import { xxhash } from "@hina-record/shared/hash";
-import { AbortTaskRunError, logger, metadata } from "@trigger.dev/sdk";
-import { limitAsync, retry } from "es-toolkit";
 
-const USER_AGENT = "UnityPlayer/2022.3.62f2 (UnityWebRequest/1.0, libcurl/8.10.1-DEV)";
+const USER_AGENT =
+	"UnityPlayer/2022.3.62f2 (UnityWebRequest/1.0, libcurl/8.10.1-DEV)";
 const UNITY_VERSION = "2022.3.62f2";
 
-type GbpErrorKind = "maintenance" | "need-reauth" | "internal-server-error" | "unknown";
+type GbpErrorKind =
+	| "maintenance"
+	| "need-reauth"
+	| "internal-server-error"
+	| "unknown";
 
 export class GbpError extends Error {
 	status: number;
@@ -27,7 +33,7 @@ export class GbpError extends Error {
 		this.status = status;
 
 		if (status === 503) this.kind = "maintenance";
-		else if (method !== "GET" && status === 403) this.kind = "maintenance";
+		else if (method !== "GET" && status === 403) this.kind = "need-reauth";
 		else if (status === 500) this.kind = "internal-server-error";
 		else this.kind = "unknown";
 	}
@@ -62,7 +68,9 @@ export const bangDream = {
 			"x-unity-version": UNITY_VERSION,
 		};
 		const request =
-			method === "PUT" ? { body: body?.subarray(0), headers, method } : { headers, method };
+			method === "PUT"
+				? { body: body?.subarray(0), headers, method }
+				: { headers, method };
 
 		const response = await retry(
 			async function runFetch() {
@@ -73,14 +81,20 @@ export const bangDream = {
 					try {
 						const bytes = await response.arrayBuffer().then(decrypt);
 						const error = fromBinary(ClientErrorResponseSchema, bytes);
-						message = error.errorMessage;
+						message = error.errorMessage || error.errorCode;
 					} catch (error) {
-						console.error(`Error parsing ${ClientErrorResponseSchema.typeName}: ${error}`);
+						console.error(
+							`Error parsing ${ClientErrorResponseSchema.typeName}: ${error}`,
+						);
 						message = "Unknown error";
 					}
 
 					const error = new GbpError(url, method, response.status, message);
-					metadata.root.append("error", { kind: error.kind, error: error.message });
+					metadata.root.append("error", {
+						kind: error.kind,
+						error: error.message,
+					});
+					await metadata.flush();
 
 					if (error.kind === "need-reauth") {
 						headers["x-token"] = await bangDream.refreshToken(version, auth);
@@ -130,14 +144,21 @@ export const bangDream = {
 			};
 		});
 	},
-	profile: async (version: string, auth: GbpCredentials, uid: string, readUnknownFields = true) => {
+	profile: async (
+		version: string,
+		auth: GbpCredentials,
+		uid: string,
+		readUnknownFields = true,
+	) => {
 		const url = `https://api.app-bang-dream-gbp.com/api/user/${auth.uid}/profile/${uid}`;
 
 		return logger.trace(`gbp.profile.${uid}`, async (span) => {
 			const response = await bangDream.fetch("PUT", version, url, auth);
 			const newToken = response.headers.get("x-token");
 			if (!newToken)
-				throw new AbortTaskRunError(`Request to ${new URL(url).pathname} not returning new token`);
+				throw new AbortTaskRunError(
+					`Request to ${new URL(url).pathname} not returning new token`,
+				);
 
 			const output = fromBinary(UserProfileSchema, response.bytes, {
 				readUnknownFields,
@@ -156,16 +177,18 @@ export const bangDream = {
 	ranking: async (
 		version: string,
 		auth: GbpCredentials,
-		reference: Pick<Tracker.Reference, "kind" | "id" | "type" | "data">,
+		reference: Pick<Tracker.Reference, "id" | "type" | "data">,
 	) => {
 		const url = `https://api.app-bang-dream-gbp.com/api/user/${auth.uid}${reference.data.rankingPath}`;
 
-		return logger.trace(`gbp.ranking.${reference.kind}:${reference.id}`, async (span) => {
+		return logger.trace(`gbp.ranking.${reference.id}`, async (span) => {
 			const response = await bangDream.fetch("GET", version, url, auth);
 
-			const raw = fromBinary(TrackerRankingProtoSchema[reference.type], response.bytes, {
-				readUnknownFields: false,
-			});
+			const raw = fromBinary(
+				TrackerRankingProtoSchema[reference.type],
+				response.bytes,
+				{ readUnknownFields: false },
+			);
 
 			const output = create(TrackerSnapshotSchema, {
 				// @ts-expect-error its correct
@@ -186,16 +209,24 @@ export const bangDream = {
 	refreshToken: async (version: string, auth: GbpCredentials) => {
 		const key = GBP.credentials.request(auth.uid);
 		const body = await redis().get<{ data: number[] }>(key);
-		if (!body) throw new AbortTaskRunError("BanG Dream auth request body is missing.");
+		if (!body)
+			throw new AbortTaskRunError("BanG Dream auth request body is missing.");
 
 		const bytes = Buffer.from(body.data);
 		const url = `https://api.app-bang-dream-gbp.com/api/user/${auth.uid}/auth`;
 
 		return logger.trace("gbp.refresh-token", async () => {
-			const { headers } = await bangDream.fetch("PUT", version, url, auth, encrypt(bytes.buffer));
+			const { headers } = await bangDream.fetch(
+				"PUT",
+				version,
+				url,
+				auth,
+				encrypt(bytes.buffer),
+			);
 
 			const token = headers.get("x-token");
-			if (!token) throw new AbortTaskRunError("BanG Dream auth request is invalid.");
+			if (!token)
+				throw new AbortTaskRunError("BanG Dream auth request is invalid.");
 
 			return token;
 		});
@@ -214,14 +245,20 @@ export const { decrypt, encrypt } = (() => {
 			const decipher = createDecipheriv("aes-128-cbc", key, iv);
 			decipher.setAutoPadding(false);
 
-			const plain = Buffer.concat([decipher.update(Buffer.from(data)), decipher.final()]);
+			const plain = Buffer.concat([
+				decipher.update(Buffer.from(data)),
+				decipher.final(),
+			]);
 
 			const paddingLength = plain[plain.length - 1];
 			return plain.subarray(0, plain.length - paddingLength);
 		},
 		encrypt: (data: ArrayBuffer) => {
 			const padding = 16 - (data.byteLength % 16);
-			const padded = Buffer.concat([Buffer.from(data), Buffer.alloc(padding, padding)]);
+			const padded = Buffer.concat([
+				Buffer.from(data),
+				Buffer.alloc(padding, padding),
+			]);
 
 			const cipher = createCipheriv("aes-128-cbc", key, iv);
 			cipher.setAutoPadding(false);

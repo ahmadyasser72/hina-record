@@ -5,7 +5,8 @@ import { relations } from "./schema";
 
 export const db = once(() => {
 	const { DATABASE_URL, DATABASE_AUTH_TOKEN } = process.env;
-	if (!DATABASE_URL || !DATABASE_AUTH_TOKEN) throw new Error("Database credentials are missing.");
+	if (!DATABASE_URL || !DATABASE_AUTH_TOKEN)
+		throw new Error("Database credentials are missing.");
 
 	return createDB(DATABASE_URL, DATABASE_AUTH_TOKEN);
 });

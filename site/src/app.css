@@ -3,13 +3,16 @@
 @import "@skeletonlabs/skeleton";
 @import "@skeletonlabs/skeleton-svelte";
 @import "@skeletonlabs/skeleton/themes/mona";
+@import "layerchart/skeleton-5.css";
 
-@import "@fontsource/comic-relief";
-@import "@fontsource/kiwi-maru";
+@import "@fontsource-variable/cause";
+@import "@fontsource/zen-maru-gothic";
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 [data-theme="mona"] {
-	--typo-heading--font-family: "Comic Relief", "Kiwi Maru", sans-serif;
-	--typo-base--font-family: "Comic Relief", "Kiwi Maru", sans-serif;
+	--typo-heading--font-family: "Cause Variable", "Zen Maru Gothic", sans-serif;
+	--typo-base--font-family: "Cause Variable", "Zen Maru Gothic", sans-serif;
 	--typo-anchor--font-family: "inherit";
 }
 
@@ -34,4 +37,20 @@ body[data-theme="mona"] {
 	background-position: center;
 	background-repeat: no-repeat;
 	background-size: cover;
+}
+
+:root {
+	scrollbar-width: thin;
+	scrollbar-color: light-dark(
+			var(--color-surface-300),
+			var(--color-surface-700)
+		)
+		transparent;
+	scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:not(:root) {
+		view-transition-name: none !important;
+	}
 }

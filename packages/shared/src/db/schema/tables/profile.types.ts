@@ -185,8 +185,17 @@ export interface DeckRating {
 	level: number;
 }
 
-export const MusicDifficulty = ["easy", "normal", "hard", "expert", "special"] as const;
+export const MusicDifficulty = [
+	"easy",
+	"normal",
+	"hard",
+	"expert",
+	"special",
+] as const;
 export type MusicDifficulty = (typeof MusicDifficulty)[number];
 export const MusicClearKind = ["cleared", "fullCombo", "allPerfect"] as const;
 export type MusicClearKind = (typeof MusicClearKind)[number];
 export type MusicClear = Record<MusicClearKind, number | null>;
+
+export const CardParameter = ["performance", "technique", "visual"] as const;
+export type CardParameter = (typeof CardParameter)[number];

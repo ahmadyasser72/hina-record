@@ -1,0 +1,153 @@
+<script lang="ts">
+	import CircleInfoIcon from "@iconify-svelte/pixelarticons/circle-info";
+	import { Popover } from "@skeletonlabs/skeleton-svelte";
+	import { round, sum, sumBy } from "es-toolkit";
+
+	import { CardParameter } from "@hina-record/shared/db/types";
+	import type { TrackerProfileBandMember } from "@hina-record/shared/gbp/gen/tracker_profile_pb";
+
+	import type { MemberPowerDetails } from "./band.svelte";
+
+	interface Props {
+		member: TrackerProfileBandMember;
+		details: MemberPowerDetails;
+	}
+
+	const { member, details }: Props = $props();
+	const sumParameter = (parameters: Record<CardParameter, number>) =>
+		sum(Object.values(parameters));
+
+	const totalPower = $derived(
+		sumBy(CardParameter, (parameter) => {
+			const multiplier =
+				details.areaItemMultiplier[parameter] +
+				details.eventMultiplier[parameter];
+			return Math.floor(
+				details.memberBasePower[parameter] * (1 + multiplier / 100),
+			);
+		}),
+	);
+</script>
+
+<Popover.Positioner class="z-100">
+	<Popover.Content
+		class="relative grid w-full max-w-80 card border border-surface-300-700 bg-surface-50-950/20 backdrop-blur-xs sm:max-w-96"
+	>
+		{#if member.value}
+			{const { illust } = member.value}
+			<div class="absolute inset-0">
+				<img
+					src="/proxy/bestdori/card.splash/{member.resourceSetName}/{illust}.png"
+					loading="lazy"
+					alt={member.resourceSetName}
+					class="size-full object-cover"
+				/>
+			</div>
+		{/if}
+
+		<div class="relative space-y-4 rounded-container bg-surface-50-950/60 p-4">
+			<header class="flex flex-col items-center text-center">
+				<Popover.Title class="font-medium">
+					{member.prefix}
+				</Popover.Title>
+				{#if member.skill}
+					<p class="text-sm">{member.skillName} (Lv. {member.skill.level})</p>
+					<p class="max-w-4/5 text-xs">
+						{member.skill!.description.split("|")[0].trim()}
+						({member.skill.duration.toPrecision(2)}s)
+					</p>
+				{/if}
+			</header>
+
+			<div class="flex flex-wrap gap-1">
+				<span class="badge preset-filled-brand font-normal">
+					+{details.eventPointBonus}% EP Bonus
+				</span>
+				<span class="badge preset-filled-brand font-normal">
+					{(
+						sumParameter(details.base) + sumParameter(details.card)
+					).toLocaleString()}
+					Base
+				</span>
+				<span class="badge preset-filled-brand font-normal">
+					{totalPower.toLocaleString()}
+					Total
+				</span>
+
+				<span class="flex items-center gap-1">
+					<span class="mr-1 badge preset-tonal-brand font-normal"
+						>Potential Bonus</span
+					>
+					{#each CardParameter as parameter}
+						<span class="badge preset-outlined-brand font-normal">
+							+{(
+								100 *
+								round(
+									details.potential[parameter] /
+										(details.base[parameter] + details.card[parameter]),
+									3,
+								)
+							).toPrecision(2)}% {parameter[0].toUpperCase()}
+						</span>
+					{/each}
+				</span>
+
+				<span class="flex items-center gap-1">
+					<span class="mr-1 badge preset-tonal-brand font-normal"
+						>Mission Bonus</span
+					>
+					{#each CardParameter as parameter}
+						<span class="badge preset-outlined-brand font-normal">
+							+{(
+								100 *
+								round(
+									details.mission[parameter] /
+										(details.base[parameter] + details.card[parameter]),
+									3,
+								)
+							).toPrecision(2)}% {parameter[0].toUpperCase()}
+						</span>
+					{/each}
+				</span>
+
+				<span class="flex items-center gap-1">
+					<span class="mr-1 badge preset-tonal-brand font-normal"
+						>A. items Bonus</span
+					>
+					{#each CardParameter as parameter}
+						<span class="badge preset-outlined-brand font-normal">
+							+{Math.floor(
+								details.memberBasePower[parameter] *
+									(1 + details.areaItemMultiplier[parameter] / 100),
+							).toLocaleString()}
+							{parameter[0].toUpperCase()}
+						</span>
+					{/each}
+				</span>
+
+				<span class="flex items-center gap-1">
+					<span class="mr-1 badge preset-tonal-brand font-normal"
+						>Event Bonus</span
+					>
+					{#each CardParameter as parameter}
+						<span class="badge preset-outlined-brand font-normal">
+							+{Math.floor(
+								details.memberBasePower[parameter] *
+									(1 + details.eventMultiplier[parameter] / 100),
+							).toLocaleString()}
+							{parameter[0].toUpperCase()}
+						</span>
+					{/each}
+				</span>
+
+				{#if details.areaItemMultiplier.assumeMax}
+					<span class="badge preset-filled-warning-500 font-normal">
+						<CircleInfoIcon />
+						Band power hidden (area items assumed to be maxed &mdash;
+						{details.areaItemMultiplier.assumeMax})
+					</span>
+				{/if}
+			</div>
+		</div>
+	</Popover.Content>
+</Popover.Positioner>

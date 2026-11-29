@@ -1,12 +1,4 @@
 import { create, toJson } from "@bufbuild/protobuf";
-import { db, GBP, redis } from "@hina-record/shared/db";
-import { type Tracker, trackerReferences } from "@hina-record/shared/db/schema";
-import { TrackerProtoSchema, type TrackerType } from "@hina-record/shared/db/types";
-import {
-	type SuiteMasterGetResponse,
-	SuiteMasterGetResponseSchema,
-} from "@hina-record/shared/gbp/gen/suite_master_pb";
-import { TrackerMetadataSchema } from "@hina-record/shared/gbp/gen/tracker_metadata_pb";
 import { AbortTaskRunError, metadata, schedules, tags } from "@trigger.dev/sdk";
 import { once } from "es-toolkit";
 import { pick } from "es-toolkit/fp";
@@ -14,6 +6,17 @@ import { camelCase } from "es-toolkit/string";
 import { isAfter, isBefore, isSameMonth } from "temporal-fmt";
 
 import { bangDream, type GbpCredentials } from "#root/fetch.ts";
+import { db, GBP, redis } from "@hina-record/shared/db";
+import { type Tracker, trackerReferences } from "@hina-record/shared/db/schema";
+import {
+	TrackerProtoSchema,
+	type TrackerType,
+} from "@hina-record/shared/db/types";
+import {
+	type SuiteMasterGetResponse,
+	SuiteMasterGetResponseSchema,
+} from "@hina-record/shared/gbp/gen/suite_master_pb";
+import { TrackerMetadataSchema } from "@hina-record/shared/gbp/gen/tracker_metadata_pb";
 
 export const updateMasterData = schedules.task({
 	id: "update-master-data",
@@ -24,16 +27,23 @@ export const updateMasterData = schedules.task({
 			.pipeline()
 			.hgetall(GBP.credentials.static)
 			.get(GBP.version)
-			.hget(GBP.responses, GBP.hash.master)
-			.exec<[GbpCredentials | null, string | null, { [GBP.hash.master]: number | null } | null]>();
+			.hget(GBP.responses, GBP.hashFor.master)
+			.exec<
+				[
+					GbpCredentials | null,
+					string | null,
+					{ [GBP.hashFor.master]: number | null } | null,
+				]
+			>();
 		if (!version) return;
-		else if (!credentials) throw new AbortTaskRunError("BanG Dream credentials are missing.");
+		else if (!credentials)
+			throw new AbortTaskRunError("BanG Dream credentials are missing.");
 
 		metadata.set("hash", hashes);
 
 		const master = await bangDream.master(version, credentials);
 		await tags.add(`master_${master.response.hash}`);
-		if (master.response.hash === hashes?.[GBP.hash.master]) {
+		if (master.response.hash === hashes?.[GBP.hashFor.master]) {
 			await tags.add("master_unchanged");
 			return;
 		}
@@ -41,7 +51,8 @@ export const updateMasterData = schedules.task({
 		const now = timestamp.toTemporalInstant().toZonedDateTimeISO("UTC");
 		const references = [] as Tracker.NewReference[];
 
-		const { masterEventMap, masterMusicList, masterMonthlyRankingList } = master.data;
+		const { masterEventMap, masterMusicList, masterMonthlyRankingList } =
+			master.data;
 		const musicMap = once(
 			() => new Map(masterMusicList?.entries.map((music) => [music.id, music])),
 		);
@@ -52,16 +63,23 @@ export const updateMasterData = schedules.task({
 			missionLive: "masterMissionLiveEventMap",
 			festival: "masterFestivalEventMap",
 			medley: "masterMedleyEventMap",
-		} satisfies Record<Exclude<TrackerType, "monthly">, keyof SuiteMasterGetResponse>;
+		} satisfies Record<
+			Exclude<TrackerType, "monthly">,
+			keyof SuiteMasterGetResponse
+		>;
 
 		const toTemporalInstant = (t: string) =>
-			Temporal.Instant.fromEpochMilliseconds(Number(t)).toZonedDateTimeISO("UTC");
+			Temporal.Instant.fromEpochMilliseconds(Number(t)).toZonedDateTimeISO(
+				"UTC",
+			);
 
 		if (masterEventMap) {
 			for (const id in masterEventMap.entries) {
 				const event = masterEventMap.entries[id];
 
-				const [startAt, endAt] = [event.startAt, event.endAt].map(toTemporalInstant);
+				const [startAt, endAt] = [event.startAt, event.endAt].map(
+					toTemporalInstant,
+				);
 				if (isAfter(now, startAt)) continue;
 
 				const type = camelCase(event.type) as Exclude<TrackerType, "monthly">;
@@ -92,8 +110,7 @@ export const updateMasterData = schedules.task({
 				};
 
 				references.push({
-					id: Number(id),
-					kind: "event",
+					id: `event:${event.id}`,
 					name: event.name,
 					type,
 					startAt: startAt.toInstant(),
@@ -105,11 +122,12 @@ export const updateMasterData = schedules.task({
 
 		if (masterMonthlyRankingList) {
 			for (const monthly of masterMonthlyRankingList.entries) {
-				const [startAt, endAt] = [monthly.startAt, monthly.endAt].map(toTemporalInstant);
+				const [startAt, endAt] = [monthly.startAt, monthly.endAt].map(
+					toTemporalInstant,
+				);
 				if (isSameMonth(now, startAt) && isBefore(now, startAt)) {
 					references.push({
-						id: monthly.id,
-						kind: "monthly",
+						id: `monthly:${monthly.id}`,
 						name: monthly.name,
 						type: "monthly",
 						startAt: startAt.toInstant(),
@@ -126,23 +144,26 @@ export const updateMasterData = schedules.task({
 		const updateRedis = () =>
 			redis()
 				.pipeline()
-				.hset(GBP.responses, { [GBP.hash.master]: master.response.hash })
+				.hset(GBP.responses, { [GBP.hashFor.master]: master.response.hash })
 				.json.mset(
-					...Object.entries(toJson(SuiteMasterGetResponseSchema, master.data)).map(
-						([key, value]) => ({
-							key: `${GBP.master}:${key}`,
-							path: "$",
-							value,
-						}),
-					),
+					...Object.entries(
+						toJson(SuiteMasterGetResponseSchema, master.data),
+					).map(([key, value]) => ({
+						key: `${GBP.master}:${key}`,
+						path: "$",
+						value,
+					})),
 				)
 				.exec();
 
-		metadata.set("reference", references.map(pick(["kind", "id", "name"])));
+		metadata.set("reference", references.map(pick(["id", "name"])));
 
 		await (references.length > 0
 			? Promise.all([
-					db().insert(trackerReferences).values(references).onConflictDoNothing(),
+					db()
+						.insert(trackerReferences)
+						.values(references)
+						.onConflictDoNothing(),
 					updateRedis(),
 				])
 			: updateRedis());

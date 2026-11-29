@@ -1,8 +1,13 @@
 {
-	"extends": "$app/tsconfig",
+	"extends": ["../tsconfig.base.json", "$app/tsconfig"],
 	"compilerOptions": {
 		"strict": true,
-		"types": ["node", "$app/types", "./worker-configuration.d.ts"]
+		"types": [
+			"node",
+			"temporal-polyfill/types/global",
+			"$app/types",
+			"./worker-configuration.d.ts"
+		]
 	},
 	"include": ["src", "vite.config.ts"]
 }

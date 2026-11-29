@@ -9,7 +9,8 @@ export const proxyBestdori = async (path: string) => {
 	return new Response(response.body, {
 		status: response.status,
 		headers: {
-			"Content-Type": response.headers.get("Content-Type") ?? "application/octet-stream",
+			"Content-Type":
+				response.headers.get("Content-Type") ?? "application/octet-stream",
 			"Content-Length": response.headers.get("Content-Length")!,
 			"Cache-Control": "public, max-age=2592000",
 			"CDN-Cache-Control": "max-age=2592000",

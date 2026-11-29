@@ -1,17 +1,19 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "hina-record",
-	"compatibility_date": "2026-11-10",
+	"compatibility_date": "2026-11-12",
 	"compatibility_flags": ["nodejs_als", "temporal"],
 	"main": ".svelte-kit/cloudflare/_worker.js",
+	"upload_source_maps": true,
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare",
 	},
-	"workers_dev": true,
-	"preview_urls": true,
+	"placement": { "mode": "smart" },
 	"observability": {
 		"enabled": true,
 		"traces": { "enabled": true },
+		"issues": { "enabled": true },
 	},
+	"alias": { "ws": "./blank.js" },
 }

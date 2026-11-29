@@ -2,6 +2,7 @@ import { Redis } from "@upstash/redis";
 import { once } from "es-toolkit";
 
 import type { Tracker } from "./schema";
+import type { TrackerId } from "./schema/types";
 
 export const redis = once(() => {
 	const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
@@ -11,7 +12,8 @@ export const redis = once(() => {
 	return createRedis(UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN);
 });
 
-export const createRedis = (url: string, token: string) => new Redis({ token, url });
+export const createRedis = (url: string, token: string) =>
+	new Redis({ token, url });
 
 export const GBP = {
 	credentials: {
@@ -24,13 +26,22 @@ export const GBP = {
 	players: "gbp:players",
 	responses: "gbp:responses",
 	version: "gbp:version",
-	hash: {
+	hashFor: {
 		master: "suite:master",
 		profile: (uid: string) => `profile:${uid}`,
-		ranking: ({ kind, id }: Pick<Tracker.Reference, "kind" | "id">) => ({
-			full: `ranking:${kind}:${id}` as const,
-			top: (musicId = 0) => `ranking:${kind}:${id}:top:${musicId}` as const,
-			userDeck: (uid: string) => `ranking:${kind}:${id}:deck:${uid}` as const,
-		}),
+		ranking: (id: TrackerId) => {
+			const base = `${id}:ranking` as const;
+
+			return {
+				full: base,
+				top: ({ musicId }: Pick<Tracker.NewSnapshotTop, "musicId">) =>
+					`${base}:top:${musicId}` as const,
+				userDeck: ({
+					musicId,
+					uid,
+				}: Pick<Tracker.NewSnapshotTop, "musicId" | "uid">) =>
+					`${base}:deck:${uid}:${musicId}` as const,
+			};
+		},
 	},
 } as const;

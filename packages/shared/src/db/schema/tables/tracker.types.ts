@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { MasterMonthlyRankingSchema } from "#root/gbp/gen/suite_master_pb.ts";
 import {
 	ChallengeTrackerSchema,
@@ -12,8 +14,12 @@ import { DefaultRankingSchema } from "#root/gbp/gen/tracker_ranking_default_pb.t
 import { MedleyRankingSchema } from "#root/gbp/gen/tracker_ranking_medley_pb.ts";
 import { VersusRankingSchema } from "#root/gbp/gen/tracker_ranking_versus_pb.ts";
 
-export const TrackerKind = ["event", "monthly"] as const;
-export type TrackerKind = (typeof TrackerKind)[number];
+export const TrackerKind = z.enum(["event", "monthly"]);
+export const TrackerId = z.templateLiteral([TrackerKind, ":", z.number()]);
+export const TrackerUserId = z.string().regex(/^\d+$/);
+
+export type TrackerKind = z.infer<typeof TrackerKind>;
+export type TrackerId = z.infer<typeof TrackerId>;
 
 export const TrackerProtoSchema = {
 	challenge: ChallengeTrackerSchema,

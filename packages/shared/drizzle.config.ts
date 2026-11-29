@@ -1,7 +1,8 @@
 import { defineConfig } from "drizzle-kit";
 
 const { DATABASE_URL, DATABASE_AUTH_TOKEN } = process.env;
-if (!DATABASE_URL || !DATABASE_AUTH_TOKEN) throw new Error("Database credentials are missing.");
+if (!DATABASE_URL || !DATABASE_AUTH_TOKEN)
+	throw new Error("Database credentials are missing.");
 
 export default defineConfig({
 	out: "./drizzle",

@@ -1,6 +1,7 @@
+import { schedules, tags } from "@trigger.dev/sdk";
+
 import { db, GBP, redis } from "@hina-record/shared/db";
 import type { RankingUserList } from "@hina-record/shared/gbp/gen/tracker_ranking_pb";
-import { schedules, tags } from "@trigger.dev/sdk";
 
 export const collectTracker = schedules.task({
 	cron: "0 * * * *",
@@ -14,7 +15,10 @@ export const collectTracker = schedules.task({
 			.round({ smallestUnit: "minute", roundingMode: "ceil" });
 		const references = await db().query.trackerReferences.findMany({
 			columns: {},
-			where: { startAt: { lte: now }, endAt: { gte: now.add({ minutes: 30 }) } },
+			where: {
+				startAt: { lte: now },
+				endAt: { gte: now.add({ minutes: 30 }) },
+			},
 			with: {
 				snapshots: {
 					columns: { data: true },
