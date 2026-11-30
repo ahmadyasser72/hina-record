@@ -242,7 +242,17 @@
 		</div>
 
 		<div class="p-4">
-			<div class="mb-1 flex justify-between text-xs">
+			<div class="mb-1 grid grid-cols-2 text-xs *:even:text-end">
+				<DisplayDate
+					class="opacity-60"
+					instant={reference.startAt}
+					format="relative"
+				/>
+				<DisplayDate
+					class="opacity-60"
+					instant={reference.endAt}
+					format="relative"
+				/>
 				<DisplayDate instant={reference.startAt} format="datetime" />
 				<DisplayDate instant={reference.endAt} format="datetime" />
 			</div>

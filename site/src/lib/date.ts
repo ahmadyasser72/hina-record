@@ -18,10 +18,19 @@ export const dateFormat = (value: Formattable) =>
 	});
 
 export const relativeFormat = (value: Formattable) => {
-	const out = Temporal.Now.instant()
-		.since(value, { smallestUnit: "minute", largestUnit: "hour" })
+	const rounded = Temporal.Instant.fromEpochMilliseconds(
+		value.epochMilliseconds,
+	).round({ smallestUnit: "minutes" });
+
+	const now = Temporal.Now.instant().round({ smallestUnit: "minutes" });
+	const delta = Temporal.Instant.compare(now, rounded);
+	if (delta === 0) return "just now";
+
+	const [from, to] = delta < 0 ? [rounded, now] : [now, rounded];
+	const duration = from
+		.since(to, { smallestUnit: "minute", largestUnit: "hour" })
 		.toLocaleString("en-GB", { style: "short" });
-	return `${out} ago`;
+	return delta < 0 ? `in ${duration}` : `${duration} ago`;
 };
 
 export const toDate = <T extends Formattable | undefined>(value: T) =>

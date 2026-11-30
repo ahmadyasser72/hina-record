@@ -7,10 +7,11 @@
 	interface Props {
 		instant: Temporal.Instant;
 		format: "date" | "datetime" | "relative";
+		class?: string;
 		children?: Snippet<[string]>;
 	}
 
-	let { instant, format, children }: Props = $props();
+	let { instant, format, class: className, children }: Props = $props();
 
 	const fmts = {
 		date: dateFormat,
@@ -24,12 +25,14 @@
 	{#if children}
 		{@render children(out)}
 	{:else}
-		<span>{out}</span>
+		<span class={className}>{out}</span>
 	{/if}
 {/snippet}
 
 {#if browser || format === "relative"}
 	{@render formatted()}
 {:else}
-	<spoiler-span>{@render formatted()}</spoiler-span>
+	<span class={className}>
+		<spoiler-span>{@render formatted()}</spoiler-span>
+	</span>
 {/if}
