@@ -349,7 +349,7 @@
 					>
 						{#snippet trigger()}
 							<ClockIcon />
-							{dateTimeFormat(timestamp)}
+							<DisplayDate instant={timestamp} format="datetime" />
 
 							{#if !data.timestamp}
 								{#if now.since(lastRefresh.current).total("minutes") <= 5}
