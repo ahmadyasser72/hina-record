@@ -23,6 +23,7 @@
 	import UsersIcon from "@iconify-svelte/pixelarticons/users";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
 	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
+	import * as devalue from "devalue";
 	import { debounce, flattenObject, kebabCase, sentenceCase } from "es-toolkit";
 	import { PersistedState } from "runed";
 	import { onMount, tick, untrack } from "svelte";
@@ -49,6 +50,9 @@
 	const lastRefresh = new PersistedState(
 		"tracker.last-refresh",
 		untrack(() => now),
+		{
+			serializer: { serialize: devalue.stringify, deserialize: devalue.parse },
+		},
 	);
 
 	const poll = (() => {
@@ -83,6 +87,7 @@
 
 	onMount(() => {
 		poll.start();
+		lastRefresh.current = now;
 		const nowTimer = setInterval(() => (now = Temporal.Now.instant()), 1000);
 
 		return () => {
@@ -347,11 +352,7 @@
 							{dateTimeFormat(timestamp)}
 
 							{#if !data.timestamp}
-								{const sinceLastRefresh = $derived(
-									Temporal.Now.instant().since(lastRefresh.current),
-								)}
-
-								{#if sinceLastRefresh.total("minutes") <= 5}
+								{#if now.since(lastRefresh.current).total("minutes") <= 5}
 									<span class="badge preset-filled-brand">latest</span>
 								{:else}
 									<span class="badge preset-filled-warning-500">stale</span>
