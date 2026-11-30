@@ -205,49 +205,46 @@
 			reference.data.metadata.value &&
 			"event" in reference.data.metadata.value &&
 			reference.data.metadata.value.data}
-		<div class="flex flex-col justify-center gap-2 p-4">
-			<div class="flex justify-center gap-2">
-				<span
-					class="chip preset-filled-brand font-normal uppercase"
-					style:view-transition-name="tracker-id-{slug}">{slug}</span
-				>
-				<span
-					class="chip preset-tonal-brand font-normal"
-					style:view-transition-name="tracker-duration-{slug}"
-				>
-					{durationFormat(reference.endAt.since(reference.startAt))}
-				</span>
+		<div class="flex flex-wrap justify-center gap-2 p-4">
+			<span
+				class="chip preset-filled-brand font-normal uppercase"
+				style:view-transition-name="tracker-id-{slug}">{slug}</span
+			>
+			<span
+				class="chip preset-tonal-brand font-normal"
+				style:view-transition-name="tracker-duration-{slug}"
+			>
+				{durationFormat(reference.endAt.since(reference.startAt))}
+			</span>
 
-				{#if event}
-					<span
-						class="chip preset-tonal-brand font-normal capitalize"
-						style:view-transition-name="tracker-attribute-{slug}"
-					>
-						{const attribute = event.attributes.at(0)?.attribute}
-						{#if attribute}
-							{const AttributeSvg = assets.attributes[attribute]}
-							<AttributeSvg class="size-elem-xl" />
-						{/if}
-						{reference.type}
-					</span>
-				{/if}
-			</div>
 			{#if event}
-				<div class="flex flex-wrap justify-center gap-2">
-					{#each event.characters as character, idx}
-						<span class="chip preset-outlined-brand font-normal capitalize">
-							{const characterName =
-								GbpCharacter[character.characterId].split(" ")[0]}
-							<enhanced:img
-								src={assets.characters[character.characterId].icon}
-								class="size-elem-xl"
-								alt={characterName}
-								style:view-transition-name="tracker-character-{idx}-{slug}"
-							/>
-							{characterName}
-						</span>
-					{/each}
-				</div>
+				<span
+					class="chip preset-tonal-brand font-normal capitalize"
+					style:view-transition-name="tracker-attribute-{slug}"
+				>
+					{const attribute = event.attributes.at(0)?.attribute}
+					{#if attribute}
+						{const AttributeSvg = assets.attributes[attribute]}
+						<AttributeSvg class="size-elem-xl" />
+					{/if}
+					{reference.type}
+				</span>
+			{/if}
+
+			{#if event}
+				{#each event.characters as character, idx}
+					<span class="chip preset-outlined-brand font-normal capitalize">
+						{const characterName =
+							GbpCharacter[character.characterId].split(" ")[0]}
+						<enhanced:img
+							src={assets.characters[character.characterId].icon}
+							class="size-elem-xl"
+							alt={characterName}
+							style:view-transition-name="tracker-character-{idx}-{slug}"
+						/>
+						{characterName}
+					</span>
+				{/each}
 			{/if}
 		</div>
 
