@@ -27,11 +27,18 @@ export const relativeFormat = (value: Formattable) => {
 	if (delta === 0) return "just now";
 
 	const [from, to] = delta < 0 ? [rounded, now] : [now, rounded];
-	const duration = from
-		.since(to, { smallestUnit: "minute", largestUnit: "hour" })
-		.toLocaleString("en-GB", { style: "short" });
-	return delta < 0 ? `in ${duration}` : `${duration} ago`;
+	const formatted = durationFormat(from.since(to));
+	return delta < 0 ? `in ${formatted}` : `${formatted} ago`;
 };
+
+export const durationFormat = (value: Temporal.Duration) =>
+	value
+		.round({
+			smallestUnit: "minute",
+			largestUnit: "day",
+			roundingMode: "floor",
+		})
+		.toLocaleString("en-GB", { style: "short" });
 
 export const toDate = <T extends Formattable | undefined>(value: T) =>
 	(value ? new Date(value.epochMilliseconds) : undefined) as T extends undefined

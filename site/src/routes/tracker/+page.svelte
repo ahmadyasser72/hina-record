@@ -43,6 +43,7 @@
 		{/each}
 	{:then references}
 		{#each references as reference (reference.id)}
+			{const slug = reference.id.replace(":", "-")}
 			<a
 				href="/tracker/{reference.id}"
 				class="h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/20"
@@ -57,15 +58,12 @@
 							src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"
 							class="aspect-9/4 w-full"
 							alt={reference.name}
-							style:view-transition-name="tracker-banner-{reference.id}"
+							style:view-transition-name="tracker-banner-{slug}"
 						/>
 					</header>
 				{:else}
 					<header class="p-4 text-center">
-						<h5
-							class="h5"
-							style:view-transition-name="tracker-name-{reference.id}"
-						>
+						<h5 class="h5" style:view-transition-name="tracker-name-{slug}">
 							{reference.name}
 						</h5>
 					</header>
@@ -79,14 +77,14 @@
 					<div class="flex flex-col justify-center gap-2">
 						<div class="flex items-center justify-around gap-1">
 							<span
-								class="badge preset-filled-brand font-normal capitalize"
-								style:view-transition-name="tracker-id-{reference.id}"
-								>#{reference.id}</span
+								class="badge preset-filled-brand font-normal uppercase"
+								style:view-transition-name="tracker-id-{slug}">{slug}</span
 							>
+
 							{#if event}
 								<span
 									class="badge preset-tonal-brand font-normal capitalize"
-									style:view-transition-name="tracker-attribute-{reference.id}"
+									style:view-transition-name="tracker-attribute-{slug}"
 								>
 									{const attribute = event.attributes.at(0)?.attribute}
 									{#if attribute}
@@ -106,7 +104,7 @@
 										src={assets.characters[character.characterId].icon}
 										class="size-6"
 										alt={GbpCharacter[character.characterId]}
-										style:view-transition-name="tracker-character-{idx}-{reference.id}"
+										style:view-transition-name="tracker-character-{idx}-{slug}"
 									/>
 								{/each}
 							</div>

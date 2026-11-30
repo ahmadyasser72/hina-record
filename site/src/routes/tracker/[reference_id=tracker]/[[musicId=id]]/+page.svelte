@@ -35,7 +35,7 @@
 	import DisplayDate from "#lib/components/display-date.svelte";
 	import LoaderButton from "#lib/components/loader-button.svelte";
 	import { type SheetAction } from "#lib/components/sheet.svelte";
-	import { dateTimeFormat } from "#lib/date.ts";
+	import { dateTimeFormat, durationFormat } from "#lib/date.ts";
 	import { stripFormat } from "#lib/format.ts";
 	import { GbpCharacter } from "@hina-record/shared/db/schema/tables/profile.types";
 
@@ -179,6 +179,7 @@
 	<aside
 		class="col-span-1 mx-auto h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-20 lg:order-2 lg:w-96"
 	>
+		{const slug = reference.id.replace(":", "-")}
 		{const assetBundleName =
 			reference.data.metadata.case === "monthly"
 				? reference.data.metadata.value.assetBundleName
@@ -189,12 +190,12 @@
 					src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"
 					class="mx-auto aspect-9/4 w-full max-w-96"
 					alt={reference.name}
-					style:view-transition-name="tracker-banner-{reference.id}"
+					style:view-transition-name="tracker-banner-{slug}"
 				/>
 			</header>
 		{:else}
 			<header class="p-4 text-center">
-				<h5 class="h5" style:view-transition-name="tracker-name-{reference.id}">
+				<h5 class="h5" style:view-transition-name="tracker-name-{slug}">
 					{reference.name}
 				</h5>
 			</header>
@@ -207,14 +208,20 @@
 		<div class="flex flex-col justify-center gap-2 p-4">
 			<div class="flex justify-center gap-2">
 				<span
-					class="chip preset-filled-brand font-normal capitalize"
-					style:view-transition-name="tracker-id-{reference.id}"
-					>{reference.id}</span
+					class="chip preset-filled-brand font-normal uppercase"
+					style:view-transition-name="tracker-id-{slug}">{slug}</span
 				>
+				<span
+					class="chip preset-tonal-brand font-normal"
+					style:view-transition-name="tracker-duration-{slug}"
+				>
+					{durationFormat(reference.endAt.since(reference.startAt))}
+				</span>
+
 				{#if event}
 					<span
 						class="chip preset-tonal-brand font-normal capitalize"
-						style:view-transition-name="tracker-attribute-{reference.id}"
+						style:view-transition-name="tracker-attribute-{slug}"
 					>
 						{const attribute = event.attributes.at(0)?.attribute}
 						{#if attribute}
@@ -235,7 +242,7 @@
 								src={assets.characters[character.characterId].icon}
 								class="size-elem-xl"
 								alt={characterName}
-								style:view-transition-name="tracker-character-{idx}-{reference.id}"
+								style:view-transition-name="tracker-character-{idx}-{slug}"
 							/>
 							{characterName}
 						</span>
@@ -246,6 +253,9 @@
 
 		<div class="p-4">
 			<div class="mb-1 grid grid-cols-2 text-xs *:even:text-end">
+				<DisplayDate instant={reference.startAt} format="datetime" />
+				<DisplayDate instant={reference.endAt} format="datetime" />
+
 				<DisplayDate
 					class="opacity-60"
 					instant={reference.startAt}
@@ -256,8 +266,6 @@
 					instant={reference.endAt}
 					format="relative"
 				/>
-				<DisplayDate instant={reference.startAt} format="datetime" />
-				<DisplayDate instant={reference.endAt} format="datetime" />
 			</div>
 			<div class="relative w-full">
 				<Progress value={progress}>
