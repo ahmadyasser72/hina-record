@@ -47,6 +47,9 @@
 	let { data, params }: PageProps = $props();
 
 	let now = $state(Temporal.Now.instant());
+	const { reference } = $derived(data);
+	const isEnded = $derived(Temporal.Instant.compare(now, reference.endAt) > 0);
+
 	const lastRefresh = new PersistedState(
 		"tracker.last-refresh",
 		untrack(() => now),
@@ -57,7 +60,9 @@
 
 	const poll = (() => {
 		let timer: ReturnType<typeof setTimeout>;
-		const schedulePoll = () => setTimeout(callback, 60_000);
+		const schedulePoll = () => {
+			if (!isEnded) timer = setTimeout(callback, 60_000);
+		};
 
 		const callback = async () => {
 			if (document.visibilityState === "visible") await refresh("poll");
@@ -67,8 +72,8 @@
 		const refresh = async (type: "poll" | "reload") => {
 			await invalidate(data.key);
 			lastRefresh.current = Temporal.Now.instant();
-			timer = schedulePoll();
 			track(`tracker.${type}`, flattenObject(settings));
+			schedulePoll();
 		};
 
 		const stop = () => clearTimeout(timer);
@@ -96,7 +101,6 @@
 		};
 	});
 
-	const reference = $derived(data.reference);
 	const ranking = $derived(
 		params.musicId ? (`t10-${params.musicId!}` as const) : ("t10" as const),
 	);
@@ -107,7 +111,6 @@
 		ranking,
 	}));
 
-	const isEnded = $derived(Temporal.Instant.compare(now, reference.endAt) > 0);
 	const progress = $derived.by(() => {
 		if (isEnded) return 100;
 		else if (Temporal.Instant.compare(now, reference.startAt) < 0) return 0;
