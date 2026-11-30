@@ -9,15 +9,14 @@ type Track = (
 
 export const track: Track = INSIGHTFLARE_SCRIPT_URL
 	? (eventName, data) => {
-			if (!dev) {
+			if (dev) console.log(eventName, data);
+			else {
 				const { once, ...eventData } = data;
 				for (const key in eventData) if (!eventData[key]) delete eventData[key];
 
 				if (once) window.insightflare?.trackOnce(eventName, eventData);
 				else window.insightflare?.track(eventName, eventData);
 			}
-
-			console.log(eventName, data);
 		}
 	: console.log;
 
