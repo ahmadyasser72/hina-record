@@ -50,31 +50,44 @@
 		"tracker.last-refresh",
 		untrack(() => now),
 	);
-	onMount(() => {
-		const nowInterval = setInterval(() => (now = Temporal.Now.instant()), 1000);
 
-		let reloadTimer = (() => {
-			const updateReloadTimer = () => setTimeout(callback, 60_000);
+	const poll = (() => {
+		let timer: ReturnType<typeof setTimeout>;
+		const schedulePoll = () => setTimeout(callback, 60_000);
 
-			const callback = () => {
-				if (document.visibilityState === "hidden") reloadOnVisible();
-				else reload();
-			};
-			const reloadOnVisible = () =>
+		const callback = async () => {
+			if (document.visibilityState === "visible") await refresh("poll");
+			else
 				document.addEventListener("visibilitychange", callback, { once: true });
-			const reload = async () => {
-				await invalidate(data.key);
-				lastRefresh.current = Temporal.Now.instant();
-				reloadTimer = updateReloadTimer();
-				track("tracker.poll", flattenObject(settings));
-			};
+		};
+		const refresh = async (type: "poll" | "reload") => {
+			await invalidate(data.key);
+			lastRefresh.current = Temporal.Now.instant();
+			timer = schedulePoll();
+			track(`tracker.${type}`, flattenObject(settings));
+		};
 
-			return updateReloadTimer();
-		})();
+		const stop = () => clearTimeout(timer);
+		return {
+			stop,
+			refresh: async () => {
+				stop();
+				await refresh("reload");
+			},
+			start: () => {
+				stop();
+				schedulePoll();
+			},
+		};
+	})();
+
+	onMount(() => {
+		poll.start();
+		const nowTimer = setInterval(() => (now = Temporal.Now.instant()), 1000);
 
 		return () => {
-			clearInterval(nowInterval);
-			clearTimeout(reloadTimer);
+			poll.stop();
+			clearInterval(nowTimer);
 		};
 	});
 
@@ -370,13 +383,7 @@
 				</LoaderButton>
 
 				{#if !isEnded}
-					<LoaderButton
-						class="btn preset-tonal-brand"
-						onclick={async () => {
-							await invalidate(data.key);
-							track("tracker.reload", {});
-						}}
-					>
+					<LoaderButton class="btn preset-tonal-brand" onclick={poll.refresh}>
 						<ReloadIcon />
 						Reload
 					</LoaderButton>
