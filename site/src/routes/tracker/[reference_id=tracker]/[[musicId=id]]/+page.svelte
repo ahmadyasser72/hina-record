@@ -551,7 +551,7 @@
 				{const profile = user.profiles.at(0)}
 				<LoaderButton
 					loader="manual"
-					class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:gap-x-4 md:px-4"
+					class="flex items-center gap-x-3 gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:gap-x-4 md:px-4"
 					onclick={async function () {
 						const musicId = params.musicId ?? 0;
 						const { snapshots } = await getPlayerSnapshots({
@@ -612,7 +612,7 @@
 										{#snippet children(out)}
 											<span
 												class={[
-													"badge font-normal md:chip",
+													"badge font-normal max-sm:max-w-30 md:chip",
 													recentlyPlayed
 														? "preset-tonal-brand"
 														: "preset-outlined-surface-500",
@@ -623,7 +623,8 @@
 												{:else}
 													<BedIcon />
 												{/if}
-												{out}
+
+												<span class="truncate">{out}</span>
 											</span>
 										{/snippet}
 									</DisplayDate>
@@ -637,7 +638,8 @@
 														class="badge preset-tonal-brand font-normal md:chip"
 													>
 														<HourglassIcon />
-														{out}
+
+														<span class="truncate">{out}</span>
 													</span>
 												{/snippet}
 											</DisplayDate>
