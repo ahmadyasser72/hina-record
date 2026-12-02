@@ -18,9 +18,11 @@
 	import LetterAIcon from "@iconify-svelte/pixelarticons/letter-a";
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import MusicIcon from "@iconify-svelte/pixelarticons/music";
+	import RefreshIcon from "@iconify-svelte/pixelarticons/refresh";
 	import ReloadIcon from "@iconify-svelte/pixelarticons/reload";
 	import Settings2Icon from "@iconify-svelte/pixelarticons/settings-2";
 	import UsersIcon from "@iconify-svelte/pixelarticons/users";
+	import WatchIcon from "@iconify-svelte/pixelarticons/watch";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
 	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
 	import * as devalue from "devalue";
@@ -35,7 +37,7 @@
 	import DisplayDate from "#lib/components/display-date.svelte";
 	import LoaderButton from "#lib/components/loader-button.svelte";
 	import { type SheetAction } from "#lib/components/sheet.svelte";
-	import { dateTimeFormat, durationFormat } from "#lib/date.ts";
+	import { dateTimeFormat, durationFormat, relativeFormat } from "#lib/date.ts";
 	import { stripFormat } from "#lib/format.ts";
 	import { GbpCharacter } from "@hina-record/shared/db/schema/tables/profile.types";
 
@@ -50,7 +52,9 @@
 	const { reference } = $derived(data);
 	const isEnded = $derived(Temporal.Instant.compare(now, reference.endAt) > 0);
 
-	const lastRefresh = new PersistedState(
+	let refreshing = $state(false);
+	let nextRefresh = $state<Temporal.Instant>();
+	const lastRefresh = new PersistedState<Temporal.Instant>(
 		"tracker.last-refresh",
 		untrack(() => now),
 		{
@@ -61,7 +65,11 @@
 	const poll = (() => {
 		let timer: ReturnType<typeof setTimeout>;
 		const schedulePoll = () => {
-			if (!isEnded) timer = setTimeout(callback, 60_000);
+			if (isEnded || nextRefresh) return;
+
+			poll.enabled = true;
+			timer = setTimeout(callback, 60_000);
+			nextRefresh = now.add({ seconds: 60 });
 		};
 
 		const callback = async () => {
@@ -70,15 +78,27 @@
 				document.addEventListener("visibilitychange", callback, { once: true });
 		};
 		const refresh = async (type: "poll" | "reload") => {
-			await invalidate(data.key);
-			lastRefresh.current = Temporal.Now.instant();
-			track(`tracker.${type}`, flattenObject(settings));
+			try {
+				refreshing = true;
+				await invalidate(data.key);
+				lastRefresh.current = Temporal.Now.instant();
+				track(`tracker.${type}`, flattenObject(settings));
+			} finally {
+				refreshing = false;
+				nextRefresh = undefined;
+			}
+
 			schedulePoll();
 		};
 
-		const stop = () => clearTimeout(timer);
+		const stop = () => {
+			clearTimeout(timer);
+			poll.enabled = false;
+		};
+
 		return {
 			stop,
+			enabled: false,
 			refresh: async () => {
 				stop();
 				await refresh("reload");
@@ -248,8 +268,8 @@
 			{/if}
 		</div>
 
-		<div class="p-4">
-			<div class="mb-1 grid grid-cols-2 text-xs *:even:text-end">
+		<div class="grid gap-1 p-4">
+			<div class="grid w-full grid-cols-2 text-xs *:even:text-end">
 				<DisplayDate instant={reference.startAt} format="datetime" />
 				<DisplayDate instant={reference.endAt} format="datetime" />
 
@@ -264,6 +284,7 @@
 					format="relative"
 				/>
 			</div>
+
 			<div class="relative w-full">
 				<Progress value={progress}>
 					<Progress.Track class="bg-primary-50-950">
@@ -277,6 +298,57 @@
 					{/if}
 				</Progress>
 			</div>
+
+			{#if !isEnded}
+				{#key now}
+					<div
+						class="mt-1 flex items-center justify-between text-xs opacity-80"
+					>
+						{#if refreshing}
+							<span class="badge justify-start preset-tonal-brand font-normal">
+								<LoaderIcon class="animate-spin" />
+								refreshing...
+							</span>
+						{:else}
+							<div class="flex flex-col items-stretch gap-1">
+								<span
+									class="badge justify-start preset-tonal-brand font-normal"
+								>
+									<RefreshIcon />
+									last sync
+									{relativeFormat(lastRefresh.current, {
+										smallestUnit: "seconds",
+									})}
+								</span>
+
+								<span
+									class={[
+										"badge justify-start font-normal",
+										nextRefresh
+											? "preset-tonal-brand"
+											: "preset-outlined-brand",
+									]}
+								>
+									<WatchIcon />
+									next sync
+									{nextRefresh
+										? relativeFormat(nextRefresh, { smallestUnit: "seconds" })
+										: "in ... ..."}
+								</span>
+							</div>
+						{/if}
+
+						<LoaderButton
+							class="btn h-10 preset-tonal-brand"
+							onclick={poll.refresh}
+							disabled={now.since(lastRefresh.current).total("seconds") < 10}
+						>
+							<ReloadIcon />
+							Sync now
+						</LoaderButton>
+					</div>
+				{/key}
+			{/if}
 		</div>
 	</aside>
 
@@ -368,46 +440,12 @@
 						{#snippet trigger()}
 							<ClockIcon />
 							<DisplayDate instant={timestamp} format="datetime" />
-
-							{#if !data.timestamp}
-								{#if now.since(lastRefresh.current).total("minutes") <= 5}
-									<span class="badge preset-filled-brand">latest</span>
-								{:else}
-									<span class="badge preset-filled-warning-500">stale</span>
-								{/if}
-							{/if}
 						{/snippet}
 					</DatetimePicker>
 				{/if}
 			</div>
 
-			<div class="grid grid-cols-2 gap-1 sm:grid-cols-4">
-				<LoaderButton
-					class="btn preset-tonal-brand"
-					onclick={async function () {
-						const snapshotId = reference.snapshots[0]?.id ?? "0";
-						chartSheetData = await getUniqueSnapshots({
-							referenceId: params.reference_id,
-							since: snapshotId,
-						});
-						await tick();
-						chartSheet?.show?.(this);
-
-						track("tracker.chart", {});
-					}}
-					disabled={!!params.musicId}
-				>
-					<ChartLineIcon />
-					Chart
-				</LoaderButton>
-
-				{#if !isEnded}
-					<LoaderButton class="btn preset-tonal-brand" onclick={poll.refresh}>
-						<ReloadIcon />
-						Reload
-					</LoaderButton>
-				{/if}
-
+			<div class="grid grid-cols-3 gap-1">
 				<Menu
 					closeOnSelect={false}
 					onOpenChange={({ open }) => {
@@ -416,7 +454,7 @@
 				>
 					<Menu.Trigger class="btn preset-tonal-brand">
 						<Settings2Icon />
-						Settings
+						<span class="max-sm:hidden">Settings</span>
 					</Menu.Trigger>
 					<Menu.Positioner>
 						<Menu.Content class="bg-surface-50-950/95 backdrop-blur-xs">
@@ -473,6 +511,25 @@
 					</Menu.Positioner>
 				</Menu>
 
+				<LoaderButton
+					class="btn preset-tonal-brand"
+					onclick={async function () {
+						const snapshotId = reference.snapshots[0]?.id ?? "0";
+						chartSheetData = await getUniqueSnapshots({
+							referenceId: params.reference_id,
+							since: snapshotId,
+						});
+						await tick();
+						chartSheet?.show?.(this);
+
+						track("tracker.chart", {});
+					}}
+					disabled={!!params.musicId}
+				>
+					<ChartLineIcon />
+					<span class="max-sm:hidden">Chart</span>
+				</LoaderButton>
+
 				<Popover
 					onOpenChange={({ open }) => {
 						if (open) track("tracker.help", {});
@@ -480,7 +537,7 @@
 				>
 					<Popover.Trigger class="btn preset-tonal-brand">
 						<CircleQuestionIcon />
-						Help
+						<span class="max-sm:hidden">Help</span>
 					</Popover.Trigger>
 					<Popover.Positioner>
 						<Popover.Content
@@ -571,7 +628,7 @@
 						track("tracker.detail", { uid: user.uid });
 					}}
 				>
-					{#snippet children(loading)}
+					{#snippet children({ spinner })}
 						<span
 							class={[
 								"chip size-8",
@@ -670,8 +727,8 @@
 								{/if}
 							</div>
 
-							{#if loading}
-								<LoaderIcon class="size-elem-lg animate-spin" />
+							{#if spinner}
+								{@render spinner()}
 							{:else}
 								<ChevronRightIcon class="size-elem-lg" />
 							{/if}

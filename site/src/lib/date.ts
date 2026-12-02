@@ -17,24 +17,34 @@ export const dateFormat = (value: Formattable) =>
 		year: "numeric",
 	});
 
-export const relativeFormat = (value: Formattable) => {
+interface RelativeFormatOptions {
+	smallestUnit?: Temporal.PluralizeUnit<Temporal.Instant>;
+}
+
+export const relativeFormat = (
+	value: Formattable,
+	{ smallestUnit = "minutes" }: RelativeFormatOptions = {},
+) => {
 	const rounded = Temporal.Instant.fromEpochMilliseconds(
 		value.epochMilliseconds,
-	).round({ smallestUnit: "minutes" });
+	).round({ smallestUnit });
 
-	const now = Temporal.Now.instant().round({ smallestUnit: "minutes" });
+	const now = Temporal.Now.instant().round({ smallestUnit });
 	const delta = Temporal.Instant.compare(now, rounded);
 	if (delta === 0) return "just now";
 
 	const [from, to] = delta < 0 ? [rounded, now] : [now, rounded];
-	const formatted = durationFormat(from.since(to));
+	const formatted = durationFormat(from.since(to), { smallestUnit });
 	return delta < 0 ? `in ${formatted}` : `${formatted} ago`;
 };
 
-export const durationFormat = (value: Temporal.Duration) =>
+export const durationFormat = (
+	value: Temporal.Duration,
+	{ smallestUnit = "minutes" }: RelativeFormatOptions = {},
+) =>
 	value
 		.round({
-			smallestUnit: "minute",
+			smallestUnit,
 			largestUnit: "day",
 			roundingMode: "floor",
 		})
