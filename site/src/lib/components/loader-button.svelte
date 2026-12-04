@@ -4,7 +4,7 @@
 	import type { HTMLAttributes } from "svelte/elements";
 
 	interface Props extends Omit<HTMLAttributes<HTMLButtonElement>, "children"> {
-		children: Snippet<[{ spinner?: Snippet }]>;
+		children: Snippet<[{ spinner?: Snippet<[{ size: `size-${string}` }]> }]>;
 		loader?: "auto" | "manual";
 		disabled?: boolean;
 	}
@@ -13,8 +13,8 @@
 	let loading = $state(false);
 </script>
 
-{#snippet spinner()}
-	<LoaderIcon class="animate-spin" />
+{#snippet spinner(props: { size: `size-${string}` })}
+	<LoaderIcon class={["animate-spin", props.size]} />
 {/snippet}
 
 <button
@@ -34,7 +34,7 @@
 	{...rest}
 >
 	{#if loader === "auto" && loading}
-		{@render spinner()}
+		{@render spinner({ size: "size-4" })}
 	{:else}
 		{@render children({ spinner: loading ? spinner : undefined })}
 	{/if}

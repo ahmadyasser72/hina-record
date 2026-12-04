@@ -736,7 +736,7 @@
 								</div>
 
 								{#if spinner}
-									{@render spinner()}
+									{@render spinner({ size: "size-elem-lg" })}
 								{:else}
 									<ChevronRightIcon class="size-elem-lg" />
 								{/if}
