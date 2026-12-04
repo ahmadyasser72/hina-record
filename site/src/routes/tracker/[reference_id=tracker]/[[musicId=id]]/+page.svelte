@@ -605,7 +605,7 @@
 				{const profile = user.profiles.at(0)}
 				<LoaderButton
 					loader="manual"
-					class="flex items-center gap-x-3 gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:gap-x-4 md:px-4"
+					class="grid gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:px-4"
 					onclick={async function () {
 						const musicId = params.musicId ?? 0;
 						const { snapshots } = await getPlayerSnapshots({
@@ -629,115 +629,122 @@
 					}}
 				>
 					{#snippet children({ spinner })}
-						<span
-							class={[
-								"chip size-8",
-								user.rank <= 3 ? "preset-filled-brand" : "preset-tonal-brand",
-							]}>{user.rank.toString().padStart(2, "0")}</span
-						>
-
-						{#if settings.show.avatar && profile?.data.avatar?.situationId}
-							<BangDream.Card
-								class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
-								data={profile?.data.avatar!}
-								style="view-transition-name: profile-avatar-{user.uid}"
-							/>
-						{/if}
-
-						{const recentlyPlayed = $derived(
-							Temporal.Now.instant().since(user.lastPlayed).total("minutes") <
-								30,
-						)}
-						<div class="flex flex-1 flex-col items-start gap-0.5 lg:gap-1">
+						<div class="flex items-center gap-x-3 md:gap-x-4">
 							<span
-								class="line-clamp-1 text-xs font-medium break-all sm:text-sm md:text-base"
-								>{stripFormat(user.name)}</span
+								class={[
+									"chip size-8",
+									user.rank <= 3 ? "preset-filled-brand" : "preset-tonal-brand",
+								]}>{user.rank.toString().padStart(2, "0")}</span
 							>
 
-							{#if settings.show.introduction && profile?.data.introduction}
-								<span class="text-start text-[10px] font-light sm:text-sm"
-									>{stripFormat(profile.data.introduction)}</span
+							{#if settings.show.avatar && profile?.data.avatar?.situationId}
+								<BangDream.Card
+									class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
+									data={profile?.data.avatar!}
+									style="view-transition-name: profile-avatar-{user.uid}"
+								/>
+							{/if}
+
+							{const recentlyPlayed = $derived(
+								Temporal.Now.instant().since(user.lastPlayed).total("minutes") <
+									30,
+							)}
+							<div class="flex flex-1 flex-col items-start gap-0.5 lg:gap-1">
+								<span
+									class="line-clamp-1 text-xs font-medium break-all sm:text-sm md:text-base"
+									>{stripFormat(user.name)}</span
 								>
-							{/if}
 
-							{#if settings.show.timestamp}
-								<div class="flex flex-wrap gap-0.5">
-									<DisplayDate instant={user.lastPlayed} format="relative">
-										{#snippet children(out)}
-											<span
-												class={[
-													"badge font-normal max-sm:max-w-30 md:chip",
-													recentlyPlayed
-														? "preset-tonal-brand"
-														: "preset-outlined-surface-500",
-												]}
-											>
-												{#if recentlyPlayed || params.musicId}
-													<ClockIcon />
-												{:else}
-													<BedIcon />
-												{/if}
+								{#if settings.show.introduction && profile?.data.introduction}
+									<span class="text-start text-[10px] font-light sm:text-sm"
+										>{stripFormat(profile.data.introduction)}</span
+									>
+								{/if}
 
-												<span class="truncate">{out}</span>
-											</span>
-										{/snippet}
-									</DisplayDate>
+								{#if settings.show.timestamp}
+									<div class="flex flex-wrap gap-0.5">
+										<DisplayDate instant={user.lastPlayed} format="relative">
+											{#snippet children(out)}
+												<span
+													class={[
+														"badge font-normal max-sm:max-w-30 md:chip",
+														recentlyPlayed
+															? "preset-tonal-brand"
+															: "preset-outlined-surface-500",
+													]}
+												>
+													{#if recentlyPlayed || params.musicId}
+														<ClockIcon />
+													{:else}
+														<BedIcon />
+													{/if}
 
-									{#if recentlyPlayed}
-										{const session = user.sessions.at(0)}
-										{#if session}
-											<DisplayDate instant={session.startAt} format="relative">
-												{#snippet children(out)}
-													<span
-														class="badge preset-tonal-brand font-normal md:chip"
-													>
-														<HourglassIcon />
+													<span class="truncate">{out}</span>
+												</span>
+											{/snippet}
+										</DisplayDate>
 
-														<span class="truncate">{out}</span>
-													</span>
-												{/snippet}
-											</DisplayDate>
+										{#if recentlyPlayed}
+											{const session = user.sessions.at(0)}
+											{#if session}
+												<DisplayDate
+													instant={session.startAt}
+													format="relative"
+												>
+													{#snippet children(out)}
+														<span
+															class="badge preset-tonal-brand font-normal md:chip"
+														>
+															<HourglassIcon />
+
+															<span class="truncate">{out}</span>
+														</span>
+													{/snippet}
+												</DisplayDate>
+											{/if}
 										{/if}
-									{/if}
-								</div>
-							{/if}
-						</div>
-
-						<div class="flex items-center gap-1">
-							<div class="ml-auto flex flex-col items-end">
-								{#if browser}
-									<NumberFlow
-										plugins={[continuous]}
-										trend="+1"
-										value={user.point}
-									/>
-
-									{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
-										<span class="badge preset-filled-tertiary-500 font-normal">
-											<NumberFlow prefix="+" value={user.pointGain} />
-										</span>
-									{/if}
-								{:else}
-									{user.point.toLocaleString()}
-									{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
-										<span class="badge preset-filled-tertiary-500 font-normal">
-											+{user.pointGain.toLocaleString()}
-										</span>
-									{/if}
+									</div>
 								{/if}
 							</div>
 
-							{#if spinner}
-								{@render spinner()}
-							{:else}
-								<ChevronRightIcon class="size-elem-lg" />
-							{/if}
+							<div class="flex items-center gap-1">
+								<div class="ml-auto flex flex-col items-end">
+									{#if browser}
+										<NumberFlow
+											plugins={[continuous]}
+											trend="+1"
+											value={user.point}
+										/>
+
+										{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
+											<span
+												class="badge preset-filled-tertiary-500 font-normal"
+											>
+												<NumberFlow prefix="+" value={user.pointGain} />
+											</span>
+										{/if}
+									{:else}
+										{user.point.toLocaleString()}
+										{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
+											<span
+												class="badge preset-filled-tertiary-500 font-normal"
+											>
+												+{user.pointGain.toLocaleString()}
+											</span>
+										{/if}
+									{/if}
+								</div>
+
+								{#if spinner}
+									{@render spinner()}
+								{:else}
+									<ChevronRightIcon class="size-elem-lg" />
+								{/if}
+							</div>
 						</div>
 
 						{#if settings.show.band && profile?.data.band}
-							<div class="flex w-full">
-								<BangDream.Band band={profile.data.band} />
-							</div>
+							<BangDream.Band band={profile.data.band} />
 						{/if}
 					{/snippet}
 				</LoaderButton>
