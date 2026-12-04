@@ -25,9 +25,7 @@
 	import WatchIcon from "@iconify-svelte/pixelarticons/watch";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
 	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
-	import * as devalue from "devalue";
 	import { debounce, flattenObject, kebabCase, sentenceCase } from "es-toolkit";
-	import { PersistedState } from "runed";
 	import { onMount, tick, untrack } from "svelte";
 
 	import { setGlobalTracking, track } from "#lib/analytics.ts";
@@ -53,14 +51,8 @@
 	const isEnded = $derived(Temporal.Instant.compare(now, reference.endAt) > 0);
 
 	let refreshing = $state(false);
+	let lastRefresh = $state(untrack(() => data.now));
 	let nextRefresh = $state<Temporal.Instant>();
-	const lastRefresh = new PersistedState<Temporal.Instant>(
-		"tracker.last-refresh",
-		untrack(() => now),
-		{
-			serializer: { serialize: devalue.stringify, deserialize: devalue.parse },
-		},
-	);
 
 	const poll = (() => {
 		let timer: ReturnType<typeof setTimeout>;
@@ -69,7 +61,7 @@
 
 			poll.enabled = true;
 			timer = setTimeout(callback, 60_000);
-			nextRefresh = now.add({ seconds: 60 });
+			nextRefresh = lastRefresh.add({ seconds: 60 });
 		};
 
 		const callback = async () => {
@@ -81,7 +73,7 @@
 			try {
 				refreshing = true;
 				await invalidate(data.key);
-				lastRefresh.current = Temporal.Now.instant();
+				lastRefresh = data.now;
 				track(`tracker.${type}`, flattenObject(settings));
 			} finally {
 				refreshing = false;
@@ -112,7 +104,6 @@
 
 	onMount(() => {
 		poll.start();
-		lastRefresh.current = now;
 		const nowTimer = setInterval(() => (now = Temporal.Now.instant()), 1000);
 
 		return () => {
@@ -316,9 +307,7 @@
 								>
 									<RefreshIcon />
 									last sync
-									{relativeFormat(lastRefresh.current, {
-										smallestUnit: "seconds",
-									})}
+									{relativeFormat(lastRefresh, { smallestUnit: "seconds" })}
 								</span>
 
 								<span
@@ -330,7 +319,7 @@
 									]}
 								>
 									<WatchIcon />
-									next sync
+									auto sync
 									{nextRefresh
 										? relativeFormat(nextRefresh, { smallestUnit: "seconds" })
 										: "in ... ..."}
@@ -341,7 +330,7 @@
 						<LoaderButton
 							class="btn h-10 preset-tonal-brand"
 							onclick={poll.refresh}
-							disabled={now.since(lastRefresh.current).total("seconds") < 10}
+							disabled={now.since(lastRefresh).total("seconds") < 5}
 						>
 							<ReloadIcon />
 							Sync now

@@ -86,6 +86,7 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 		key,
 		reference,
 		timestamp: timestampQuery ? timestamp : undefined,
+		now,
 
 		title: `${reference.name} tracker`,
 		description: `View detailed rankings and player statistics for tracker ${reference.name}.`,
