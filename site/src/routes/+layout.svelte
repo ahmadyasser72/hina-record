@@ -6,12 +6,17 @@
 	import AvatarCircleIcon from "@iconify-svelte/pixelarticons/avatar-circle";
 	import Calendar2Icon from "@iconify-svelte/pixelarticons/calendar-2";
 	import HomeIcon from "@iconify-svelte/pixelarticons/home";
+	import MenuIcon from "@iconify-svelte/pixelarticons/menu";
+	import { Navigation } from "@skeletonlabs/skeleton-svelte";
 	import "spoilerjs/spoiler-span";
 	import SvelteSeo from "svelte-seo";
 	import { cubicOut } from "svelte/easing";
 	import { Tween } from "svelte/motion";
 
+	import FaviconMeta from "#lib/assets/favicon/favicon-meta.svelte";
+	import FaviconSvg from "#lib/assets/favicon/favicon.svg?component";
 	import LightSwitch from "#lib/components/light-switch.svelte";
+	import Sheet, { type SheetAction } from "#lib/components/sheet.svelte";
 
 	import type { LayoutProps } from "./$types";
 
@@ -19,18 +24,23 @@
 
 	let { children }: LayoutProps = $props();
 
-	const LINKS = [
-		{ path: "/tracker", Icon: Calendar2Icon, label: "Tracker" },
-		{ path: "/profiles", Icon: AvatarCircleIcon, label: "Profiles" },
+	const links = [
+		{ label: "Tracker", href: "/tracker", icon: Calendar2Icon },
+		{ label: "Profiles", href: "/profiles", icon: AvatarCircleIcon },
 	];
 
+	let bottomSheet = $state<SheetAction>();
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+		if (!document.startViewTransition) {
+			bottomSheet?.hide();
+			return;
+		}
 
 		return new Promise((resolve) => {
 			document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
+				bottomSheet?.hide();
 			});
 		});
 	});
@@ -90,41 +100,98 @@
 		site: page.url.host,
 	}}
 />
+
 <svelte:head>
 	{#if !dev && INSIGHTFLARE_SCRIPT_URL}
 		<script defer src={INSIGHTFLARE_SCRIPT_URL}></script>
 	{/if}
+
+	<FaviconMeta />
 </svelte:head>
 
-<div class="flex min-h-screen flex-col-reverse items-center p-4 lg:flex-col">
-	<header
-		class="sticky bottom-4 z-100 grid w-9/10 grid-cols-[auto_1fr_auto] rounded-lg border border-surface-200-800 bg-surface-100-900/50 px-4 py-2 backdrop-blur-xs sm:px-6 md:w-3/5 lg:top-4 lg:w-2/5"
+<div class="grid min-h-[calc(100vh-80px)] md:grid-cols-[auto_1fr]">
+	<Navigation
+		layout="sidebar"
+		class="sticky top-0 hidden h-screen grid-rows-[auto_1fr_auto] gap-4 border-r border-surface-300-700 bg-surface-50-950/60  backdrop-blur-xs md:grid"
+		style="view-transition-name: app-sidebar"
 	>
-		<div
-			class={[
-				"pointer-events-none absolute -inset-px rounded-lg border-2 border-primary-600-400 transition-opacity duration-200",
-				!isLoading && progress.current === 0 && "opacity-0",
-			]}
-			style:clip-path="inset(0 {100 - progress.current * 100}% 0 0)"
-		></div>
+		<Navigation.Header class="flex gap-4">
+			<a href="/" class="btn flex-1 preset-tonal btn-lg">
+				<FaviconSvg />
+				Hiina
+			</a>
 
-		<a href="/" class="btn hover:preset-tonal">
-			<HomeIcon />
-		</a>
+			<LightSwitch />
+		</Navigation.Header>
+		<Navigation.Content>
+			<Navigation.Menu>
+				{#each links as link (link.href)}
+					<Navigation.TriggerAnchor
+						href={link.href}
+						title={link.label}
+						aria-label={link.label}
+					>
+						<link.icon class="size-4" />
+						<Navigation.TriggerText>{link.label}</Navigation.TriggerText>
+					</Navigation.TriggerAnchor>
+				{/each}
+			</Navigation.Menu>
+		</Navigation.Content>
+	</Navigation>
 
-		<div class="flex justify-center gap-1">
-			{#each LINKS as { path, Icon, label }}
-				<a href={path} class="btn hover:preset-tonal max-sm:btn-sm">
-					<Icon />
-					{label}
-				</a>
-			{/each}
-		</div>
-
-		<LightSwitch />
-	</header>
-
-	<main class="container flex flex-1">
+	<main class="p-4">
 		{@render children?.()}
 	</main>
+</div>
+
+<div class="sticky inset-x-0 bottom-0 px-6 pb-4 md:hidden">
+	<button
+		class="btn h-12 w-full preset-filled-surface-200-800 text-lg"
+		type="button"
+		onclick={function () {
+			bottomSheet?.show(this);
+		}}
+	>
+		<MenuIcon class="size-elem-lg" />
+		Menu
+	</button>
+
+	<Sheet bind:sheet={bottomSheet}>
+		{#snippet header()}
+			<div class="flex items-center justify-between">
+				<h2 class="text-lg font-bold">Menu</h2>
+				<LightSwitch />
+			</div>
+		{/snippet}
+
+		{#snippet content()}
+			<nav class="grid grid-cols-3 gap-4">
+				<a
+					class="flex h-20 flex-col items-center justify-center gap-1 card preset-tonal p-2"
+					href="/"
+				>
+					<HomeIcon class="size-5" />
+					<span class="text-xs">Home</span>
+				</a>
+
+				{#each links as link (link.href)}
+					<a
+						class="flex h-20 flex-col items-center justify-center gap-1 card preset-tonal p-2"
+						href={link.href}
+					>
+						<link.icon class="size-5" />
+						<span class="text-xs">{link.label}</span>
+					</a>
+				{/each}
+			</nav>
+		{/snippet}
+
+		{#snippet footer()}
+			<button
+				class="btn w-full preset-tonal"
+				type="button"
+				onclick={() => bottomSheet?.hide()}>Close</button
+			>
+		{/snippet}
+	</Sheet>
 </div>

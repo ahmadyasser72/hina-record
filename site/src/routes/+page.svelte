@@ -2,7 +2,7 @@
 	import sayo from "#lib/assets/sayo-hikawa-sayo.webp";
 </script>
 
-<div class="grid flex-1 place-items-center">
+<div class="grid size-full place-items-center">
 	<div
 		class="flex flex-col items-center gap-1 rounded-container border border-surface-300-700 p-4 pb-2"
 	>

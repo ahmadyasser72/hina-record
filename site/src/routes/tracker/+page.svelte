@@ -8,7 +8,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<div class="grid w-full gap-4 py-4 md:grid-cols-2 md:pb-8 lg:grid-cols-3">
+<div class="grid w-full gap-4 md:grid-cols-2 lg:grid-cols-3">
 	{#await data.references}
 		{#each { length: 12 }}
 			<div

@@ -197,10 +197,10 @@
 </script>
 
 <div
-	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 py-4 lg:grid-cols-[1fr_auto] lg:pb-8"
+	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-20 lg:order-2 lg:w-96"
+		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-2 lg:order-2 lg:w-96"
 	>
 		{const slug = reference.id.replace(":", "-")}
 		{const assetBundleName =
@@ -366,7 +366,7 @@
 		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/40"
 	>
 		<header
-			class="sticky top-2 z-10 mx-2 mt-2 flex flex-col justify-between gap-y-2 rounded-container border border-surface-300-700 bg-surface-50-950/20 px-3 py-2 backdrop-blur-xs lg:top-20"
+			class="sticky top-2 z-10 mx-2 mt-2 flex flex-col justify-between gap-y-2 rounded-container border border-surface-300-700 bg-surface-50-950/20 px-3 py-2 backdrop-blur-xs"
 			style:view-transition-name="ranking-header"
 		>
 			<div class="grid gap-1 sm:grid-cols-2">
