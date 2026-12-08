@@ -124,7 +124,10 @@
 	</main>
 </div>
 
-<div class="sticky inset-x-0 bottom-0 px-6 pb-4 md:hidden">
+<div
+	class="sticky inset-x-0 bottom-0 px-6 pb-4 md:hidden"
+	style:view-transition-name="app-bottom-nav"
+>
 	<button
 		class="btn h-12 w-full preset-filled-surface-200-800 text-lg"
 		type="button"
