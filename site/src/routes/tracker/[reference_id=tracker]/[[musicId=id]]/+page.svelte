@@ -211,7 +211,7 @@
 			<Portal>
 				<img
 					src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
-					class="fixed inset-0 -z-100 size-full object-cover not-dark:brightness-115"
+					class="fixed inset-0 -z-100 size-full object-cover brightness-115 dark:brightness-40"
 					alt={reference.name}
 					style:view-transition-name="tracker-background-{slug}"
 				/>

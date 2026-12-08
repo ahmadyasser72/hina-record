@@ -53,7 +53,7 @@
 				{#if assetBundleName}
 					<img
 						src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
-						class="absolute size-full rounded-container object-cover opacity-40 not-dark:brightness-115"
+						class="absolute size-full rounded-container object-cover opacity-40 brightness-115 dark:brightness-80"
 						alt={reference.name}
 						style:view-transition-name="tracker-background-{slug}"
 					/>
