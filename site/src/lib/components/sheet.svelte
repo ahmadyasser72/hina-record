@@ -34,9 +34,9 @@
 				show: async (trigger) => {
 					// @ts-expect-error: side-effect import to register custom elements
 					await import("@magic-spells/sheet");
-					modal?.show(trigger);
+					modal?.show?.(trigger);
 				},
-				hide: () => modal?.hide(),
+				hide: () => modal?.hide?.(),
 			};
 		}
 	});

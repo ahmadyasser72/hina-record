@@ -201,6 +201,7 @@
 >
 	<aside
 		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-2 lg:order-2 lg:w-96"
+		style:view-transition-name="ranking-metadata"
 	>
 		{const slug = reference.id.replace(":", "-")}
 		{const assetBundleName =
@@ -211,7 +212,7 @@
 			<Portal>
 				<img
 					src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
-					class="fixed inset-0 -z-100 size-full object-cover brightness-115 dark:brightness-40"
+					class="fixed inset-0 -z-10 size-full object-cover brightness-115 dark:brightness-40"
 					alt={reference.name}
 					style:view-transition-name="tracker-background-{slug}"
 				/>
@@ -364,10 +365,10 @@
 
 	<article
 		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/40"
+		style:view-transition-name="ranking-list"
 	>
 		<header
 			class="sticky top-2 z-10 mx-2 mt-2 flex flex-col justify-between gap-y-2 rounded-container border border-surface-300-700 bg-surface-50-950/20 px-3 py-2 backdrop-blur-xs"
-			style:view-transition-name="ranking-header"
 		>
 			<div class="grid gap-1 sm:grid-cols-2">
 				<Menu

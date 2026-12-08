@@ -2,7 +2,7 @@
 	import { dev } from "$app/env";
 	import { INSIGHTFLARE_SCRIPT_URL } from "$app/env/public";
 	import { onNavigate } from "$app/navigation";
-	import { navigating, page } from "$app/state";
+	import { page } from "$app/state";
 	import AvatarCircleIcon from "@iconify-svelte/pixelarticons/avatar-circle";
 	import Calendar2Icon from "@iconify-svelte/pixelarticons/calendar-2";
 	import HomeIcon from "@iconify-svelte/pixelarticons/home";
@@ -10,8 +10,6 @@
 	import { Navigation } from "@skeletonlabs/skeleton-svelte";
 	import "spoilerjs/spoiler-span";
 	import SvelteSeo from "svelte-seo";
-	import { cubicOut } from "svelte/easing";
-	import { Tween } from "svelte/motion";
 
 	import FaviconMeta from "#lib/assets/favicon/favicon-meta.svelte";
 	import FaviconSvg from "#lib/assets/favicon/favicon.svg?component";
@@ -43,27 +41,6 @@
 				bottomSheet?.hide();
 			});
 		});
-	});
-
-	let isLoading = $state(false);
-	const progress = new Tween(0, { easing: cubicOut });
-	$effect(() => {
-		if (navigating.to) {
-			const timer = setTimeout(() => {
-				isLoading = true;
-				progress.set(0, { duration: 0 });
-				progress.set(0.7, { duration: 800 }).then(() => {
-					if (isLoading) progress.set(0.92, { duration: 4000 });
-				});
-			}, 150);
-
-			return () => clearTimeout(timer);
-		} else if (isLoading) {
-			progress.set(1, { duration: 120 }).then(() => {
-				isLoading = false;
-				setTimeout(() => progress.set(0, { duration: 0 }), 200);
-			});
-		}
 	});
 
 	const title = $derived(
@@ -112,7 +89,7 @@
 <div class="grid min-h-[calc(100vh-80px)] md:grid-cols-[auto_1fr]">
 	<Navigation
 		layout="sidebar"
-		class="sticky top-0 hidden h-screen grid-rows-[auto_1fr_auto] gap-4 border-r border-surface-300-700 bg-surface-50-950/60  backdrop-blur-xs md:grid"
+		class="sticky top-0 z-10 hidden h-screen w-60 grid-rows-[auto_1fr_auto] gap-4 border-r border-surface-300-700 bg-surface-50-950/60 backdrop-blur-xs md:grid xl:w-75"
 		style="view-transition-name: app-sidebar"
 	>
 		<Navigation.Header class="flex gap-4">
