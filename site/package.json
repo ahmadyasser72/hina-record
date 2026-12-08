@@ -47,6 +47,7 @@
 	},
 	"devDependencies": {
 		"@poppanator/sveltekit-svg": "7.0.1",
+		"@prgm/sveltekit-progress-bar": "3.0.2",
 		"@sveltejs/adapter-cloudflare": "9.0.1",
 		"@sveltejs/enhanced-img": "1.0.1",
 		"@sveltejs/kit": "3.4.1",
