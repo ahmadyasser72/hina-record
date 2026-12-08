@@ -23,6 +23,7 @@
 	import Settings2Icon from "@iconify-svelte/pixelarticons/settings-2";
 	import UsersIcon from "@iconify-svelte/pixelarticons/users";
 	import WatchIcon from "@iconify-svelte/pixelarticons/watch";
+	import ZapIcon from "@iconify-svelte/pixelarticons/zap";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
 	import {
 		Menu,
@@ -42,7 +43,10 @@
 	import { type SheetAction } from "#lib/components/sheet.svelte";
 	import { dateTimeFormat, durationFormat, relativeFormat } from "#lib/date.ts";
 	import { stripFormat } from "#lib/format.ts";
-	import { GbpCharacter } from "@hina-record/shared/db/schema/tables/profile.types";
+	import {
+		CardParameter,
+		GbpCharacter,
+	} from "@hina-record/shared/db/schema/tables/profile.types";
 
 	import type { PageProps } from "./$types";
 	import ChartSheet from "./chart-sheet.svelte";
@@ -262,9 +266,24 @@
 					{/if}
 					{reference.type}
 				</span>
-			{/if}
 
-			{#if event}
+				{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
+					{const parameter = CardParameter.find(
+						(parameter) => !!event.eventCharacterParameterBonus?.[parameter],
+					)}
+
+					{#if parameter}
+						{const bonus = event.eventCharacterParameterBonus[parameter]}
+						<span
+							class="chip preset-tonal-brand font-normal capitalize"
+							style:view-transition-name="tracker-parameter-{slug}"
+						>
+							<ZapIcon class="size-elem-xl" />
+							{parameter} +{bonus}%
+						</span>
+					{/if}
+				{/if}
+
 				{#each event.characters as character, idx}
 					<span class="chip preset-outlined-brand font-normal capitalize">
 						{const characterName =

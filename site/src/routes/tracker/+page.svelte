@@ -1,14 +1,21 @@
 <script lang="ts">
+	import DateTimeIcon from "@iconify-svelte/pixelarticons/date-time";
+	import ZapIcon from "@iconify-svelte/pixelarticons/zap";
+
 	import * as assets from "#lib/bang-dream.ts";
 	import DisplayDate from "#lib/components/display-date.svelte";
-	import { GbpCharacter } from "@hina-record/shared/db/schema/tables/profile.types";
+	import { durationFormat } from "#lib/date.ts";
+	import {
+		CardParameter,
+		GbpCharacter,
+	} from "@hina-record/shared/db/schema/tables/profile.types";
 
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
 </script>
 
-<div class="grid w-full gap-4 md:grid-cols-2 lg:grid-cols-3">
+<div class="grid w-full gap-4 lg:grid-cols-2 xl:grid-cols-3">
 	{#await data.references}
 		{#each { length: 12 }}
 			<div
@@ -74,60 +81,84 @@
 					</header>
 				{/if}
 
-				<footer class="flex items-center justify-between gap-4 p-4">
+				<footer class="flex flex-col items-center gap-2 p-4">
 					{const event =
 						reference.data.metadata.value &&
 						"event" in reference.data.metadata.value &&
 						reference.data.metadata.value.data}
-					<div class="flex flex-col justify-center gap-2">
-						<div class="flex items-center justify-around gap-1">
-							<span
-								class="badge preset-filled-brand font-normal uppercase"
-								style:view-transition-name="tracker-id-{slug}">{slug}</span
-							>
 
-							{#if event}
-								<span
-									class="badge preset-tonal-brand font-normal capitalize"
-									style:view-transition-name="tracker-attribute-{slug}"
-								>
-									{const attribute = event.attributes.at(0)?.attribute}
-									{#if attribute}
-										{const AttributeSvg = assets.attributes[attribute]}
-										<AttributeSvg class="size-3" />
-									{/if}
-									{reference.type}
-								</span>
-							{/if}
-						</div>
+					<div class="flex gap-1">
+						<span
+							class="badge h-5 preset-filled-brand font-normal uppercase"
+							style:view-transition-name="tracker-id-{slug}">{slug}</span
+						>
+						<span
+							class="badge h-5 preset-tonal-brand font-normal"
+							style:view-transition-name="tracker-duration-{slug}"
+						>
+							{durationFormat(reference.endAt.since(reference.startAt))}
+						</span>
+
 						{#if event}
-							<div
-								class="flex max-w-36 flex-wrap justify-around gap-x-1 gap-y-0.5"
+							<span
+								class="badge h-5 preset-tonal-brand font-normal capitalize"
+								style:view-transition-name="tracker-attribute-{slug}"
 							>
-								{#each event.characters as character, idx}
-									<enhanced:img
-										src={assets.characters[character.characterId].icon}
-										class="size-6"
-										alt={GbpCharacter[character.characterId]}
-										style:view-transition-name="tracker-character-{idx}-{slug}"
-									/>
-								{/each}
-							</div>
+								{const attribute = event.attributes.at(0)?.attribute}
+								{#if attribute}
+									{const AttributeSvg = assets.attributes[attribute]}
+									<AttributeSvg class="size-3" />
+								{/if}
+								{reference.type}
+							</span>
+
+							{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
+								{const parameter = CardParameter.find(
+									(parameter) =>
+										!!event.eventCharacterParameterBonus?.[parameter],
+								)}
+
+								{#if parameter}
+									{const bonus = event.eventCharacterParameterBonus[parameter]}
+									<span
+										class="badge h-5 preset-tonal-brand font-normal capitalize"
+										style:view-transition-name="tracker-parameter-{slug}"
+									>
+										<ZapIcon class="size-3" />
+										{parameter} +{bonus}%
+									</span>
+								{/if}
+							{/if}
 						{/if}
 					</div>
-					<div class="flex flex-col items-end justify-center">
-						<small class="opacity-60"
-							>From <DisplayDate
-								instant={reference.startAt}
-								format="datetime"
-							/></small
+
+					{#if event}
+						<div
+							class="flex min-w-48 flex-wrap justify-evenly gap-x-1 gap-y-0.5"
 						>
-						<small class="opacity-60"
-							>To <DisplayDate
-								instant={reference.endAt}
-								format="datetime"
-							/></small
-						>
+							{#each event.characters as character, idx}
+								<enhanced:img
+									src={assets.characters[character.characterId].icon}
+									class="size-6"
+									alt={GbpCharacter[character.characterId]}
+									style:view-transition-name="tracker-character-{idx}-{slug}"
+								/>
+							{/each}
+						</div>
+					{/if}
+
+					<div class="flex items-center justify-center gap-1">
+						<span class="badge preset-tonal-brand font-normal">
+							<DateTimeIcon class="size-3" />
+							<DisplayDate instant={reference.startAt} format="datetime" />
+						</span>
+
+						&mdash;
+
+						<span class="badge preset-tonal-brand font-normal">
+							<DateTimeIcon class="size-3" />
+							<DisplayDate instant={reference.endAt} format="datetime" />
+						</span>
 					</div>
 				</footer>
 			</a>
