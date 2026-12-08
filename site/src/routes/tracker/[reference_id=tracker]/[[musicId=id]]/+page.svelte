@@ -59,6 +59,13 @@
 	let lastRefresh = $state(untrack(() => data.now));
 	let nextRefresh = $state<Temporal.Instant>();
 
+	$effect(() => {
+		if (!nextRefresh) return;
+
+		if (Temporal.Instant.compare(now, nextRefresh.add({ minutes: 1 })) > 0)
+			window.location.reload();
+	});
+
 	const poll = (() => {
 		let timer: ReturnType<typeof setTimeout>;
 		const schedulePoll = () => {
