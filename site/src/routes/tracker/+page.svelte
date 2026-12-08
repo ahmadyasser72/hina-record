@@ -48,15 +48,16 @@
 		{/each}
 	{:then references}
 		{#each references as reference (reference.id)}
-			{const slug = reference.id.replace(":", "-")}
+			{const slug = $derived(reference.id.replace(":", "-"))}
 			<a
 				href="/tracker/{reference.id}"
 				class="relative h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
 			>
-				{const assetBundleName =
+				{const assetBundleName = $derived(
 					reference.data.metadata.case === "monthly"
 						? reference.data.metadata.value.assetBundleName
-						: reference.data.metadata.value?.event?.assetBundleName}
+						: reference.data.metadata.value?.event?.assetBundleName,
+				)}
 				{#if assetBundleName}
 					<img
 						src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
@@ -82,10 +83,11 @@
 				{/if}
 
 				<footer class="flex flex-col items-center gap-2 p-4">
-					{const event =
+					{const event = $derived(
 						reference.data.metadata.value &&
-						"event" in reference.data.metadata.value &&
-						reference.data.metadata.value.data}
+							"event" in reference.data.metadata.value &&
+							reference.data.metadata.value.data,
+					)}
 
 					<div class="flex gap-1">
 						<span
@@ -104,22 +106,26 @@
 								class="badge h-5 preset-tonal-brand font-normal capitalize"
 								style:view-transition-name="tracker-attribute-{slug}"
 							>
-								{const attribute = event.attributes.at(0)?.attribute}
+								{const attribute = $derived(event.attributes.at(0)?.attribute)}
 								{#if attribute}
-									{const AttributeSvg = assets.attributes[attribute]}
+									{const AttributeSvg = $derived(assets.attributes[attribute])}
 									<AttributeSvg class="size-3" />
 								{/if}
 								{reference.type}
 							</span>
 
 							{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
-								{const parameter = CardParameter.find(
-									(parameter) =>
-										!!event.eventCharacterParameterBonus?.[parameter],
+								{const parameter = $derived(
+									CardParameter.find(
+										(parameter) =>
+											!!event.eventCharacterParameterBonus?.[parameter],
+									),
 								)}
 
 								{#if parameter}
-									{const bonus = event.eventCharacterParameterBonus[parameter]}
+									{const bonus = $derived(
+										event.eventCharacterParameterBonus[parameter],
+									)}
 									<span
 										class="badge h-5 preset-tonal-brand font-normal capitalize"
 										style:view-transition-name="tracker-parameter-{slug}"

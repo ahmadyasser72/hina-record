@@ -94,9 +94,11 @@
 				</Tooltip.Header>
 				<Tooltip.List>
 					{#key data.date}
-						{const items = uids
-							.map((uid) => ({ uid, value: data[uid] }))
-							.sort((a, b) => b.value - a.value)}
+						{const items = $derived(
+							uids
+								.map((uid) => ({ uid, value: data[uid] }))
+								.sort((a, b) => b.value - a.value),
+						)}
 						{#each items as item (item.uid)}
 							{@render tooltipItem(item.uid, item.value)}
 						{/each}

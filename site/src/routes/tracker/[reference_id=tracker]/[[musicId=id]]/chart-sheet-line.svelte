@@ -61,17 +61,20 @@
 					<Tooltip.Separator />
 
 					{#key data.date}
-						{const items = uniqBy(
-							uids
-								.map((uid) =>
-									grouped[uid].findLast(
-										({ timestamp }) =>
-											Temporal.Instant.compare(timestamp, data.timestamp) <= 0,
-									),
-								)
-								.filter((it) => it !== undefined)
-								.sort((a, b) => b.point - a.point),
-							({ rank }) => rank,
+						{const items = $derived(
+							uniqBy(
+								uids
+									.map((uid) =>
+										grouped[uid].findLast(
+											({ timestamp }) =>
+												Temporal.Instant.compare(timestamp, data.timestamp) <=
+												0,
+										),
+									)
+									.filter((it) => it !== undefined)
+									.sort((a, b) => b.point - a.point),
+								({ rank }) => rank,
+							),
 						)}
 
 						{#each items as item (item.uid)}

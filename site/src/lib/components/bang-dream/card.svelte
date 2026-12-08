@@ -46,9 +46,9 @@
 		/>
 	{/if}
 
-	{const BandSvg = assets.bands[data.bandId].icon}
+	{const BandSvg = $derived(assets.bands[data.bandId].icon)}
 	<BandSvg class="absolute top-[1%] left-[1%] size-1/4" />
-	{const AttributeSvg = assets.attributes[data.attribute]}
+	{const AttributeSvg = $derived(assets.attributes[data.attribute])}
 	<AttributeSvg class="absolute top-[1%] right-[1%] size-1/4" />
 
 	<div class="absolute bottom-0 left-0 flex flex-col -space-y-1">

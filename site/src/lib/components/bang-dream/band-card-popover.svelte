@@ -34,7 +34,7 @@
 		class="relative grid w-full max-w-80 card border border-surface-300-700 bg-surface-50-950/20 backdrop-blur-xs sm:max-w-96"
 	>
 		{#if member.value}
-			{const { illust } = member.value}
+			{const { illust } = $derived(member.value)}
 			<div class="absolute inset-0">
 				<img
 					src="/proxy/bestdori/card.splash/{member.resourceSetName}/{illust}.png"
