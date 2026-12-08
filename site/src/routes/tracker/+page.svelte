@@ -8,9 +8,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<div
-	class="grid w-full grid-cols-1 gap-4 py-4 md:grid-cols-2 md:pb-8 lg:grid-cols-3"
->
+<div class="grid w-full gap-4 py-4 md:grid-cols-2 md:pb-8 lg:grid-cols-3">
 	{#await data.references}
 		{#each { length: 12 }}
 			<div
@@ -46,13 +44,20 @@
 			{const slug = reference.id.replace(":", "-")}
 			<a
 				href="/tracker/{reference.id}"
-				class="h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/20"
+				class="relative h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
 			>
 				{const assetBundleName =
 					reference.data.metadata.case === "monthly"
 						? reference.data.metadata.value.assetBundleName
 						: reference.data.metadata.value?.event?.assetBundleName}
 				{#if assetBundleName}
+					<img
+						src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
+						class="absolute size-full rounded-container object-cover opacity-40 not-dark:brightness-115"
+						alt={reference.name}
+						style:view-transition-name="tracker-background-{slug}"
+					/>
+
 					<header class="pt-2 pb-4">
 						<img
 							src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"

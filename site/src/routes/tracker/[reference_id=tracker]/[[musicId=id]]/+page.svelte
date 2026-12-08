@@ -24,7 +24,12 @@
 	import UsersIcon from "@iconify-svelte/pixelarticons/users";
 	import WatchIcon from "@iconify-svelte/pixelarticons/watch";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
-	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
+	import {
+		Menu,
+		Popover,
+		Portal,
+		Progress,
+	} from "@skeletonlabs/skeleton-svelte";
 	import { debounce, flattenObject, kebabCase, sentenceCase } from "es-toolkit";
 	import { onMount, tick, untrack } from "svelte";
 
@@ -188,7 +193,7 @@
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 py-4 lg:grid-cols-[1fr_auto] lg:pb-8"
 >
 	<aside
-		class="col-span-1 mx-auto h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-20 lg:order-2 lg:w-96"
+		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-20 lg:order-2 lg:w-96"
 	>
 		{const slug = reference.id.replace(":", "-")}
 		{const assetBundleName =
@@ -196,6 +201,15 @@
 				? reference.data.metadata.value.assetBundleName
 				: reference.data.metadata.value?.event?.assetBundleName}
 		{#if assetBundleName}
+			<Portal>
+				<img
+					src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
+					class="fixed inset-0 -z-100 size-full object-cover not-dark:brightness-115"
+					alt={reference.name}
+					style:view-transition-name="tracker-background-{slug}"
+				/>
+			</Portal>
+
 			<header class="pt-2 pb-4">
 				<img
 					src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"
@@ -342,7 +356,7 @@
 	</aside>
 
 	<article
-		class="flex flex-col gap-1 divide-y divide-surface-300-700 card border border-surface-300-700 bg-surface-50-950/40"
+		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/40"
 	>
 		<header
 			class="sticky top-2 z-10 mx-2 mt-2 flex flex-col justify-between gap-y-2 rounded-container border border-surface-300-700 bg-surface-50-950/20 px-3 py-2 backdrop-blur-xs lg:top-20"
@@ -582,7 +596,7 @@
 				</Popover>
 			</div>
 		</header>
-		<div class={["grid divide-y divide-surface-100-900", !sorted && "my-auto"]}>
+		<div class={["grid divide-y divide-surface-500/50", !sorted && "my-auto"]}>
 			{#each sorted as user (user.uid)}
 				{let sheet = $state<SheetAction>()}
 				{let sheetData = $state.raw<ProfileSheetProps["data"]>()}
