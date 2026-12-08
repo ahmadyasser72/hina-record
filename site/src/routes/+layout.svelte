@@ -5,7 +5,6 @@
 	import { page } from "$app/state";
 	import AvatarCircleIcon from "@iconify-svelte/pixelarticons/avatar-circle";
 	import Calendar2Icon from "@iconify-svelte/pixelarticons/calendar-2";
-	import HomeIcon from "@iconify-svelte/pixelarticons/home";
 	import MenuIcon from "@iconify-svelte/pixelarticons/menu";
 	import { ProgressBar } from "@prgm/sveltekit-progress-bar";
 	import { Navigation } from "@skeletonlabs/skeleton-svelte";

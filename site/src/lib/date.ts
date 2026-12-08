@@ -18,7 +18,7 @@ export const dateFormat = (value: Formattable) =>
 	});
 
 interface RelativeFormatOptions {
-	smallestUnit?: Temporal.PluralizeUnit<Temporal.Instant>;
+	smallestUnit?: Temporal.PluralizeUnit<Temporal.TimeUnit>;
 }
 
 export const relativeFormat = (
