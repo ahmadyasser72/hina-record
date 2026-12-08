@@ -36,7 +36,7 @@
 		checked = event.checked;
 	}}
 >
-	<Switch.Control class="preset-tonal">
+	<Switch.Control class="preset-tonal-brand">
 		<Switch.Thumb>
 			{#snippet children()}
 				{#if checked}

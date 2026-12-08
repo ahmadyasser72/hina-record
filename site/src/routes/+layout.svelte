@@ -96,7 +96,7 @@
 		style="view-transition-name: app-sidebar"
 	>
 		<Navigation.Header class="flex gap-4">
-			<a href="/" class="btn flex-1 preset-tonal btn-lg">
+			<a href="/" class="btn flex-1 preset-tonal-brand btn-lg">
 				<FaviconSvg />
 				Hiina
 			</a>
@@ -142,21 +142,17 @@
 	<Sheet bind:sheet={bottomSheet}>
 		{#snippet header()}
 			<div class="flex items-center justify-between">
-				<h2 class="text-lg font-bold">Menu</h2>
+				<a href="/" class="btn preset-tonal-brand btn-lg">
+					<FaviconSvg />
+					Hiina
+				</a>
+
 				<LightSwitch />
 			</div>
 		{/snippet}
 
 		{#snippet content()}
 			<nav class="grid grid-cols-3 gap-4">
-				<a
-					class="flex h-20 flex-col items-center justify-center gap-1 card preset-tonal p-2"
-					href="/"
-				>
-					<HomeIcon class="size-5" />
-					<span class="text-xs">Home</span>
-				</a>
-
 				{#each links as link (link.href)}
 					<a
 						class="flex h-20 flex-col items-center justify-center gap-1 card preset-tonal p-2"
