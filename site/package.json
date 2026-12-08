@@ -61,7 +61,7 @@
 		"@types/node": "26.6.11",
 		"sonda": "0.14.0",
 		"svelte-check": "4.7.9",
-		"typescript": "6.0.3",
+		"typescript": "7.0.2",
 		"vite": "8.4.2",
 		"wrangler": "4.172.0",
 		"zod-compiler": "2.0.14"
