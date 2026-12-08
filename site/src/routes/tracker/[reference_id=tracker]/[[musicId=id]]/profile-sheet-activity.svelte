@@ -141,12 +141,15 @@
 
 {#if displayMetrics}
 	<div class="pb-2 text-center">
-		{const [first, last] = [data.snapshots[0], data.snapshots.at(-1)!]}
-		{const points = last.point - first.point}
-		{const games = sumBy(data.snapshots, ({ pointGain }) =>
-			pointGain > 0 ? 1 : 0,
+		{const [first, last] = $derived([
+			data.snapshots[0],
+			data.snapshots.at(-1)!,
+		])}
+		{const points = $derived(last.point - first.point)}
+		{const games = $derived(
+			sumBy(data.snapshots, ({ pointGain }) => (pointGain > 0 ? 1 : 0)),
 		)}
-		{const metrics = calculateMetrics(first, last, points, games)}
+		{const metrics = $derived(calculateMetrics(first, last, points, games))}
 
 		<span class="text-sm font-medium">Overall metrics</span>
 		<div class="flex flex-wrap justify-center gap-1">
@@ -184,20 +187,24 @@
 					/>
 				{/if}
 
-				{const next = activities.at(idx + 1)}
+				{const next = $derived(activities.at(idx + 1))}
 				{#if next}
-					{const from =
-						next.kind === "rank" ? next.snapshot.timestamp : next.end.timestamp}
-					{const to =
+					{const from = $derived(
+						next.kind === "rank" ? next.snapshot.timestamp : next.end.timestamp,
+					)}
+					{const to = $derived(
 						activity.kind === "rank"
 							? activity.snapshot.timestamp
-							: activity.start.timestamp}
+							: activity.start.timestamp,
+					)}
 
 					{#if from !== to}
-						{const duration = to.since(from, {
-							smallestUnit: "minutes",
-							largestUnit: "hours",
-						})}
+						{const duration = $derived(
+							to.since(from, {
+								smallestUnit: "minutes",
+								largestUnit: "hours",
+							}),
+						)}
 						<span class="mt-0.5 badge preset-tonal-brand font-normal">
 							{#if duration.total("minutes") > maxSessionBreak}
 								<BedIcon />
@@ -263,11 +270,13 @@
 					</span>
 
 					{#if displayMetrics && activity.games > 1}
-						{const metrics = calculateMetrics(
-							activity.start,
-							activity.end,
-							activity.points,
-							activity.games,
+						{const metrics = $derived(
+							calculateMetrics(
+								activity.start,
+								activity.end,
+								activity.points,
+								activity.games,
+							),
 						)}
 
 						<div class="flex flex-wrap gap-0.5">

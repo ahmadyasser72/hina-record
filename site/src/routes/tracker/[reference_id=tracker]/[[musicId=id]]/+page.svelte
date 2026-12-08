@@ -207,11 +207,12 @@
 		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-2 lg:order-2 lg:w-96"
 		style:view-transition-name="ranking-metadata"
 	>
-		{const slug = reference.id.replace(":", "-")}
-		{const assetBundleName =
+		{const slug = $derived(reference.id.replace(":", "-"))}
+		{const assetBundleName = $derived(
 			reference.data.metadata.case === "monthly"
 				? reference.data.metadata.value.assetBundleName
-				: reference.data.metadata.value?.event?.assetBundleName}
+				: reference.data.metadata.value?.event?.assetBundleName,
+		)}
 		{#if assetBundleName}
 			<Portal>
 				<img
@@ -238,10 +239,11 @@
 			</header>
 		{/if}
 
-		{const event =
+		{const event = $derived(
 			reference.data.metadata.value &&
-			"event" in reference.data.metadata.value &&
-			reference.data.metadata.value.data}
+				"event" in reference.data.metadata.value &&
+				reference.data.metadata.value.data,
+		)}
 		<div class="flex flex-wrap justify-center gap-2 p-4">
 			<span
 				class="chip preset-filled-brand font-normal uppercase"
@@ -259,21 +261,25 @@
 					class="chip preset-tonal-brand font-normal capitalize"
 					style:view-transition-name="tracker-attribute-{slug}"
 				>
-					{const attribute = event.attributes.at(0)?.attribute}
+					{const attribute = $derived(event.attributes.at(0)?.attribute)}
 					{#if attribute}
-						{const AttributeSvg = assets.attributes[attribute]}
+						{const AttributeSvg = $derived(assets.attributes[attribute])}
 						<AttributeSvg class="size-elem-xl" />
 					{/if}
 					{reference.type}
 				</span>
 
 				{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
-					{const parameter = CardParameter.find(
-						(parameter) => !!event.eventCharacterParameterBonus?.[parameter],
+					{const parameter = $derived(
+						CardParameter.find(
+							(parameter) => !!event.eventCharacterParameterBonus?.[parameter],
+						),
 					)}
 
 					{#if parameter}
-						{const bonus = event.eventCharacterParameterBonus[parameter]}
+						{const bonus = $derived(
+							event.eventCharacterParameterBonus[parameter],
+						)}
 						<span
 							class="chip preset-tonal-brand font-normal capitalize"
 							style:view-transition-name="tracker-parameter-{slug}"
@@ -286,8 +292,9 @@
 
 				{#each event.characters as character, idx}
 					<span class="chip preset-outlined-brand font-normal capitalize">
-						{const characterName =
-							GbpCharacter[character.characterId].split(" ")[0]}
+						{const characterName = $derived(
+							GbpCharacter[character.characterId].split(" ")[0],
+						)}
 						<enhanced:img
 							src={assets.characters[character.characterId].icon}
 							class="size-elem-xl"
@@ -420,7 +427,7 @@
 							</Menu.Item>
 
 							{#if "musics" in reference.data.metadata.value!}
-								{const { musics } = reference.data.metadata.value}
+								{const { musics } = $derived(reference.data.metadata.value)}
 								<Menu.ItemGroup>
 									<Menu.ItemGroupLabel>Music Ranking</Menu.ItemGroupLabel>
 									{#each musics as music (music.id)}
@@ -632,7 +639,7 @@
 					<ProfileSheet bind:sheet data={sheetData} tracker={reference} />
 				{/if}
 
-				{const profile = user.profiles.at(0)}
+				{const profile = $derived(user.profiles.at(0))}
 				<LoaderButton
 					loader="manual"
 					class="grid gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:px-4"
@@ -715,7 +722,7 @@
 										</DisplayDate>
 
 										{#if recentlyPlayed}
-											{const session = user.sessions.at(0)}
+											{const session = $derived(user.sessions.at(0))}
 											{#if session}
 												<DisplayDate
 													instant={session.startAt}

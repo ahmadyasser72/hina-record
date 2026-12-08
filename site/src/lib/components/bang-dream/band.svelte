@@ -137,8 +137,13 @@
 <div class={["mx-auto flex flex-col gap-0.5", className]} {...rest}>
 	<div class="flex flex-wrap gap-0.5">
 		{#each members as member, idx (member.value?.situationId)}
-			{const id = `${baseId}-${member.value?.situationId}`}
-			{const popover = usePopover({ id, portalled: false })}
+			{const popover = $derived(
+				usePopover({
+					id: `${baseId}-${member.value?.situationId}`,
+					portalled: false,
+				}),
+			)}
+
 			<Popover.Provider value={popover}>
 				<Popover.Trigger>
 					{#snippet element(props)}
