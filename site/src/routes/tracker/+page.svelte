@@ -19,7 +19,7 @@
 	{#await data.references}
 		{#each { length: 12 }}
 			<div
-				class="h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/20"
+				class="h-max divide-y divide-surface-100-900 card border border-surface-200-800 bg-surface-50-950/40"
 			>
 				<header class="pt-2 pb-4">
 					<div class="aspect-9/4 placeholder w-full"></div>

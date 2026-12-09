@@ -204,7 +204,7 @@
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20 lg:sticky lg:top-2 lg:order-2 lg:w-96"
+		class="col-span-1 mx-auto h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/50 lg:sticky lg:top-2 lg:order-2 lg:w-96"
 		style:view-transition-name="ranking-metadata"
 	>
 		{const slug = $derived(reference.id.replace(":", "-"))}
@@ -390,7 +390,7 @@
 	</aside>
 
 	<article
-		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/40"
+		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/50"
 		style:view-transition-name="ranking-list"
 	>
 		<header
