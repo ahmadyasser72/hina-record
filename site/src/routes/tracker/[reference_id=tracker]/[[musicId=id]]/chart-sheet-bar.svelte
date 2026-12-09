@@ -17,7 +17,8 @@
 		Object.fromEntries(uids.map((uid) => [uid, grouped[uid][0].name])),
 	);
 
-	const dailyData = $derived.by(() => {
+	let hoursInterval = $state(24);
+	const windowed = $derived.by(() => {
 		const buckets = new Map<number, Record<string, number>>();
 
 		const timeZone = Temporal.Now.timeZoneId();
@@ -27,7 +28,7 @@
 				.toZonedDateTimeISO(timeZone)
 				.round({ roundingMode: "floor", smallestUnit: "day" });
 			Temporal.Instant.compare(current, reference.endAt) < 0;
-			current = current.add({ days: 1 })
+			current = current.add({ hours: hoursInterval })
 		) {
 			buckets.set(current.epochMilliseconds, { ...defaultPoints });
 		}
@@ -37,12 +38,16 @@
 			for (const { timestamp, pointGain } of items) {
 				if (pointGain === 0) continue;
 
-				const dayKey = timestamp.toZonedDateTimeISO(timeZone).round({
+				const zoned = timestamp.toZonedDateTimeISO(timeZone).round({
 					roundingMode: "floor",
-					smallestUnit: "day",
+					smallestUnit: "hours",
+				});
+				const key = zoned.with({
+					hour: Math.floor(zoned.hour / hoursInterval) * hoursInterval,
 				}).epochMilliseconds;
-				const dayBucket = buckets.get(dayKey)!;
-				dayBucket[uid] += pointGain;
+
+				const bucket = buckets.get(key)!;
+				bucket[uid] += pointGain;
 			}
 		}
 
@@ -70,8 +75,18 @@
 	/>
 {/snippet}
 
+<label class="label pb-2">
+	<span class="label-text">Interval</span>
+	<select class="select field-sm" bind:value={hoursInterval}>
+		<option value={6}>6 hours</option>
+		<option value={8}>8 hours</option>
+		<option value={12}>12 hours</option>
+		<option value={24}>24 hours / 1 day</option>
+	</select>
+</label>
+
 <BarChart
-	data={dailyData}
+	data={windowed}
 	x="date"
 	padding={defaultChartPadding({ right: 10, left: 48, bottom: 20 })}
 	{series}
@@ -89,7 +104,7 @@
 			{#snippet children({ data })}
 				<Tooltip.Header>
 					{dateTimeFormat(data.timestamp)} &mdash; {dateTimeFormat(
-						data.timestamp.add({ hours: 23, minutes: 59 }),
+						data.timestamp.add({ hours: hoursInterval - 1, minutes: 59 }),
 					)}
 				</Tooltip.Header>
 				<Tooltip.List>
@@ -97,8 +112,10 @@
 						{const items = $derived(
 							uids
 								.map((uid) => ({ uid, value: data[uid] }))
-								.sort((a, b) => b.value - a.value),
+								.sort((a, b) => b.value - a.value)
+								.slice(0, 10),
 						)}
+
 						{#each items as item (item.uid)}
 							{@render tooltipItem(item.uid, item.value)}
 						{/each}
