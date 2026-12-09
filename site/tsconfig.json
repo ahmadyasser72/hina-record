@@ -6,7 +6,7 @@
 			"node",
 			"temporal-polyfill/types/global",
 			"$app/types",
-			"./worker-configuration.d.ts"
+			"./.cloudflare/types/index.d.ts"
 		]
 	},
 	"include": ["src", "vite.config.ts"]
