@@ -1,6 +1,4 @@
 <script module lang="ts">
-	import { delay, sentenceCase } from "es-toolkit";
-
 	import { dateFormat } from "#lib/date.ts";
 
 	import type { ProfileSheetProps } from "./profile-sheet.svelte";
@@ -55,6 +53,7 @@
 
 <script lang="ts">
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
+	import { sentenceCase } from "es-toolkit";
 
 	import { track } from "#lib/analytics.ts";
 
@@ -99,7 +98,7 @@
 </div>
 
 {#key chartType}
-	{#await delay(500).then(() => charts[chartType]())}
+	{#await charts[chartType]()}
 		<div class="flex flex-col items-center justify-center gap-1 py-8">
 			<LoaderIcon class="size-12 animate-spin" />
 			Loading {sentenceCase(chartType)}...

@@ -14,7 +14,7 @@
 <script lang="ts">
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
-	import { delay, sentenceCase, startCase } from "es-toolkit";
+	import { sentenceCase, startCase } from "es-toolkit";
 
 	import { track } from "#lib/analytics.ts";
 	import Sheet from "#lib/components/sheet.svelte";
@@ -41,7 +41,7 @@
 	{#snippet content()}
 		<div class="grid space-y-2 divide-y divide-surface-300-700">
 			{#key chartType}
-				{#await delay(500).then(() => charts[chartType]())}
+				{#await charts[chartType]()}
 					<div class="flex flex-col items-center justify-center gap-1 py-8">
 						<LoaderIcon class="size-12 animate-spin" />
 						Loading {sentenceCase(chartType)}...
