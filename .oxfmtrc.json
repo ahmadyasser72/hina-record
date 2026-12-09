@@ -2,7 +2,7 @@
 	"$schema": "./node_modules/oxfmt/configuration_schema.json",
 	"ignorePatterns": [
 		"packages/shared/src/gbp/gen",
-		"site/worker-configuration.d.ts"
+		"site/.cloudflare/types/index.d.ts"
 	],
 
 	"useTabs": true,
