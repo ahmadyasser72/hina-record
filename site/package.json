@@ -43,6 +43,7 @@
 		"temporal-polyfill": "1.0.9",
 		"unstorage": "2.0.0-beta.0",
 		"vanilla-calendar-pro": "3.4.2",
+		"virtua": "0.56.0",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {

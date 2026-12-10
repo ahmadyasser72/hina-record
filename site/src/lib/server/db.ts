@@ -28,11 +28,12 @@ const cache = createStorage({
 interface CacheConfig<O> {
 	key: string;
 	ttl?: number | ((output: O) => number);
+	useDevalue?: boolean;
 }
 
 export const cacheStorage = {
 	get: async <O>(
-		{ key, ttl }: CacheConfig<O>,
+		{ key, ttl, useDevalue = true }: CacheConfig<O>,
 		getValue: () => Promise<O>,
 	): Promise<O> => {
 		const cached = await cache.get(key, { type: "text" });
@@ -43,11 +44,11 @@ export const cacheStorage = {
 			return data;
 		}
 
-		return devalue.parse(cached) as O;
+		return (useDevalue ? devalue : JSON).parse(cached) as O;
 	},
-	set: <O>({ key, ttl }: CacheConfig<O>, value: O) => {
+	set: <O>({ key, ttl, useDevalue = true }: CacheConfig<O>, value: O) => {
 		waitUntil(
-			cache.setItem(key, devalue.stringify(value), {
+			cache.setItem(key, (useDevalue ? devalue : JSON).stringify(value), {
 				ttl: typeof ttl === "function" ? ttl(value as O) : ttl,
 			}),
 		);

@@ -1,3 +1,4 @@
+import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
 	AbortTaskRunError,
 	schedules,
@@ -6,15 +7,21 @@ import {
 } from "@trigger.dev/sdk";
 import { sql } from "drizzle-orm";
 import { createSelectSchema } from "drizzle-orm/zod";
-import { chunk, shuffle } from "es-toolkit";
+import { chunk, shuffle, uniq } from "es-toolkit";
 import z from "zod";
 
 import { bangDream, type GbpCredentials } from "#root/fetch.ts";
-import { db, GBP, redis } from "@hina-record/shared/db";
+import { db, GBP, redis, type PlayerProfileJSON } from "@hina-record/shared/db";
 import {
 	type NewProfileSnapshot,
 	profileSnapshots,
 } from "@hina-record/shared/db/schema";
+import { GbpBandByCharacter, GbpCharacter } from "@hina-record/shared/db/types";
+import {
+	UserProfileSchema,
+	type UserProfile,
+} from "@hina-record/shared/gbp/gen/profile_pb";
+import type { MasterCharacterSituation } from "@hina-record/shared/gbp/gen/suite_master_pb";
 
 export const updateProfiles = schedules.task({
 	id: "schedule-update-profiles",
@@ -120,6 +127,7 @@ export const updateProfile = schemaTask({
 			)) ?? {};
 
 		const snapshots = [] as NewProfileSnapshot[];
+		const profiles = new Map<string, UserProfile>();
 		for (let idx = 0; idx < uids.length; idx += 1) {
 			const { value: uid, previous } = uids[idx];
 			const profile = await bangDream.profile(version, credentials, uid);
@@ -131,20 +139,32 @@ export const updateProfile = schemaTask({
 			else hashes[key] = response.hash;
 
 			snapshots.push({ uid, timestamp: today, previousId: previous?.id, data });
+			profiles.set(uid, data);
 		}
 		if (snapshots.length === 0) return;
 
-		const [changed] = await db().batch([
-			db()
-				.insert(profileSnapshots)
-				.values(snapshots)
-				.onConflictDoUpdate({
-					target: [profileSnapshots.timestamp, profileSnapshots.uid],
-					set: { data: sql.raw(`excluded.${profileSnapshots.data.name}`) },
-				})
-				.returning({ id: profileSnapshots.id, uid: profileSnapshots.uid }),
-		]);
+		const changed = await db()
+			.insert(profileSnapshots)
+			.values(snapshots)
+			.onConflictDoUpdate({
+				target: [profileSnapshots.timestamp, profileSnapshots.uid],
+				set: { data: sql.raw(`excluded.${profileSnapshots.data.name}`) },
+			})
+			.returning({ id: profileSnapshots.id, uid: profileSnapshots.uid });
 		if (changed.length === 0) return;
+
+		const situationsMap = await redis().json.get<
+			Record<`$.entries.${number}`, [MasterCharacterSituation]>
+		>(
+			`${GBP.master}:masterCharacterSituationMap`,
+			...uniq(
+				profiles
+					.values()
+					.map(({ userProfileSituation }) => userProfileSituation?.situationId)
+					.filter((id) => !!id)
+					.toArray(),
+			).map((id) => `$.entries.${id}`),
+		);
 
 		await tags.add(`upsert_${changed.length}`);
 		await redis()
@@ -156,6 +176,48 @@ export const updateProfile = schemaTask({
 				]),
 			)
 			.hset(GBP.responses, hashes)
+			.hset(
+				GBP.playersJSON,
+				Object.fromEntries(
+					changed.map(({ uid, id }) => {
+						const profile = profiles.get(uid)!;
+						const bytes = toBinary(UserProfileSchema, profile, {
+							writeUnknownFields: false,
+						});
+						const data = fromBinary(UserProfileSchema, bytes, {
+							readUnknownFields: false,
+						});
+
+						return [
+							uid,
+							{
+								id,
+								data,
+								timestamp: today.epochMilliseconds,
+								avatar: (() => {
+									if (!data.userProfileSituation?.situationId) return;
+
+									const { situationId, illust } = data.userProfileSituation;
+									const [situation] =
+										situationsMap![`$.entries.${situationId}`];
+									return {
+										$typeName: "TrackerProfileAvatar",
+										situationId,
+										illust,
+										characterId: situation.characterId,
+										bandId:
+											GbpBandByCharacter[situation.characterId as GbpCharacter],
+										rarity: situation.rarity,
+										attribute: situation.attribute,
+										prefix: situation.prefix,
+										resourceSetName: situation.resourceSetName,
+									};
+								})(),
+							} satisfies PlayerProfileJSON,
+						];
+					}),
+				),
+			)
 			.exec();
 	},
 });

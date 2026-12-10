@@ -1,6 +1,9 @@
 import { Redis } from "@upstash/redis";
 import { once } from "es-toolkit";
 
+import type { UserProfile } from "#root/gbp/gen/profile_pb.ts";
+import type { TrackerProfileAvatar } from "#root/gbp/gen/tracker_profile_pb.ts";
+
 import type { Tracker } from "./schema";
 import type { TrackerId } from "./schema/types";
 
@@ -24,6 +27,7 @@ export const GBP = {
 	maintenance: "gbp:maintenance",
 	master: "gbp:master",
 	players: "gbp:players",
+	playersJSON: "gbp:players:json",
 	responses: "gbp:responses",
 	version: "gbp:version",
 	hashFor: {
@@ -45,3 +49,10 @@ export const GBP = {
 		},
 	},
 } as const;
+
+export interface PlayerProfileJSON {
+	id: number;
+	avatar?: TrackerProfileAvatar;
+	timestamp: number;
+	data: UserProfile;
+}

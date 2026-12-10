@@ -1,10 +1,9 @@
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {
+	const now = Temporal.Now.instant();
 	return {
-		// references: cacheStorage.get({ key: "tracker:list" }, () =>
-		// 	db.query.trackerReferences.findMany({ orderBy: { startAt: "desc" } }),
-		// ),
+		now,
 
 		title: "Profile list",
 		description: "Browse all tracked profiles.",
