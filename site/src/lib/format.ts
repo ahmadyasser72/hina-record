@@ -3,6 +3,7 @@ const stripFormatRegex = (() => {
 		"b",
 		"i",
 		"c",
+		"s",
 		"u",
 		"sub",
 		"sup",
