@@ -1,4 +1,4 @@
-import { Redis } from "@upstash/redis";
+import { Redis, s } from "@upstash/redis";
 import { once } from "es-toolkit";
 
 import type { UserProfile } from "#root/gbp/gen/profile_pb.ts";
@@ -53,6 +53,22 @@ export const GBP = {
 export interface PlayerProfileJSON {
 	id: number;
 	avatar?: TrackerProfileAvatar;
-	timestamp: number;
 	data: UserProfile;
+
+	username: string;
+	introduction: string;
+	timestamp: string;
 }
+
+export const searchPlayerProfiles = (redis: Redis) =>
+	redis.search.createIndex({
+		name: "player-profiles",
+		dataType: "string",
+		prefix: GBP.playersJSON,
+		existsOk: true,
+		schema: s.object({
+			username: s.string(),
+			introduction: s.string(),
+			timestamp: s.date(),
+		}),
+	});

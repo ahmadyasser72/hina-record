@@ -17,6 +17,7 @@ import {
 	profileSnapshots,
 } from "@hina-record/shared/db/schema";
 import { GbpBandByCharacter, GbpCharacter } from "@hina-record/shared/db/types";
+import { stripFormat } from "@hina-record/shared/format";
 import {
 	UserProfileSchema,
 	type UserProfile,
@@ -176,8 +177,7 @@ export const updateProfile = schemaTask({
 				]),
 			)
 			.hset(GBP.responses, hashes)
-			.hset(
-				GBP.playersJSON,
+			.mset(
 				Object.fromEntries(
 					changed.map(({ uid, id }) => {
 						const profile = profiles.get(uid)!;
@@ -189,11 +189,10 @@ export const updateProfile = schemaTask({
 						});
 
 						return [
-							uid,
+							`${GBP.playersJSON}:${uid}`,
 							{
 								id,
 								data,
-								timestamp: today.epochMilliseconds,
 								avatar: (() => {
 									if (!data.userProfileSituation?.situationId) return;
 
@@ -213,6 +212,10 @@ export const updateProfile = schemaTask({
 										resourceSetName: situation.resourceSetName,
 									};
 								})(),
+
+								username: stripFormat(data.userName),
+								introduction: stripFormat(data.introduction),
+								timestamp: new Date(today.epochMilliseconds).toISOString(),
 							} satisfies PlayerProfileJSON,
 						];
 					}),

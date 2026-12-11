@@ -24,7 +24,7 @@
 	import { track } from "#lib/analytics.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
 	import Sheet from "#lib/components/sheet.svelte";
-	import { stripFormat } from "#lib/format.ts";
+	import { stripFormat } from "@hina-record/shared/format";
 
 	import ProfileSheetActivity from "./profile-sheet-activity.svelte";
 	import ProfileSheetChart from "./profile-sheet-chart.svelte";

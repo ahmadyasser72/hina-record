@@ -4,7 +4,7 @@
 	import { LineChart, Tooltip, defaultChartPadding } from "layerchart";
 
 	import { dateTimeFormat, toDate } from "#lib/date.ts";
-	import { stripFormat } from "#lib/format.ts";
+	import { stripFormat } from "@hina-record/shared/format";
 
 	import type { ChartSheetProps } from "./chart-sheet.svelte";
 

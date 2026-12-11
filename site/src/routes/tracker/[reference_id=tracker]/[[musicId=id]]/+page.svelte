@@ -42,11 +42,11 @@
 	import LoaderButton from "#lib/components/loader-button.svelte";
 	import { type SheetAction } from "#lib/components/sheet.svelte";
 	import { dateTimeFormat, durationFormat, relativeFormat } from "#lib/date.ts";
-	import { stripFormat } from "#lib/format.ts";
 	import {
 		CardParameter,
 		GbpCharacter,
 	} from "@hina-record/shared/db/schema/tables/profile.types";
+	import { stripFormat } from "@hina-record/shared/format";
 
 	import type { PageProps } from "./$types";
 	import ChartSheet from "./chart-sheet.svelte";

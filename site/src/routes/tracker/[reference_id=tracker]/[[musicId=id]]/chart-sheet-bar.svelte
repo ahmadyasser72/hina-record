@@ -4,7 +4,7 @@
 	import { BarChart, defaultChartPadding, Tooltip } from "layerchart";
 
 	import { dateTimeFormat } from "#lib/date.ts";
-	import { stripFormat } from "#lib/format.ts";
+	import { stripFormat } from "@hina-record/shared/format";
 
 	import type { ChartSheetProps } from "./chart-sheet.svelte";
 
