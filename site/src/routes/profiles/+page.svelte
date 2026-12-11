@@ -1,10 +1,12 @@
 <script lang="ts">
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
+	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import { Debounced } from "runed";
 	import { MediaQuery } from "svelte/reactivity";
 	import { WindowMasonry } from "virtua/svelte";
 
+	import * as gifs from "#lib/assets/gifs/index.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
 	import { dateFormat } from "#lib/date.ts";
 	import { stripFormat } from "@hina-record/shared/format";
@@ -19,10 +21,10 @@
 	const isExtraLarge = new MediaQuery("width >= 80rem");
 
 	let search = $state("");
-	const searchQuery = new Debounced(() => search);
+	const searchQuery = new Debounced(() => search, 333);
 </script>
 
-<div class="grid gap-4">
+<div class="flex min-h-full flex-col gap-4">
 	<div
 		class="sticky top-2 z-10 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
 	>
@@ -32,7 +34,23 @@
 		</label>
 	</div>
 
-	{#await getProfiles(searchQuery.current || undefined) then profiles}
+	{#await getProfiles(searchQuery.current || undefined)}
+		<div class="grid flex-1 place-items-center">
+			<div class="relative mx-auto">
+				<img
+					src={gifs.daily.loader}
+					alt="loader gif"
+					class="size-48 rounded-full object-cover p-1"
+				/>
+
+				<div
+					class="absolute inset-0 grid place-items-center rounded-full bg-surface-50-950/40 backdrop-blur-xs"
+				>
+					<LoaderIcon class="size-20 animate-spin" />
+				</div>
+			</div>
+		</div>
+	{:then profiles}
 		<WindowMasonry
 			data={profiles}
 			lanes={isExtraLarge.current ? 4 : isLarge.current ? 3 : 2}

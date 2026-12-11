@@ -8,8 +8,6 @@ import {
 } from "@hina-record/shared/db";
 
 export const getProfiles = query(z.string().optional(), async (query) => {
-	const index = await searchPlayerProfiles(redis);
-
 	const term = query?.trim();
 	const results = await withCache(
 		{
@@ -18,17 +16,19 @@ export const getProfiles = query(z.string().optional(), async (query) => {
 			useDevalue: false,
 		},
 		() =>
-			index.query({
-				limit: 100,
-				filter: term
-					? {
-							$or: {
-								username: { $smart: term, $boost: 1.5 },
-								introduction: term,
-							},
-						}
-					: undefined,
-			}),
+			searchPlayerProfiles(redis).then((index) =>
+				index.query({
+					limit: 100,
+					filter: term
+						? {
+								$or: {
+									username: { $smart: term, $boost: 1.5 },
+									introduction: term,
+								},
+							}
+						: undefined,
+				}),
+			),
 	);
 
 	return results.map(({ data }) => data as PlayerProfileJSON);

@@ -118,7 +118,7 @@
 		</Navigation.Content>
 	</Navigation>
 
-	<main class="p-4">
+	<main class="relative p-4">
 		{@render children?.()}
 	</main>
 </div>
