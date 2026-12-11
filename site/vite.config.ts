@@ -3,7 +3,6 @@ import adapter from "@sveltejs/adapter-cloudflare";
 import { enhancedImages } from "@sveltejs/enhanced-img";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
-import Sonda from "sonda/sveltekit";
 import { defineConfig } from "vite";
 import zodCompiler from "zod-compiler/vite";
 
@@ -23,9 +22,7 @@ export default defineConfig({
 		}),
 		svg(),
 		zodCompiler(),
-		Sonda({ open: false, gzip: true, brotli: true, server: true }),
 	],
 
-	build: { sourcemap: true },
 	css: { transformer: "lightningcss" },
 });
