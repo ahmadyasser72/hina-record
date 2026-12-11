@@ -1,4 +1,3 @@
-import { dev } from "$app/env";
 import {
 	DATABASE_URL,
 	DATABASE_AUTH_TOKEN,
@@ -7,8 +6,6 @@ import {
 } from "$app/env/private";
 import { waitUntil } from "cloudflare:workers";
 import * as devalue from "devalue";
-import { createStorage } from "unstorage";
-import cloudflareCacheDriver from "unstorage/drivers/cloudflare-cache-binding";
 
 import { createDB, createRedis } from "@hina-record/shared/db";
 
@@ -19,38 +16,40 @@ export const redis = createRedis(
 	UPSTASH_REDIS_REST_TOKEN,
 );
 
-const cache = createStorage({
-	driver: dev
-		? undefined
-		: cloudflareCacheDriver({ name: "database-cache", ttl: 60 * 60 }),
-});
-
 interface CacheConfig<O> {
 	key: string;
 	ttl?: number | ((output: O) => number);
 	useDevalue?: boolean;
 }
 
-export const cacheStorage = {
-	get: async <O>(
-		{ key, ttl, useDevalue = true }: CacheConfig<O>,
-		getValue: () => Promise<O>,
-	): Promise<O> => {
-		const cached = await cache.get(key, { type: "text" });
+export const withCache = async <O>(
+	{ key, ttl, useDevalue = true }: CacheConfig<O>,
+	getValue: () => Promise<O>,
+): Promise<O> => {
+	const cache = await caches.open("with:cache");
+	const url = new URL(key.replaceAll(":", "/"), "with-cache://");
+	const cached = await cache.match(url);
 
-		if (!cached) {
-			const data = await getValue();
-			cacheStorage.set({ key, ttl }, data);
-			return data;
-		}
+	if (!cached) {
+		const data = await getValue();
 
-		return (useDevalue ? devalue : JSON).parse(cached) as O;
-	},
-	set: <O>({ key, ttl, useDevalue = true }: CacheConfig<O>, value: O) => {
+		const maxAge = typeof ttl === "function" ? ttl(data) : (ttl ?? 60);
 		waitUntil(
-			cache.setItem(key, (useDevalue ? devalue : JSON).stringify(value), {
-				ttl: typeof ttl === "function" ? ttl(value as O) : ttl,
-			}),
+			cache.put(
+				url,
+				new Response((useDevalue ? devalue : JSON).stringify(data), {
+					headers: { "cache-control": `max-age=${maxAge}` },
+				}),
+			),
 		);
-	},
+
+		return data;
+	}
+
+	if (useDevalue) {
+		const text = await cached.text();
+		return devalue.parse(text) as O;
+	} else {
+		return cached.json();
+	}
 };

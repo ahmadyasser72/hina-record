@@ -1,7 +1,7 @@
 import { query } from "$app/server";
 import z from "zod";
 
-import { cacheStorage, db } from "#lib/server/db.ts";
+import { withCache, db } from "#lib/server/db.ts";
 import { TrackerId, TrackerUserId } from "@hina-record/shared/db/types";
 
 export const getPlayerSnapshots = query(
@@ -12,7 +12,7 @@ export const getPlayerSnapshots = query(
 		id: z.string(),
 	}),
 	async ({ referenceId, musicId, uid, id }) => {
-		const snapshots = await cacheStorage.get(
+		const snapshots = await withCache(
 			{ key: `player-snapshots:${referenceId}:${musicId}:${uid}:${id}` },
 			() =>
 				db.query.trackerSnapshotsTop.findMany({
@@ -34,7 +34,7 @@ export const getPlayerSnapshots = query(
 export const getUniqueSnapshots = query(
 	z.object({ referenceId: TrackerId, since: z.string() }),
 	async ({ referenceId, since }) => {
-		const [snapshots, latest] = await cacheStorage.get(
+		const [snapshots, latest] = await withCache(
 			{ key: `chart-since:${since}` },
 			() => {
 				const top = {

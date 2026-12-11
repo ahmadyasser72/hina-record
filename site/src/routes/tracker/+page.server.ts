@@ -1,10 +1,10 @@
-import { cacheStorage, db } from "#lib/server/db.ts";
+import { withCache, db } from "#lib/server/db.ts";
 
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {
 	return {
-		references: cacheStorage.get({ key: "tracker:list" }, () =>
+		references: withCache({ key: "tracker:list" }, () =>
 			db.query.trackerReferences.findMany({ orderBy: { startAt: "desc" } }),
 		),
 

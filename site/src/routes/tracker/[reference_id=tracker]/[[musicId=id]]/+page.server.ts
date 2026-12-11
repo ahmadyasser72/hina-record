@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import z from "zod";
 
-import { cacheStorage, db } from "#lib/server/db.ts";
+import { withCache, db } from "#lib/server/db.ts";
 
 import type { PageServerLoad } from "./$types";
 
@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 			: now
 	).round({ roundingMode: "ceil", smallestUnit: "minutes" });
 
-	const reference = await cacheStorage.get(
+	const reference = await withCache(
 		{
 			key: `${key}:${timestamp.epochMilliseconds}`,
 			ttl: (reference) => {
