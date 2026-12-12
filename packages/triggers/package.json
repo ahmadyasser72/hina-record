@@ -13,7 +13,7 @@
 		"@hina-record/shared": "workspace:*",
 		"@trigger.dev/sdk": "4.9.7",
 		"drizzle-orm": "1.0.0-rc.5-ab785fc",
-		"es-toolkit": "1.53.2",
+		"es-toolkit": "1.54.0",
 		"temporal-fmt": "0.9.94",
 		"temporal-polyfill": "1.0.9",
 		"xxhash-wasm": "1.1.0",
@@ -22,7 +22,7 @@
 	"devDependencies": {
 		"@trigger.dev/build": "4.9.7",
 		"@types/bun": "1.4.5",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"typescript": "7.0.2"
 	}
 }
