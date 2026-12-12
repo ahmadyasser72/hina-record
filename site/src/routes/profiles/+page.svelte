@@ -667,9 +667,11 @@
 
 							{const introduction = $derived(stripFormat(data.introduction))}
 							{#if introduction}
-								<span class="text-start text-[10px] font-light sm:text-sm"
-									>{introduction}</span
+								<span
+									class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
 								>
+									{introduction}
+								</span>
 							{/if}
 						</div>
 					</header>
