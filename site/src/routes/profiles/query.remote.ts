@@ -138,7 +138,7 @@ export const getProfiles = query(
 
 				const [results, aggregate] = await Promise.all([
 					index.query({
-						limit: 25,
+						limit: 128,
 						filter: nonEmpty(filters),
 					}),
 					index.aggregate({
