@@ -1,8 +1,10 @@
 import { query } from "$app/server";
+import { cloneDeep } from "es-toolkit";
 import z from "zod";
 
 import { redis, withCache } from "#lib/server/db.ts";
 import {
+	GBP,
 	searchPlayerProfiles,
 	type PlayerProfileJSON,
 } from "@hina-record/shared/db";
@@ -25,29 +27,23 @@ export type Limits = {
 	musicRatingsTotal: number;
 };
 
+const RangeSchema = z.object({ min: z.number(), max: z.number() });
+const RangeSchemaRecord = z.record(z.string(), RangeSchema);
+
 export const getProfiles = query(
-	z.object({
-		query: z.string().optional(),
-		playerLevel: z.object({ min: z.number(), max: z.number() }).optional(),
-		bandLevels: z
-			.record(z.string(), z.object({ min: z.number(), max: z.number() }))
-			.optional(),
-		characterLevels: z
-			.record(z.string(), z.object({ min: z.number(), max: z.number() }))
-			.optional(),
-		bandRatings: z
-			.record(z.string(), z.object({ min: z.number(), max: z.number() }))
-			.optional(),
-		musicRatings: z
-			.record(z.string(), z.object({ min: z.number(), max: z.number() }))
-			.optional(),
-		musicClearKinds: z
-			.record(
-				z.string(),
-				z.record(z.string(), z.object({ min: z.number(), max: z.number() })),
-			)
-			.optional(),
-	}),
+	z
+		.object({
+			query: z.string(),
+			playerLevel: RangeSchema,
+			bandLevels: RangeSchemaRecord,
+			characterLevels: RangeSchemaRecord,
+			bandRatings: RangeSchemaRecord,
+			musicRatings: RangeSchemaRecord,
+			musicClearKinds: z.record(z.string(), RangeSchemaRecord),
+
+			changes: z.array(z.string()),
+		})
+		.partial(),
 	async ({
 		query: searchTerm,
 		playerLevel,
@@ -56,7 +52,8 @@ export const getProfiles = query(
 		bandRatings,
 		musicRatings,
 		musicClearKinds,
-	}): Promise<{ profiles: PlayerProfileJSON[]; count: number }> => {
+		changes,
+	}) => {
 		const filters: Record<string, any> = { $must: {} };
 
 		const term = searchTerm?.trim();
@@ -110,6 +107,7 @@ export const getProfiles = query(
 			}
 		}
 
+		if (changes?.length) filters.$must.changes = { $in: changes };
 		if (!isExist(filters.$must)) delete filters.$must;
 
 		return withCache(
@@ -124,20 +122,37 @@ export const getProfiles = query(
 				const index = await searchPlayerProfiles(redis);
 
 				const filter = nonEmpty(filters);
-				const [results, { count }] = await Promise.all([
+				const aggregateFilter = cloneDeep(filter);
+				if (aggregateFilter?.$must.changes) {
+					delete aggregateFilter.$must.changes;
+					if (!isExist(aggregateFilter.$must)) delete aggregateFilter.$must;
+				}
+
+				const [results, { count }, { byChanges }] = await Promise.all([
 					index.query({
 						limit: 128,
 						filter,
 						orderBy: filter ? undefined : { id: "DESC" },
 					}),
 					index.count({ filter: filter ?? {} }),
+					index.aggregate({
+						filter: aggregateFilter,
+						aggregations: {
+							byChanges: { $terms: { field: "changes", size: 6 } },
+						},
+					}),
 				]);
 
 				return {
 					count,
-					profiles: results.map(
-						({ data }) => data as unknown as PlayerProfileJSON,
-					),
+					byChanges: [
+						...byChanges.buckets.map(({ key, docCount }) => [key, docCount]),
+						["others", byChanges.sumOtherDocCount],
+					] as [string, number][],
+					profiles: results.map(({ key, data }) => ({
+						...(data as unknown as PlayerProfileJSON),
+						uid: key.replace(GBP.playersJSON, "").slice(1),
+					})),
 				};
 			},
 		);

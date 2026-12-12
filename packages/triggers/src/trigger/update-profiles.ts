@@ -6,7 +6,7 @@ import {
 	tags,
 } from "@trigger.dev/sdk";
 import { sql } from "drizzle-orm";
-import { mapValues, shuffle, sum, sumBy, uniq } from "es-toolkit";
+import { isEqual, mapValues, shuffle, sum, sumBy, uniq } from "es-toolkit";
 import z from "zod";
 
 import { bangDream, type GbpCredentials } from "#root/fetch.ts";
@@ -157,186 +157,220 @@ export const updateProfile = schemaTask({
 							readUnknownFields: false,
 						});
 
-						return [
-							`${GBP.playersJSON}:${uid}`,
-							{
-								id,
-								data,
-								avatar: (() => {
-									if (!data.userProfileSituation?.situationId) return;
+						const json = {
+							id,
+							data,
+							avatar: (() => {
+								if (!data.userProfileSituation?.situationId) return;
 
-									const { situationId, illust } = data.userProfileSituation;
-									const [situation] =
-										situationsMap![`$.entries.${situationId}`];
-									return {
-										$typeName: "TrackerProfileAvatar",
-										situationId,
-										illust,
-										characterId: situation.characterId,
-										bandId:
-											GbpBandByCharacter[situation.characterId as GbpCharacter],
-										rarity: situation.rarity,
-										attribute: situation.attribute,
-										prefix: situation.prefix,
-										resourceSetName: situation.resourceSetName,
-									};
-								})(),
+								const { situationId, illust } = data.userProfileSituation;
+								const [situation] = situationsMap![`$.entries.${situationId}`];
+								return {
+									$typeName: "TrackerProfileAvatar",
+									situationId,
+									illust,
+									characterId: situation.characterId,
+									bandId:
+										GbpBandByCharacter[situation.characterId as GbpCharacter],
+									rarity: situation.rarity,
+									attribute: situation.attribute,
+									prefix: situation.prefix,
+									resourceSetName: situation.resourceSetName,
+								};
+							})(),
 
-								username: stripFormat(data.userName),
-								introduction: stripFormat(data.introduction),
-								timestamp: now.toString(),
+							username: stripFormat(data.userName),
+							introduction: stripFormat(data.introduction),
+							timestamp: now.toString(),
 
-								rank: {
-									player: data.rank,
-									bands: isExist(data.bandRankMap?.entries)
-										? {
-												hidden: false,
-												total: sum(Object.values(data.bandRankMap.entries)),
-												...data.bandRankMap.entries,
-											}
-										: { hidden: true },
-									characters: isExist(data.userCharacterRankMap?.entries)
-										? {
-												hidden: false,
-												total: sumBy(
-													Object.values(data.userCharacterRankMap.entries),
-													({ rank }) => rank,
-												),
-												...mapValues(
-													data.userCharacterRankMap.entries,
-													({ rank }) => rank,
-												),
-											}
-										: { hidden: true },
-								},
-
-								rating: {
-									bands: isExist(data.userDeckTotalRatingMap?.entries)
-										? {
-												hidden: false,
-												total: sumBy(
-													Object.values(data.userDeckTotalRatingMap.entries),
-													({ score }) => score,
-												),
-												...mapValues(
-													data.userDeckTotalRatingMap.entries,
-													({ score }) => score,
-												),
-											}
-										: { hidden: true },
-									musics: (() => {
-										if (!data.userHighScoreRating) return { hidden: true };
-
-										const {
-											$typeName: _,
-											$unknown: __,
-											...musics
-										} = data.userHighScoreRating;
-
-										let total = 0;
-										const totalFor = {} as Record<string, number>;
-										for (const key in musics) {
-											const value = musics[key as keyof typeof musics];
-											if (isExist(value)) {
-												totalFor[key] = sumBy(
-													value.entries,
-													({ rating }) => rating,
-												);
-
-												total += totalFor[key];
-											}
-										}
-
-										if (total === 0) return { hidden: true };
-
-										return {
+							rank: {
+								player: data.rank,
+								bands: isExist(data.bandRankMap?.entries)
+									? {
 											hidden: false,
-											total,
-
-											0: totalFor.userOtherHighScoreMusicList,
-											1: totalFor.userPoppinPartyHighScoreMusicList,
-											2: totalFor.userAfterglowHighScoreMusicList,
-											3: totalFor.userHelloHappyWorldHighScoreMusicList,
-											4: totalFor.userPastelPalettesHighScoreMusicList,
-											5: totalFor.userRoseliaHighScoreMusicList,
-											18: totalFor.userRaiseASuilenHighScoreMusicList,
-											21: totalFor.userMorfonicaHighScoreMusicList,
-											45: totalFor.userMyGOScoreMusicList,
-										} as never;
-									})(),
-								},
-
-								musicClear: (() => {
-									if (!isExist(data.userMusicClearInfoMap?.entries))
-										return { hidden: true };
-
-									const musicClearItem = {
-										hidden: true as boolean,
-										total: 0,
-										easy: 0,
-										normal: 0,
-										hard: 0,
-										expert: 0,
-										special: 0,
-									} satisfies PlayerProfileJSON["musicClear"]["cleared"];
-
-									const musicClear = {
-										hidden: true as boolean,
-										total: 0,
-										cleared: { ...musicClearItem },
-										fullCombo: { ...musicClearItem },
-										allPerfect: { ...musicClearItem },
-									} satisfies PlayerProfileJSON["musicClear"];
-
-									for (const difficulty of MusicDifficulty) {
-										const {
-											clearedMusicCount: cleared,
-											fullComboMusicCount: fullCombo,
-											allPerfectMusicCount: allPerfect,
-										} = data.userMusicClearInfoMap.entries[difficulty];
-
-										if (cleared) {
-											musicClear.hidden = false;
-											musicClear.total += cleared;
-											musicClear.cleared.hidden = false;
-											musicClear.cleared[difficulty] = cleared;
-											musicClear.cleared.total += cleared;
+											total: sum(Object.values(data.bandRankMap.entries)),
+											...data.bandRankMap.entries,
 										}
-
-										if (fullCombo) {
-											musicClear.hidden = false;
-											musicClear.total += fullCombo;
-											musicClear.fullCombo.hidden = false;
-											musicClear.fullCombo[difficulty] = fullCombo;
-											musicClear.fullCombo.total += fullCombo;
+									: { hidden: true },
+								characters: isExist(data.userCharacterRankMap?.entries)
+									? {
+											hidden: false,
+											total: sumBy(
+												Object.values(data.userCharacterRankMap.entries),
+												({ rank }) => rank,
+											),
+											...mapValues(
+												data.userCharacterRankMap.entries,
+												({ rank }) => rank,
+											),
 										}
+									: { hidden: true },
+							},
 
-										if (allPerfect) {
-											musicClear.hidden = false;
-											musicClear.total += allPerfect;
-											musicClear.allPerfect.hidden = false;
-											musicClear.allPerfect[difficulty] = allPerfect;
-											musicClear.allPerfect.total += allPerfect;
+							rating: {
+								bands: isExist(data.userDeckTotalRatingMap?.entries)
+									? {
+											hidden: false,
+											total: sumBy(
+												Object.values(data.userDeckTotalRatingMap.entries),
+												({ score }) => score,
+											),
+											...mapValues(
+												data.userDeckTotalRatingMap.entries,
+												({ score }) => score,
+											),
+										}
+									: { hidden: true },
+								musics: (() => {
+									if (!data.userHighScoreRating) return { hidden: true };
+
+									const {
+										$typeName: _,
+										$unknown: __,
+										...musics
+									} = data.userHighScoreRating;
+
+									let total = 0;
+									const totalFor = {} as Record<string, number>;
+									for (const key in musics) {
+										const value = musics[key as keyof typeof musics];
+										if (isExist(value)) {
+											totalFor[key] = sumBy(
+												value.entries,
+												({ rating }) => rating,
+											);
+
+											total += totalFor[key];
 										}
 									}
 
-									return musicClear;
-								})(),
+									if (total === 0) return { hidden: true };
 
-								stageChallenge: isExist(
-									data.stageChallengeAchievementConditionsMap?.entries,
-								)
-									? {
-											hidden: false,
-											total: sum(
-												Object.values(
-													data.stageChallengeAchievementConditionsMap.entries,
-												),
+									return {
+										hidden: false,
+										total,
+
+										0: totalFor.userOtherHighScoreMusicList,
+										1: totalFor.userPoppinPartyHighScoreMusicList,
+										2: totalFor.userAfterglowHighScoreMusicList,
+										3: totalFor.userHelloHappyWorldHighScoreMusicList,
+										4: totalFor.userPastelPalettesHighScoreMusicList,
+										5: totalFor.userRoseliaHighScoreMusicList,
+										18: totalFor.userRaiseASuilenHighScoreMusicList,
+										21: totalFor.userMorfonicaHighScoreMusicList,
+										45: totalFor.userMyGOScoreMusicList,
+									} as never;
+								})(),
+							},
+
+							musicClear: (() => {
+								if (!isExist(data.userMusicClearInfoMap?.entries))
+									return { hidden: true };
+
+								const musicClearItem = {
+									hidden: true as boolean,
+									total: 0,
+									easy: 0,
+									normal: 0,
+									hard: 0,
+									expert: 0,
+									special: 0,
+								} satisfies PlayerProfileJSON["musicClear"]["cleared"];
+
+								const musicClear = {
+									hidden: true as boolean,
+									total: 0,
+									cleared: { ...musicClearItem },
+									fullCombo: { ...musicClearItem },
+									allPerfect: { ...musicClearItem },
+								} satisfies PlayerProfileJSON["musicClear"];
+
+								for (const difficulty of MusicDifficulty) {
+									const {
+										clearedMusicCount: cleared,
+										fullComboMusicCount: fullCombo,
+										allPerfectMusicCount: allPerfect,
+									} = data.userMusicClearInfoMap.entries[difficulty];
+
+									if (cleared) {
+										musicClear.hidden = false;
+										musicClear.total += cleared;
+										musicClear.cleared.hidden = false;
+										musicClear.cleared[difficulty] = cleared;
+										musicClear.cleared.total += cleared;
+									}
+
+									if (fullCombo) {
+										musicClear.hidden = false;
+										musicClear.total += fullCombo;
+										musicClear.fullCombo.hidden = false;
+										musicClear.fullCombo[difficulty] = fullCombo;
+										musicClear.fullCombo.total += fullCombo;
+									}
+
+									if (allPerfect) {
+										musicClear.hidden = false;
+										musicClear.total += allPerfect;
+										musicClear.allPerfect.hidden = false;
+										musicClear.allPerfect[difficulty] = allPerfect;
+										musicClear.allPerfect.total += allPerfect;
+									}
+								}
+
+								return musicClear;
+							})(),
+
+							stageChallenge: isExist(
+								data.stageChallengeAchievementConditionsMap?.entries,
+							)
+								? {
+										hidden: false,
+										total: sum(
+											Object.values(
+												data.stageChallengeAchievementConditionsMap.entries,
 											),
-											...data.stageChallengeAchievementConditionsMap.entries,
-										}
-									: { hidden: true },
-							} satisfies PlayerProfileJSON,
+										),
+										...data.stageChallengeAchievementConditionsMap.entries,
+									}
+								: { hidden: true },
+						} satisfies Omit<PlayerProfileJSON, "changes">;
+
+						const changes = [] as string[];
+						const previous = previousSnapshots[uids.indexOf(uid)];
+						if (!previous) {
+							changes.push("new");
+						} else {
+							const keys = ["username", "introduction", "avatar"] as const;
+							for (const key of keys) {
+								if (!isEqual(json[key], previous[key])) changes.push(key);
+							}
+
+							const changed = (
+								get: (value: typeof json | PlayerProfileJSON) => unknown,
+							) => !isEqual(get(json), get(previous));
+
+							if (
+								changed((it) => it.data.mainUserDeck) ||
+								changed((it) => it.data.mainDeckUserSituations)
+							)
+								changes.push("deck");
+
+							if (json.rank.player !== previous.rank.player)
+								changes.push("rank.player");
+							if (changed((it) => it.rank.bands)) changes.push("rank.bands");
+							if (changed((it) => it.rank.characters))
+								changes.push("rank.characters");
+							if (changed((it) => it.rating.bands))
+								changes.push("rating.bands");
+							if (changed((it) => it.rating.musics))
+								changes.push("rating.musics");
+							if (changed((it) => it.stageChallenge))
+								changes.push("stageChallenge");
+						}
+
+						return [
+							`${GBP.playersJSON}:${uid}`,
+							{ ...json, changes } satisfies PlayerProfileJSON,
 						];
 					}),
 				),

@@ -64,6 +64,7 @@ export interface PlayerProfileJSON {
 	id: number;
 	avatar?: TrackerProfileAvatar;
 	data: UserProfile;
+	changes: string[];
 
 	username: string;
 	introduction: string;
@@ -143,6 +144,7 @@ export const searchPlayerProfiles = (redis: Redis) => {
 			username: s.string(),
 			introduction: s.string(),
 			timestamp: s.date(),
+			changes: s.keyword(),
 
 			rank: s.object({
 				player: s.number("U64"),

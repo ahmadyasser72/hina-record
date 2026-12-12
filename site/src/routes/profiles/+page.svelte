@@ -2,15 +2,18 @@
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CollapseIcon from "@iconify-svelte/pixelarticons/collapse";
+	import CrownIcon from "@iconify-svelte/pixelarticons/crown";
 	import DeleteIcon from "@iconify-svelte/pixelarticons/delete";
+	import HashIcon from "@iconify-svelte/pixelarticons/hash";
 	import IconCategoryIcon from "@iconify-svelte/pixelarticons/icon-category";
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
+	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
 	import SearchIcon from "@iconify-svelte/pixelarticons/search";
 	import { Collapsible, Popover } from "@skeletonlabs/skeleton-svelte";
 	import { capitalize, omit, startCase } from "es-toolkit";
 	import { Debounced, watch } from "runed";
 	import { untrack } from "svelte";
-	import { MediaQuery } from "svelte/reactivity";
+	import { MediaQuery, SvelteSet } from "svelte/reactivity";
 	import { WindowMasonry } from "virtua/svelte";
 
 	import * as gifs from "#lib/assets/gifs/index.ts";
@@ -67,6 +70,8 @@
 		) as MusicClearFilters,
 	);
 
+	const changes = new SvelteSet<string>();
+
 	const filters = new Debounced(
 		() => ({
 			query: search || undefined,
@@ -88,6 +93,7 @@
 				},
 				{} as Record<string, Record<string, { min: number; max: number }>>,
 			),
+			changes: [...changes],
 		}),
 		676,
 	);
@@ -101,8 +107,6 @@
 		},
 	);
 
-	const profiles = $derived(profilesData.then(({ profiles }) => profiles));
-	const profileCount = $derived(profilesData.then(({ count }) => count));
 	const limits = $derived(
 		getLimits().ready
 			? getLimits().current!
@@ -164,7 +168,7 @@
 <div class="flex min-h-full flex-col gap-4">
 	<Popover>
 		<Popover.Anchor
-			class="sticky top-2 z-10 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
+			class="sticky top-2 z-10 max-w-96 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
 		>
 			<div class="flex flex-col gap-2">
 				<div class="field-group grid-cols-[auto_1fr_auto]">
@@ -193,12 +197,42 @@
 				</div>
 
 				<p class="text-center text-xs text-surface-600-400">
-					{#await profileCount}
+					{#await profilesData}
 						searching...
-					{:then count}
+					{:then { count }}
 						{count} result{count !== 1 ? "s" : ""}
 					{/await}
 				</p>
+
+				<div class="flex max-w-full flex-wrap justify-center gap-1">
+					{#await profilesData}
+						{#each changes as key}
+							<button class="btn preset-tonal-brand btn-xs" disabled>
+								{key}
+								<span class="badge preset-filled-brand">~</span>
+							</button>
+						{/each}
+					{:then { byChanges }}
+						{#each byChanges as [key, count] (key)}
+							<button
+								class={[
+									"btn btn-xs",
+									changes.has(key)
+										? "preset-tonal-brand"
+										: "preset-outlined-surface-500",
+								]}
+								disabled={key === "others"}
+								onclick={() => {
+									if (changes.has(key)) changes.delete(key);
+									else changes.add(key);
+								}}
+							>
+								{key}
+								<span class="badge preset-filled-brand">{count}</span>
+							</button>
+						{/each}
+					{/await}
+				</div>
 			</div>
 		</Popover.Anchor>
 
@@ -622,7 +656,7 @@
 		</Popover.Positioner>
 	</Popover>
 
-	{#await profiles}
+	{#await profilesData}
 		<div class="grid flex-1 place-items-center opacity-80">
 			<div class="relative mx-auto">
 				<img
@@ -638,47 +672,31 @@
 				</div>
 			</div>
 		</div>
-	{:then profiles}
+	{:then { profiles }}
 		<WindowMasonry
 			data={profiles}
 			lanes={isExtraLarge.current ? 4 : isLarge.current ? 3 : 2}
 			getKey={({ id }) => id}
 			gap={isLarge.current ? 8 : 4}
 		>
-			{#snippet children({ data, timestamp, avatar })}
+			{#snippet children({ uid, data, timestamp, avatar, changes })}
 				<button
 					class="h-max w-full divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
 				>
-					<header
-						class="flex items-center gap-x-3 px-2 py-1.5 sm:py-2 md:gap-x-4"
-					>
-						{#if avatar}
-							<BangDream.Card
-								class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
-								data={avatar}
-							/>
-						{/if}
+					<div class="flex flex-col gap-1 px-2 py-1.5 sm:py-2">
+						<div class="mx-auto flex flex-wrap-reverse justify-center gap-0.5">
+							<span class="badge preset-filled-brand font-normal">
+								<HashIcon />
+								{uid}
+							</span>
+							<span class="badge preset-filled-brand font-normal">
+								<CrownIcon />
+								{data.rank}
+							</span>
 
-						<div class="flex flex-1 flex-col items-start gap-0.5 lg:gap-1">
-							<span
-								class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
-								>{stripFormat(data.userName) || data.userName}</span
-							>
-
-							{const introduction = $derived(stripFormat(data.introduction))}
-							{#if introduction}
-								<span
-									class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
-								>
-									{introduction}
-								</span>
-							{/if}
-						</div>
-					</header>
-
-					{const instant = $derived(new Date(timestamp).toTemporalInstant())}
-					<div class="flex items-center gap-4 px-2 py-1.5 sm:py-2">
-						<div class="flex flex-1 flex-wrap gap-x-0.5 gap-y-1">
+							{const instant = $derived(
+								new Date(timestamp).toTemporalInstant(),
+							)}
 							<span
 								class={[
 									"badge font-normal",
@@ -694,6 +712,42 @@
 
 								{dateFormat(instant)}
 							</span>
+						</div>
+
+						<header class="flex items-center gap-x-3 md:gap-x-4">
+							{#if avatar}
+								<BangDream.Card
+									class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
+									data={avatar}
+								/>
+							{/if}
+
+							<div class="flex flex-1 flex-col items-start gap-0.5">
+								<span
+									class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
+									>{stripFormat(data.userName) || data.userName}</span
+								>
+
+								{const introduction = $derived(stripFormat(data.introduction))}
+								{#if introduction}
+									<span
+										class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
+									>
+										{introduction}
+									</span>
+								{/if}
+							</div>
+						</header>
+					</div>
+
+					<div class="flex items-center gap-4 px-2 py-1.5 sm:py-2">
+						<div class="flex flex-1 flex-wrap gap-x-0.5 gap-y-1">
+							{#each changes as change}
+								<span class="badge preset-tonal-brand font-normal">
+									<PencilIcon />
+									{change}
+								</span>
+							{/each}
 						</div>
 
 						<ChevronRightIcon class="size-4" />
