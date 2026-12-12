@@ -37,7 +37,7 @@ export const GBP = {
 	version: "gbp:version",
 	hashFor: {
 		master: "suite:master",
-		profile: (uid: string) => `profile:${uid}`,
+		profile: (uid: string) => `profile:${uid}` as const,
 		ranking: (id: TrackerId) => {
 			const base = `${id}:ranking` as const;
 
