@@ -130,7 +130,7 @@ export const getProfiles = query(
 
 				const [results, { count }, { byChanges }] = await Promise.all([
 					index.query({
-						limit: 128,
+						limit: 64,
 						filter,
 						orderBy: filter ? undefined : { id: "DESC" },
 					}),
