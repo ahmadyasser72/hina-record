@@ -33,7 +33,7 @@
 		"d3-scale": "4.0.3",
 		"d3-scale-chromatic": "3.1.1",
 		"devalue": "6.0.4",
-		"es-toolkit": "1.53.2",
+		"es-toolkit": "1.54.0",
 		"layerchart": "2.16.0",
 		"runed": "0.38.0",
 		"spoilerjs": "0.2.1",
@@ -41,7 +41,7 @@
 		"svelte-seo": "2.0.0",
 		"tailwindcss": "4.3.5",
 		"temporal-polyfill": "1.0.9",
-		"vanilla-calendar-pro": "3.4.2",
+		"vanilla-calendar-pro": "3.4.3",
 		"virtua": "0.56.0",
 		"zod": "4.6.7"
 	},
@@ -58,11 +58,11 @@
 		"@types/d3-hierarchy": "3.1.7",
 		"@types/d3-scale": "4.0.9",
 		"@types/d3-scale-chromatic": "3.1.0",
-		"@types/node": "26.6.11",
-		"svelte-check": "4.7.9",
+		"@types/node": "26.6.12",
+		"svelte-check": "4.8.0",
 		"typescript": "6.0.3",
 		"vite": "8.4.2",
-		"wrangler": "4.172.0",
+		"wrangler": "4.173.1",
 		"zod-compiler": "2.0.14"
 	}
 }
