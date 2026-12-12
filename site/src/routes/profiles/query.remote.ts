@@ -123,6 +123,8 @@ export const getProfiles = query(
 			}
 		}
 
+		if (isEmptyObject(filters.$must)) delete filters.$must;
+
 		return withCache(
 			{
 				key: isEmptyObject(filters)
