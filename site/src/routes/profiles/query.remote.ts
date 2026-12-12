@@ -69,6 +69,8 @@ export const getProfiles = query(
 			};
 		}
 
+		const within = ({ min, max }: LevelFilter) => ({ $gte: min, $lte: max });
+
 		if (playerLevel) {
 			filters.$must["rank.player"] = {
 				$gte: playerLevel.min,
@@ -78,47 +80,32 @@ export const getProfiles = query(
 
 		if (isExist(bandLevels)) {
 			for (const [id, level] of Object.entries(bandLevels)) {
-				filters.$must[`rank.bands.${id}`] = {
-					$gte: level.min,
-					$lte: level.max,
-				};
+				filters.$must[`rank.bands.${id}`] = within(level);
 			}
 		}
 
 		if (isExist(characterLevels)) {
 			for (const [id, level] of Object.entries(characterLevels)) {
-				filters.$must[`rank.characters.${id}`] = {
-					$gte: level.min,
-					$lte: level.max,
-				};
+				filters.$must[`rank.characters.${id}`] = within(level);
 			}
 		}
 
 		if (isExist(bandRatings)) {
 			for (const [id, rating] of Object.entries(bandRatings)) {
-				filters.$must[`rating.bands.${id}`] = {
-					$gte: rating.min,
-					$lte: rating.max,
-				};
+				filters.$must[`rating.bands.${id}`] = within(rating);
 			}
 		}
 
 		if (isExist(musicRatings)) {
 			for (const [id, rating] of Object.entries(musicRatings)) {
-				filters.$must[`rating.musics.${id}`] = {
-					$gte: rating.min,
-					$lte: rating.max,
-				};
+				filters.$must[`rating.musics.${id}`] = within(rating);
 			}
 		}
 
 		if (isExist(musicClearKinds)) {
 			for (const [kind, difficulties] of Object.entries(musicClearKinds)) {
 				for (const [difficulty, range] of Object.entries(difficulties)) {
-					filters.$must[`musicClear.${kind}.${difficulty}`] = {
-						$gte: range.min,
-						$lte: range.max,
-					};
+					filters.$must[`musicClear.${kind}.${difficulty}`] = within(range);
 				}
 			}
 		}
@@ -136,24 +123,21 @@ export const getProfiles = query(
 			async () => {
 				const index = await searchPlayerProfiles(redis);
 
-				const [results, aggregate] = await Promise.all([
+				const filter = nonEmpty(filters);
+				const [results, { count }] = await Promise.all([
 					index.query({
 						limit: 128,
-						filter: nonEmpty(filters),
+						filter,
+						orderBy: filter ? undefined : { id: "DESC" },
 					}),
-					index.aggregate({
-						filter: nonEmpty(filters),
-						aggregations: {
-							totalCount: { $count: { field: "rank.player" } },
-						},
-					}),
+					index.count({ filter: filter ?? {} }),
 				]);
 
 				return {
+					count,
 					profiles: results.map(
 						({ data }) => data as unknown as PlayerProfileJSON,
 					),
-					count: aggregate.totalCount.value,
 				};
 			},
 		);

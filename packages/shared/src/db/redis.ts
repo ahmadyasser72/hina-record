@@ -139,6 +139,7 @@ export const searchPlayerProfiles = (redis: Redis) => {
 		prefix: GBP.playersJSON,
 		existsOk: true,
 		schema: s.object({
+			id: s.number("U64"),
 			username: s.string(),
 			introduction: s.string(),
 			timestamp: s.date(),
