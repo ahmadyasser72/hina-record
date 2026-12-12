@@ -219,21 +219,22 @@
 				</div>
 
 				<Collapsible>
-					<Collapsible.Trigger
-						class="flex items-center gap-1 hover:text-surface-800-200"
-					>
-						<p class="font-medium">Band Rank</p>
-						<CollapseIcon class="size-4" />
+					<div class="flex gap-1">
+						<Collapsible.Trigger
+							class="flex items-center gap-1 hover:text-surface-800-200"
+						>
+							<p class="font-medium">Band Rank</p>
+							<CollapseIcon class="size-4" />
+						</Collapsible.Trigger>
+
 						<button
 							class="btn-icon hover:text-error-700-300"
-							onclick={(e) => {
-								e.stopPropagation();
-								bandLevels = {};
-							}}
+							onclick={() => (bandLevels = {})}
 						>
 							<DeleteIcon class="size-4" />
 						</button>
-					</Collapsible.Trigger>
+					</div>
+
 					<Collapsible.Content class="flex flex-wrap justify-center gap-1">
 						{#each bands as id}
 							{const name = $derived(GbpBand[id])}
@@ -269,21 +270,22 @@
 				</Collapsible>
 
 				<Collapsible>
-					<Collapsible.Trigger
-						class="flex items-center gap-1 hover:text-surface-800-200"
-					>
-						<p class="font-medium">Character Rank</p>
-						<CollapseIcon class="size-4" />
+					<div class="flex gap-1">
+						<Collapsible.Trigger
+							class="flex items-center gap-1 hover:text-surface-800-200"
+						>
+							<p class="font-medium">Character Rank</p>
+							<CollapseIcon class="size-4" />
+						</Collapsible.Trigger>
+
 						<button
 							class="btn-icon hover:text-error-700-300"
-							onclick={(e) => {
-								e.stopPropagation();
-								characterLevels = {};
-							}}
+							onclick={() => (characterLevels = {})}
 						>
 							<DeleteIcon class="size-4" />
 						</button>
-					</Collapsible.Trigger>
+					</div>
+
 					<Collapsible.Content class="flex flex-wrap justify-center gap-1">
 						{#each characters as id}
 							{const name = $derived(GbpCharacter[id])}
@@ -322,21 +324,22 @@
 
 				<Collapsible>
 					{let mode = $state<"total" | "individual">("total")}
-					<Collapsible.Trigger
-						class="flex items-center gap-1 hover:text-surface-800-200"
-					>
-						<p class="font-medium">Band Rating</p>
-						<CollapseIcon class="size-4" />
+					<div class="flex gap-1">
+						<Collapsible.Trigger
+							class="flex items-center gap-1 hover:text-surface-800-200"
+						>
+							<p class="font-medium">Band Rating</p>
+							<CollapseIcon class="size-4" />
+						</Collapsible.Trigger>
+
 						<button
 							class="btn-icon hover:text-error-700-300"
-							onclick={(e) => {
-								e.stopPropagation();
-								bandRatings = {};
-							}}
+							onclick={() => (bandRatings = {})}
 						>
 							<DeleteIcon class="size-4" />
 						</button>
-					</Collapsible.Trigger>
+					</div>
+
 					<Collapsible.Content class="flex w-full flex-col gap-2">
 						<div class="field-group flex justify-center">
 							<button
@@ -436,21 +439,22 @@
 
 				<Collapsible>
 					{let mode = $state<"total" | "individual">("total")}
-					<Collapsible.Trigger
-						class="flex items-center gap-1 hover:text-surface-800-200"
-					>
-						<p class="font-medium">Music Rating</p>
-						<CollapseIcon class="size-4" />
+					<div class="flex gap-1">
+						<Collapsible.Trigger
+							class="flex items-center gap-1 hover:text-surface-800-200"
+						>
+							<p class="font-medium">Music Rating</p>
+							<CollapseIcon class="size-4" />
+						</Collapsible.Trigger>
+
 						<button
 							class="btn-icon hover:text-error-700-300"
-							onclick={(e) => {
-								e.stopPropagation();
-								musicRatings = {};
-							}}
+							onclick={() => (musicRatings = {})}
 						>
 							<DeleteIcon class="size-4" />
 						</button>
-					</Collapsible.Trigger>
+					</div>
+
 					<Collapsible.Content class="flex w-full flex-col gap-2">
 						<div class="field-group flex justify-center">
 							<button
@@ -549,16 +553,18 @@
 				</Collapsible>
 
 				<Collapsible>
-					<Collapsible.Trigger
-						class="flex items-center gap-1 hover:text-surface-800-200"
-					>
-						<p class="font-medium">Music Clear</p>
-						<CollapseIcon class="size-4" />
+					<div class="flex gap-1">
+						<Collapsible.Trigger
+							class="flex items-center gap-1 hover:text-surface-800-200"
+						>
+							<p class="font-medium">Music Clear</p>
+							<CollapseIcon class="size-4" />
+						</Collapsible.Trigger>
+
 						<button
 							class="btn-icon hover:text-error-700-300"
-							onclick={(e) => {
-								e.stopPropagation();
-								musicClearFilters = Object.fromEntries(
+							onclick={() =>
+								(musicClearFilters = Object.fromEntries(
 									MusicClearKind.map((kind) => [
 										kind,
 										Object.fromEntries(
@@ -568,12 +574,12 @@
 											]),
 										),
 									]),
-								) as MusicClearFilters;
-							}}
+								) as MusicClearFilters)}
 						>
 							<DeleteIcon class="size-4" />
 						</button>
-					</Collapsible.Trigger>
+					</div>
+
 					<Collapsible.Content class="flex w-full flex-col gap-2">
 						{#each MusicClearKind as kind}
 							<div class="flex flex-col gap-1">
