@@ -1,5 +1,4 @@
 import { query } from "$app/server";
-import { isEmptyObject } from "es-toolkit";
 import z from "zod";
 
 import { redis, withCache } from "#lib/server/db.ts";
@@ -9,6 +8,7 @@ import {
 } from "@hina-record/shared/db";
 import type { MusicDifficulty } from "@hina-record/shared/db/types";
 import { xxhash } from "@hina-record/shared/hash";
+import { isExist, nonEmpty } from "@hina-record/shared/helpers";
 
 export interface LevelFilter {
 	min: number;
@@ -76,7 +76,7 @@ export const getProfiles = query(
 			};
 		}
 
-		if (bandLevels && !isEmptyObject(bandLevels)) {
+		if (isExist(bandLevels)) {
 			for (const [id, level] of Object.entries(bandLevels)) {
 				filters.$must[`rank.bands.${id}`] = {
 					$gte: level.min,
@@ -85,7 +85,7 @@ export const getProfiles = query(
 			}
 		}
 
-		if (characterLevels && !isEmptyObject(characterLevels)) {
+		if (isExist(characterLevels)) {
 			for (const [id, level] of Object.entries(characterLevels)) {
 				filters.$must[`rank.characters.${id}`] = {
 					$gte: level.min,
@@ -94,7 +94,7 @@ export const getProfiles = query(
 			}
 		}
 
-		if (bandRatings && !isEmptyObject(bandRatings)) {
+		if (isExist(bandRatings)) {
 			for (const [id, rating] of Object.entries(bandRatings)) {
 				filters.$must[`rating.bands.${id}`] = {
 					$gte: rating.min,
@@ -103,7 +103,7 @@ export const getProfiles = query(
 			}
 		}
 
-		if (musicRatings && !isEmptyObject(musicRatings)) {
+		if (isExist(musicRatings)) {
 			for (const [id, rating] of Object.entries(musicRatings)) {
 				filters.$must[`rating.musics.${id}`] = {
 					$gte: rating.min,
@@ -112,7 +112,7 @@ export const getProfiles = query(
 			}
 		}
 
-		if (musicClearKinds && !isEmptyObject(musicClearKinds)) {
+		if (isExist(musicClearKinds)) {
 			for (const [kind, difficulties] of Object.entries(musicClearKinds)) {
 				for (const [difficulty, range] of Object.entries(difficulties)) {
 					filters.$must[`musicClear.${kind}.${difficulty}`] = {
@@ -123,13 +123,13 @@ export const getProfiles = query(
 			}
 		}
 
-		if (isEmptyObject(filters.$must)) delete filters.$must;
+		if (!isExist(filters.$must)) delete filters.$must;
 
 		return withCache(
 			{
-				key: isEmptyObject(filters)
-					? "profiles:list"
-					: `profiles:search:${xxhash.h32ToString(JSON.stringify(filters))}`,
+				key: isExist(filters)
+					? `profiles:search:${xxhash.h32ToString(JSON.stringify(filters))}`
+					: "profiles:list",
 				ttl: 60 * 60,
 				useDevalue: false,
 			},
@@ -139,10 +139,10 @@ export const getProfiles = query(
 				const [results, aggregate] = await Promise.all([
 					index.query({
 						limit: 25,
-						filter: isEmptyObject(filters) ? undefined : filters,
+						filter: nonEmpty(filters),
 					}),
 					index.aggregate({
-						filter: isEmptyObject(filters) ? undefined : filters,
+						filter: nonEmpty(filters),
 						aggregations: {
 							totalCount: { $count: { field: "rank.player" } },
 						},

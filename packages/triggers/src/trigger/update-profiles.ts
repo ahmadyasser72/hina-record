@@ -7,15 +7,7 @@ import {
 } from "@trigger.dev/sdk";
 import { sql } from "drizzle-orm";
 import { createSelectSchema } from "drizzle-orm/zod";
-import {
-	chunk,
-	isEmptyObject,
-	mapValues,
-	shuffle,
-	sum,
-	sumBy,
-	uniq,
-} from "es-toolkit";
+import { chunk, mapValues, shuffle, sum, sumBy, uniq } from "es-toolkit";
 import z from "zod";
 
 import { bangDream, type GbpCredentials } from "#root/fetch.ts";
@@ -35,6 +27,7 @@ import {
 	type UserProfile,
 } from "@hina-record/shared/gbp/gen/profile_pb";
 import type { MasterCharacterSituation } from "@hina-record/shared/gbp/gen/suite_master_pb";
+import { isExist } from "@hina-record/shared/helpers";
 
 export const updateProfiles = schedules.task({
 	id: "schedule-update-profiles",
@@ -178,9 +171,6 @@ export const updateProfile = schemaTask({
 					.toArray(),
 			).map((id) => `$.entries.${id}`),
 		);
-
-		const isExist = <T>(it: T): it is Exclude<T, undefined> =>
-			it && !isEmptyObject(it);
 
 		await tags.add(`upsert_${changed.length}`);
 		await redis()

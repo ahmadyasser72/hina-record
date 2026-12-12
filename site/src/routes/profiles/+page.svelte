@@ -7,7 +7,7 @@
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import SearchIcon from "@iconify-svelte/pixelarticons/search";
 	import { Collapsible, Popover } from "@skeletonlabs/skeleton-svelte";
-	import { capitalize, isEmptyObject, omit, startCase } from "es-toolkit";
+	import { capitalize, omit, startCase } from "es-toolkit";
 	import { Debounced, watch } from "runed";
 	import { untrack } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
@@ -24,6 +24,7 @@
 		MusicDifficulty,
 	} from "@hina-record/shared/db/types";
 	import { stripFormat } from "@hina-record/shared/format";
+	import { isExist, nonEmpty } from "@hina-record/shared/helpers";
 
 	import type { PageProps } from "./$types";
 	import { getProfiles, getLimits } from "./query.remote";
@@ -71,12 +72,10 @@
 			query: search || undefined,
 			playerLevel:
 				playerLevel.min > 1 || playerLevel.max < 400 ? playerLevel : undefined,
-			bandLevels: isEmptyObject(bandLevels) ? undefined : bandLevels,
-			characterLevels: isEmptyObject(characterLevels)
-				? undefined
-				: characterLevels,
-			bandRatings: isEmptyObject(bandRatings) ? undefined : bandRatings,
-			musicRatings: isEmptyObject(musicRatings) ? undefined : musicRatings,
+			bandLevels: nonEmpty(bandLevels),
+			characterLevels: nonEmpty(characterLevels),
+			bandRatings: nonEmpty(bandRatings),
+			musicRatings: nonEmpty(musicRatings),
 			musicClearKinds: Object.entries(musicClearFilters).reduce(
 				(acc, [kind, difficulties]) => {
 					const hasNonDefault = Object.values(difficulties).some(
@@ -144,10 +143,10 @@
 		const baseActive =
 			playerLevel.min > 1 ||
 			playerLevel.max < 400 ||
-			!isEmptyObject(bandLevels) ||
-			!isEmptyObject(characterLevels) ||
-			!isEmptyObject(bandRatings) ||
-			!isEmptyObject(musicRatings);
+			isExist(bandLevels) ||
+			isExist(characterLevels) ||
+			isExist(bandRatings) ||
+			isExist(musicRatings);
 		if (baseActive) return true;
 
 		return Object.entries(musicClearFilters).some(([kind, difficulties]) =>
