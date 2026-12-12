@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Slider } from "@skeletonlabs/skeleton-svelte";
+	import { clamp } from "es-toolkit";
 
 	interface Props {
 		value: [number, number];
@@ -10,6 +11,7 @@
 	}
 
 	let { value, onValueChange, min, max, label }: Props = $props();
+	const format = (value: number) => clamp(value, min, max).toLocaleString();
 </script>
 
 <Slider
@@ -20,7 +22,7 @@
 >
 	<Slider.Label class="flex justify-between text-xs">
 		<span>{label}</span>
-		<span>{value[0].toLocaleString()} &mdash; {value[1].toLocaleString()}</span>
+		<span>{format(value[0])} &mdash; {format(value[1])}</span>
 	</Slider.Label>
 	<Slider.Control>
 		<Slider.Track>
