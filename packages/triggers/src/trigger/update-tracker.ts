@@ -122,7 +122,7 @@ export const updateTracker = schedules.task({
 		};
 
 		const snapshots = [] as Tracker.NewSnapshot[];
-		for (const reference of references) {
+		for (const reference of references.slice()) {
 			const ranking = await bangDream.ranking(version, credentials, reference);
 			await tags.add(`${reference.type}_${ranking.response.hash}`);
 
