@@ -6,7 +6,6 @@
 	import DeleteIcon from "@iconify-svelte/pixelarticons/delete";
 	import HashIcon from "@iconify-svelte/pixelarticons/hash";
 	import IconCategoryIcon from "@iconify-svelte/pixelarticons/icon-category";
-	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
 	import SearchIcon from "@iconify-svelte/pixelarticons/search";
 	import { Collapsible, Popover } from "@skeletonlabs/skeleton-svelte";
@@ -16,9 +15,9 @@
 	import { MediaQuery, SvelteSet } from "svelte/reactivity";
 	import { WindowMasonry } from "virtua/svelte";
 
-	import * as gifs from "#lib/assets/gifs/index.ts";
 	import * as assets from "#lib/bang-dream.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
+	import PageLoader from "#lib/components/page-loader.svelte";
 	import { dateFormat } from "#lib/date.ts";
 	import {
 		GbpBand,
@@ -679,21 +678,7 @@
 	</Popover>
 
 	{#await profilesData}
-		<div class="grid flex-1 place-items-center opacity-80">
-			<div class="relative mx-auto">
-				<img
-					src={gifs.daily.loader}
-					alt="loader gif"
-					class="size-48 rounded-full object-cover p-1"
-				/>
-
-				<div
-					class="absolute inset-0 grid place-items-center rounded-full bg-surface-50-950/40 backdrop-blur-xs"
-				>
-					<LoaderIcon class="size-20 animate-spin" />
-				</div>
-			</div>
-		</div>
+		<PageLoader class="flex-1" />
 	{:then { profiles }}
 		<WindowMasonry
 			data={profiles}

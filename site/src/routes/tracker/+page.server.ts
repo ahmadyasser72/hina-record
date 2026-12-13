@@ -4,7 +4,7 @@ import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {
 	return {
-		references: withCache({ key: "tracker:list" }, () =>
+		references: await withCache({ key: "tracker:list" }, () =>
 			db.query.trackerReferences.findMany({ orderBy: { startAt: "desc" } }),
 		),
 
