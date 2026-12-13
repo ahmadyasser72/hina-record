@@ -42,10 +42,11 @@ export const getProfiles = query(
 			musicClearKinds: z.record(z.string(), RangeSchemaRecord),
 
 			changes: z.array(z.string()),
+			lastUpdate: z.enum(["1d", "3d", "7d", "30d", "all"]),
 		})
 		.partial(),
 	async ({
-		query: searchTerm,
+		query,
 		playerLevel,
 		bandLevels,
 		characterLevels,
@@ -53,10 +54,11 @@ export const getProfiles = query(
 		musicRatings,
 		musicClearKinds,
 		changes,
+		lastUpdate = "1d",
 	}) => {
 		const filters: Record<string, any> = { $must: {} };
 
-		const term = searchTerm?.trim();
+		const term = query?.trim();
 		if (term) {
 			filters.$must = {
 				$should: {
@@ -108,13 +110,28 @@ export const getProfiles = query(
 		}
 
 		if (changes?.length) filters.$must.changes = { $in: changes };
+
+		const now = Temporal.Now.instant().round({
+			smallestUnit: "hours",
+			roundingMode: "floor",
+		});
+
+		const hasFilter = isExist(filters.$must);
+		if (lastUpdate !== "all") {
+			filters.$must.timestamp = {
+				$gte: now
+					.subtract({ hours: 24 * Number(lastUpdate.replace("d", "")) })
+					.toString(),
+			};
+		}
+
 		if (!isExist(filters.$must)) delete filters.$must;
 
 		return withCache(
 			{
 				key: isExist(filters)
-					? `profiles:search:${xxhash.h32ToString(JSON.stringify(filters))}`
-					: "profiles:list",
+					? `profiles:search:${now}:${xxhash.h32ToString(JSON.stringify(filters))}`
+					: `profiles:list:${now}`,
 				ttl: 60 * 60,
 				useDevalue: false,
 			},
@@ -132,7 +149,7 @@ export const getProfiles = query(
 					index.query({
 						limit: 64,
 						filter,
-						orderBy: filter ? undefined : { id: "DESC" },
+						orderBy: hasFilter ? undefined : { id: "DESC" },
 					}),
 					index.count({ filter: filter ?? {} }),
 					index.aggregate({

@@ -41,6 +41,7 @@
 	const isExtraLarge = new MediaQuery("width >= 80rem");
 
 	let search = $state("");
+	let lastUpdate = $state<`${1 | 3 | 7 | 30}d` | "all">("1d");
 
 	let playerLevel = $state({ min: 1, max: 400 });
 	let bandLevels = $state<Record<string, { min: number; max: number }>>({});
@@ -94,6 +95,7 @@
 				{} as Record<string, Record<string, { min: number; max: number }>>,
 			),
 			changes: [...changes],
+			lastUpdate,
 		}),
 		676,
 	);
@@ -203,6 +205,26 @@
 						{count} result{count !== 1 ? "s" : ""}
 					{/await}
 				</p>
+
+				<div class="flex gap-1 px-8">
+					<div class="btn preset-tonal-brand btn-xs">Last update</div>
+
+					<div class="field-group flex flex-1">
+						{#each ["1d", "3d", "7d", "30d", "all"] as const as it}
+							<button
+								class={[
+									"btn flex-1 capitalize btn-xs",
+									lastUpdate === it
+										? "preset-filled-brand"
+										: "preset-outlined-brand",
+								]}
+								onclick={() => (lastUpdate = it)}
+							>
+								{it}
+							</button>
+						{/each}
+					</div>
+				</div>
 
 				<div class="flex max-w-full flex-wrap justify-center gap-1">
 					{#await profilesData}
