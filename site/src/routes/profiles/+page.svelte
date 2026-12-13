@@ -747,6 +747,7 @@
 							<div class="flex flex-1 flex-col items-start gap-0.5">
 								<span
 									class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
+									title={data.userName}
 									>{stripFormat(data.userName) || data.userName}</span
 								>
 
@@ -754,6 +755,7 @@
 								{#if introduction}
 									<span
 										class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
+										title={data.introduction}
 									>
 										{introduction}
 									</span>
