@@ -108,6 +108,7 @@
 		image,
 		site: page.url.host,
 	}}
+	themeColor="#824fe1"
 />
 
 <svelte:head>
