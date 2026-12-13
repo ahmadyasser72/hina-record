@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snapshot } from "$app/navigation";
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CollapseIcon from "@iconify-svelte/pixelarticons/collapse";
@@ -98,6 +99,37 @@
 		}),
 		676,
 	);
+
+	snapshot({
+		id: "profiles:filters",
+		capture: () => filters.current,
+		restore: (last) => {
+			search = last.query ?? "";
+
+			if (last.playerLevel) playerLevel = last.playerLevel;
+			if (last.bandLevels) bandLevels = last.bandLevels;
+			if (last.characterLevels) characterLevels = last.characterLevels;
+			if (last.bandRatings) bandRatings = last.bandRatings;
+			if (last.musicRatings) musicRatings = last.musicRatings;
+
+			if (isExist(last.musicClearKinds)) {
+				for (const kind in last.musicClearKinds) {
+					for (const difficulty in last.musicClearKinds[kind]) {
+						musicClearFilters[kind as MusicClearKind][
+							difficulty as MusicDifficulty
+						] = last.musicClearKinds[kind][difficulty];
+					}
+				}
+			}
+
+			changes.clear();
+			for (const change of last.changes) changes.add(change);
+			lastUpdate = last.lastUpdate;
+
+			filters.updateImmediately();
+			profilesData = getProfiles(filters.current);
+		},
+	});
 
 	let profilesData = $state.raw(untrack(() => getProfiles(filters.current)));
 	watch(
