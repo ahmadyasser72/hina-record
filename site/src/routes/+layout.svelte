@@ -2,14 +2,22 @@
 	import { dev } from "$app/env";
 	import { INSIGHTFLARE_SCRIPT_URL } from "$app/env/public";
 	import { onNavigate } from "$app/navigation";
-	import { page } from "$app/state";
+	import { page, updated } from "$app/state";
 	import AvatarCircleIcon from "@iconify-svelte/pixelarticons/avatar-circle";
 	import Calendar2Icon from "@iconify-svelte/pixelarticons/calendar-2";
 	import MenuIcon from "@iconify-svelte/pixelarticons/menu";
+	import PackageIcon from "@iconify-svelte/pixelarticons/package";
+	import ReloadIcon from "@iconify-svelte/pixelarticons/reload";
 	import { ProgressBar } from "@prgm/sveltekit-progress-bar";
-	import { Navigation } from "@skeletonlabs/skeleton-svelte";
+	import {
+		createToaster,
+		Navigation,
+		Toast,
+	} from "@skeletonlabs/skeleton-svelte";
 	import "spoilerjs/spoiler-span";
+	import { untrack } from "svelte";
 	import SvelteSeo from "svelte-seo";
+	import { MediaQuery } from "svelte/reactivity";
 
 	import FaviconMeta from "#lib/assets/favicon/favicon-meta.svelte";
 	import FaviconSvg from "#lib/assets/favicon/favicon.svg?component";
@@ -54,6 +62,30 @@
 		if (!image) return;
 		if (image.startsWith("/")) return new URL(image, page.url.origin).href;
 		return image;
+	});
+
+	const isUsingBottomNavigation = new MediaQuery("width < 48rem");
+	const updateToaster = createToaster({
+		placement: untrack(() => isUsingBottomNavigation.current)
+			? "top"
+			: "bottom-end",
+	});
+
+	$effect(() => {
+		if (!updated.current) return;
+		setTimeout(() => {
+			if (updateToaster.getCount() > 0) return;
+			updateToaster.warning({
+				title: "Site is outdated",
+				description: "Reload to update.",
+				duration: Number.POSITIVE_INFINITY,
+				closable: false,
+				action: {
+					label: "Reload",
+					onClick: () => window.location.reload(),
+				},
+			});
+		}, 334);
 	});
 </script>
 
@@ -173,3 +205,21 @@
 		{/snippet}
 	</Sheet>
 </div>
+
+<Toast.Group toaster={updateToaster}>
+	{#snippet children(toast)}
+		<Toast {toast}>
+			<PackageIcon class="mr-1 size-8" />
+			<Toast.Message>
+				<Toast.Title>{toast.title}</Toast.Title>
+				<Toast.Description>{toast.description}</Toast.Description>
+			</Toast.Message>
+			{#if toast.action}
+				<Toast.ActionTrigger class="bg-surface-950/10 text-surface-950">
+					<ReloadIcon />
+					{toast.action.label}
+				</Toast.ActionTrigger>
+			{/if}
+		</Toast>
+	{/snippet}
+</Toast.Group>
