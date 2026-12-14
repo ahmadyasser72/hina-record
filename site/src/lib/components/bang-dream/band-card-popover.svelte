@@ -167,8 +167,8 @@
 					{#if details.areaItemMultiplier.assumeMax}
 						<span class="badge preset-filled-warning-500 font-normal">
 							<CircleInfoIcon />
-							Band power hidden (area items assumed to be maxed &mdash;
-							{details.areaItemMultiplier.assumeMax})
+							Area items assumed to be
+							{details.areaItemMultiplier.assumeMax}
 						</span>
 					{/if}
 				</div>
