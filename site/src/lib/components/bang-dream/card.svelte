@@ -29,9 +29,9 @@
 	);
 </script>
 
-<div class={["relative size-16", className]} {...rest}>
+<div class={["relative size-16 select-none", className]} {...rest}>
 	<img
-		class="absolute inset-0 size-full"
+		class="size-full"
 		src="/proxy/bestdori/card.icon/{situationId}/{data.resourceSetName}/{illust}.png"
 		alt={data.resourceSetName}
 		loading="lazy"
@@ -71,3 +71,9 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.absolute {
+		pointer-events: none;
+	}
+</style>

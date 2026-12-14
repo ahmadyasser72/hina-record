@@ -44,7 +44,6 @@
 </script>
 
 <script lang="ts">
-	import { Popover, usePopover } from "@skeletonlabs/skeleton-svelte";
 	import { capitalize, countBy, maxBy, omit, sum, sumBy } from "es-toolkit";
 	import type { HTMLAttributes } from "svelte/elements";
 
@@ -55,7 +54,6 @@
 	} from "@hina-record/shared/gbp/gen/tracker_profile_pb";
 
 	import BandCardPopover from "./band-card-popover.svelte";
-	import Card from "./card.svelte";
 
 	interface Props extends HTMLAttributes<HTMLElement> {
 		band: TrackerProfileBand;
@@ -130,37 +128,12 @@
 			{ power: { base: 0, event: 0 }, bonus: 0 },
 		),
 	);
-
-	const baseId = $props.id();
 </script>
 
 <div class={["mx-auto flex flex-col gap-0.5", className]} {...rest}>
 	<div class="flex flex-wrap gap-0.5">
 		{#each members as member, idx (member.value?.situationId)}
-			{const popover = $derived(
-				usePopover({
-					id: `${baseId}-${member.value?.situationId}`,
-					portalled: false,
-				}),
-			)}
-
-			<Popover.Provider value={popover}>
-				<Popover.Trigger>
-					{#snippet element(props)}
-						<Card
-							data={member}
-							{...props as HTMLAttributes<HTMLElement>}
-							onclick={(event) => {
-								event.stopPropagation();
-								props.onclick?.(event as never);
-							}}
-							onmouseover={() => popover().setOpen(true)}
-							onmouseout={() => popover().setOpen(false)}
-						/>
-					{/snippet}
-				</Popover.Trigger>
-				<BandCardPopover {member} details={memberPowerDetails[idx]} />
-			</Popover.Provider>
+			<BandCardPopover {member} details={memberPowerDetails[idx]} />
 		{/each}
 	</div>
 	<div class="flex justify-between">
