@@ -364,6 +364,7 @@ export const updateProfile = schemaTask({
 								changes.push("rating.bands");
 							if (changed((it) => it.rating.musics))
 								changes.push("rating.musics");
+							if (changed((it) => it.musicClear)) changes.push("musicClear");
 							if (changed((it) => it.stageChallenge))
 								changes.push("stageChallenge");
 						}
