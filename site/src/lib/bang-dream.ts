@@ -2,6 +2,14 @@ import type { Picture } from "@sveltejs/enhanced-img";
 import type { Component } from "svelte";
 import type { SVGAttributes } from "svelte/elements";
 
+import band_1_logo from "./assets/band-logo-001.png?enhanced";
+import band_2_logo from "./assets/band-logo-002.png?enhanced";
+import band_3_logo from "./assets/band-logo-003.png?enhanced";
+import band_4_logo from "./assets/band-logo-004.png?enhanced";
+import band_5_logo from "./assets/band-logo-005.png?enhanced";
+import band_18_logo from "./assets/band-logo-018.png?enhanced";
+import band_21_logo from "./assets/band-logo-021.png?enhanced";
+import band_45_logo from "./assets/band-logo-045.png?enhanced";
 import band_1 from "./assets/res-icon-band_1.svg?component";
 import band_2 from "./assets/res-icon-band_2.svg?component";
 import band_3 from "./assets/res-icon-band_3.svg?component";
@@ -61,17 +69,34 @@ import card_frame_2 from "./assets/res-image-card-2.png?enhanced";
 import card_frame_3 from "./assets/res-image-card-3.png?enhanced";
 import card_frame_4 from "./assets/res-image-card-4.png?enhanced";
 import card_frame_5 from "./assets/res-image-card-5.png?enhanced";
+import stage_challenge_169 from "./assets/stage_challenge_169.png?enhanced";
+import stage_challenge_170 from "./assets/stage_challenge_170.png?enhanced";
 
 export const bands = {
-	1: { icon: band_1 },
-	2: { icon: band_2 },
-	3: { icon: band_3 },
-	4: { icon: band_4 },
-	5: { icon: band_5 },
-	18: { icon: band_18 },
-	21: { icon: band_21 },
-	45: { icon: band_45 },
-} as Record<number, { icon: Component<SVGAttributes<SVGSVGElement>> }>;
+	1: { icon: band_1, logo: band_1_logo },
+	2: { icon: band_2, logo: band_2_logo },
+	3: { icon: band_3, logo: band_3_logo },
+	4: { icon: band_4, logo: band_4_logo },
+	5: { icon: band_5, logo: band_5_logo },
+	18: { icon: band_18, logo: band_18_logo },
+	21: { icon: band_21, logo: band_21_logo },
+	45: { icon: band_45, logo: band_45_logo },
+} as Record<
+	number,
+	{ icon: Component<SVGAttributes<SVGSVGElement>>; logo: Picture }
+>;
+
+export const stageChallenges = {
+	1: band_1_logo,
+	2: band_2_logo,
+	3: band_3_logo,
+	4: band_4_logo,
+	5: band_5_logo,
+	6: band_21_logo,
+	7: band_18_logo,
+	169: stage_challenge_169,
+	170: stage_challenge_170,
+} as Record<number, Picture>;
 
 export const characters = {
 	1: { icon: character_1 },

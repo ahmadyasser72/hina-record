@@ -38,10 +38,16 @@ export const WrapProto = <Desc extends DescMessage>(
 			}
 
 			const buffer = zstdDecompressSync(compressed);
-			return fromBinary(schema, buffer, { readUnknownFields: !strict });
+			return fromBinary(schema, buffer, {
+				readUnknownFields:
+					!strict && navigator.userAgent !== "Cloudflare-Workers",
+			});
 		},
 		toDriver: (value) => {
-			const buffer = toBinary(schema, value, { writeUnknownFields: !strict });
+			const buffer = toBinary(schema, value, {
+				writeUnknownFields:
+					!strict && navigator.userAgent !== "Cloudflare-Workers",
+			});
 			return zstdCompressSync(buffer);
 		},
 	});

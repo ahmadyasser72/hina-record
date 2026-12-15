@@ -718,9 +718,10 @@
 			getKey={({ id }) => id}
 			gap={isLarge.current ? 8 : 4}
 		>
-			{#snippet children({ uid, data, timestamp, avatar, changes })}
-				<button
-					class="h-max w-full divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
+			{#snippet children({ id, uid, data, timestamp, avatar, changes })}
+				<a
+					class="block h-max w-full divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
+					href="/profiles/{uid}/{id}"
 				>
 					<div class="flex flex-col gap-1 px-2 py-1.5 sm:py-2">
 						<div class="mx-auto flex flex-wrap-reverse justify-center gap-0.5">
@@ -758,6 +759,7 @@
 								<BangDream.Card
 									class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
 									data={avatar}
+									style="view-transition-name: avatar-{uid}"
 								/>
 							{/if}
 
@@ -793,7 +795,7 @@
 
 						<ChevronRightIcon class="size-4" />
 					</div>
-				</button>
+				</a>
 			{/snippet}
 		</WindowMasonry>
 	{/await}
