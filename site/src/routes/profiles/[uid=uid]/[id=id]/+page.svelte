@@ -398,19 +398,18 @@
 
 			{#if entries}
 				<div class="grid grid-cols-2 gap-2 py-2 sm:grid-cols-3">
-					{#each Object.entries(entries) as [id, stars] (id)}
+					{#each Object.keys(assets.stageChallenges) as id (id)}
 						{const logo = $derived(assets.stageChallenges[Number(id)])}
-						{#if logo}
-							<div
-								class="flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
-								title="#{id} - {stars}"
-							>
-								<enhanced:img src={logo} alt={id} />
-								<span class="text-xl font-bold">
-									{stars}
-								</span>
-							</div>
-						{/if}
+						{const stars = $derived(entries[Number(id)] ?? 0)}
+						<div
+							class="flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
+							title="#{id} - {stars}"
+						>
+							<enhanced:img src={logo} alt={id} />
+							<span class="text-xl font-bold">
+								{stars}
+							</span>
+						</div>
 					{/each}
 				</div>
 			{/if}
