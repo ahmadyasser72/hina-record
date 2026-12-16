@@ -128,7 +128,7 @@
 	>
 		<div class="p-4">
 			{const entries = $derived(nonEmpty(profile.data.bandRankMap?.entries))}
-			<h4 class="pb-2 text-center h4">
+			<h4 class={["text-center h4", entries && "pb-2"]}>
 				Band Rank
 				{#if !entries}
 					<span class="badge preset-tonal align-middle font-normal">
@@ -162,7 +162,7 @@
 			{const entries = $derived(
 				nonEmpty(profile.data.userCharacterRankMap?.entries),
 			)}
-			<h4 class="pb-2 text-center h4">
+			<h4 class={["text-center h4", entries && "pb-2"]}>
 				Character Rank
 				{#if !entries}
 					<span class="badge preset-tonal align-middle font-normal">
@@ -196,7 +196,7 @@
 			{const entries = $derived(
 				nonEmpty(profile.data.userDeckTotalRatingMap?.entries),
 			)}
-			<h4 class="pb-2 text-center h4">
+			<h4 class={["text-center h4", entries && "pb-2"]}>
 				Band Rating
 				{#if !entries}
 					<span class="badge preset-tonal align-middle font-normal">
@@ -264,7 +264,7 @@
 				];
 			})}
 
-			<h4 class="pb-2 text-center h4">
+			<h4 class={["text-center h4", entries && "pb-2"]}>
 				High Score Rating
 				{#if !entries}
 					<span class="badge preset-tonal align-middle font-normal">
@@ -391,7 +391,7 @@
 			{const entries = $derived(
 				nonEmpty(profile.data.stageChallengeAchievementConditionsMap?.entries),
 			)}
-			<h4 class="pb-2 text-center h4">
+			<h4 class={["text-center h4", entries && "pb-2"]}>
 				Stage Challenges
 				{#if !entries}
 					<span class="badge preset-tonal align-middle font-normal">
