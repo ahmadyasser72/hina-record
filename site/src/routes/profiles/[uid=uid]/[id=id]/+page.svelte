@@ -341,6 +341,8 @@
 					}
 				}
 
+				if (Object.values(musicClear).every(({ hidden }) => hidden)) return;
+
 				return musicClear;
 			})}
 
@@ -366,17 +368,19 @@
 								{/if}
 							</h5>
 
-							<div class="flex w-full flex-wrap justify-center gap-1">
-								{#each Object.entries(values) as [difficulty, value] (difficulty)}
-									<div
-										class="flex min-w-24 flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 sm:flex-1"
-										title="{difficulty} - {value}"
-									>
-										<span class="capitalize">{difficulty}</span>
-										<span class="text-xl font-bold">{value} </span>
-									</div>
-								{/each}
-							</div>
+							{#if !hidden}
+								<div class="flex w-full flex-wrap justify-center gap-1">
+									{#each Object.entries(values) as [difficulty, value] (difficulty)}
+										<div
+											class="flex min-w-24 flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 sm:flex-1"
+											title="{difficulty} - {value}"
+										>
+											<span class="capitalize">{difficulty}</span>
+											<span class="text-xl font-bold">{value} </span>
+										</div>
+									{/each}
+								</div>
+							{/if}
 						</div>
 					{/each}
 				</div>
