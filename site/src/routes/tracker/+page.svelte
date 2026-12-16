@@ -25,7 +25,7 @@
 	{const slug = $derived(reference.id.replace(":", "-"))}
 	<a
 		href="/tracker/{reference.id}"
-		class="relative h-max divide-y divide-surface-500/50 card bg-surface-50-950/20"
+		class="relative block h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
 	>
 		{const assetBundleName = $derived(
 			reference.data.metadata.case === "monthly"
