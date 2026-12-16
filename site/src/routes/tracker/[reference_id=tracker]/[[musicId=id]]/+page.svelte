@@ -31,7 +31,13 @@
 		Portal,
 		Progress,
 	} from "@skeletonlabs/skeleton-svelte";
-	import { debounce, flattenObject, kebabCase, sentenceCase } from "es-toolkit";
+	import {
+		debounce,
+		flattenObject,
+		kebabCase,
+		sentenceCase,
+		startCase,
+	} from "es-toolkit";
 	import { onMount, tick, untrack } from "svelte";
 
 	import { setGlobalTracking, track } from "#lib/analytics.ts";
@@ -266,7 +272,7 @@
 						{const AttributeSvg = $derived(assets.attributes[attribute])}
 						<AttributeSvg class="size-elem-xl" />
 					{/if}
-					{reference.type}
+					{startCase(reference.type)}
 				</span>
 
 				{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}

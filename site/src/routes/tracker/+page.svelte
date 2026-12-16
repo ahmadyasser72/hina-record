@@ -2,6 +2,7 @@
 	import { browser } from "$app/env";
 	import DateTimeIcon from "@iconify-svelte/pixelarticons/date-time";
 	import ZapIcon from "@iconify-svelte/pixelarticons/zap";
+	import { startCase } from "es-toolkit";
 	import { MediaQuery } from "svelte/reactivity";
 	import { WindowMasonry } from "virtua/svelte";
 
@@ -85,7 +86,7 @@
 							{const AttributeSvg = $derived(assets.attributes[attribute])}
 							<AttributeSvg class="size-3" />
 						{/if}
-						{reference.type}
+						{startCase(reference.type)}
 					</span>
 
 					{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
