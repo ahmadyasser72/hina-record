@@ -313,10 +313,10 @@
 						{const name = $derived(GbpCharacter[id])}
 						{const rank = $derived(characterRank[id].rank)}
 						<div
-							class="flex items-center justify-center gap-x-2 gap-y-1 card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 max-sm:flex-col"
+							class="flex items-center justify-between gap-x-2 gap-y-1 card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 max-xl:flex-col"
 							title="{name} - Rank {rank}"
 						>
-							<enhanced:img src={icon} alt={name} />
+							<enhanced:img src={icon} alt={name} class="size-8 sm:size-12" />
 							<span class="text-xl font-bold">
 								{rank}
 							</span>
