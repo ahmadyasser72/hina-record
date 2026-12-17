@@ -19,7 +19,7 @@
 		"@upstash/redis": "1.41.1",
 		"devalue": "6.0.4",
 		"drizzle-orm": "1.0.0-rc.5-ab785fc",
-		"es-toolkit": "1.53.2",
+		"es-toolkit": "1.54.0",
 		"nope-id": "1.4.2",
 		"temporal-polyfill": "1.0.9",
 		"xxhash-wasm": "1.1.0",
@@ -29,7 +29,7 @@
 		"@bufbuild/buf": "1.76.0",
 		"@bufbuild/protoc-gen-es": "2.17.0",
 		"@types/bun": "1.4.5",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"drizzle-kit": "1.0.0-rc.5-ab785fc",
 		"typescript": "7.0.2"
 	}
