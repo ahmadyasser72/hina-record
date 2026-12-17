@@ -47,6 +47,7 @@ body[data-theme="mona"] {
 		)
 		transparent;
 	scrollbar-gutter: stable;
+	scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
