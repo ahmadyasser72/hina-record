@@ -54,3 +54,5 @@ export const toDate = <T extends Formattable | undefined>(value: T) =>
 	(value ? new Date(value.epochMilliseconds) : undefined) as T extends undefined
 		? Date | undefined
 		: Date;
+
+export const toIsoDate = (value: Formattable) => value.toString().split("T")[0];

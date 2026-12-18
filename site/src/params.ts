@@ -7,4 +7,5 @@ export const params = defineParams({
 	id: z.coerce.number(),
 	uid: z.string().regex(/^\d+$/),
 	tracker: TrackerId,
+	"iso-date": z.iso.date(),
 });

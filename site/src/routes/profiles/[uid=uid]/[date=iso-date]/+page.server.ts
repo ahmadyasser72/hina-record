@@ -10,12 +10,27 @@ import type { MasterCharacterSituation } from "@hina-record/shared/gbp/gen/suite
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
+	const date = new Date(params.date)
+		.toTemporalInstant()
+		.toZonedDateTimeISO("UTC");
+	const [from, to] = [
+		date.round({ roundingMode: "floor", smallestUnit: "day" }),
+		date.round({ roundingMode: "floor", smallestUnit: "day" }).add({ days: 1 }),
+	].map((date) => date.toInstant());
+
 	const { profile, situations } = await withCache(
-		{ key: `profile:${params.uid}:${params.id}`, ttl: 60 * 60 * 24 * 7 },
+		{ key: `profile:${params.uid}:${date.toString()}`, ttl: 60 * 60 * 24 * 7 },
 		async () => {
 			const profile = await db.query.profileSnapshots.findFirst({
 				columns: { uid: true, data: true, timestamp: true },
-				where: { id: params.id, uid: params.uid },
+				where: {
+					uid: params.uid,
+					timestamp: { gte: from, lte: to },
+				},
+				with: {
+					previous: { columns: { id: true, data: true, timestamp: true } },
+					next: { columns: { id: true, timestamp: true } },
+				},
 			});
 			if (!profile) error(404);
 

@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { page } from "$app/state";
+	import ArrowLeftIcon from "@iconify-svelte/pixelarticons/arrow-left";
+	import ArrowRightIcon from "@iconify-svelte/pixelarticons/arrow-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CrownIcon from "@iconify-svelte/pixelarticons/crown";
 	import ExpandIcon from "@iconify-svelte/pixelarticons/expand";
 	import HashIcon from "@iconify-svelte/pixelarticons/hash";
+	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
 	import { Collapsible, Portal } from "@skeletonlabs/skeleton-svelte";
-	import { kebabCase, startCase, sumBy } from "es-toolkit";
+	import { isEqual, kebabCase, omit, startCase, sumBy, zip } from "es-toolkit";
 	import { onMount } from "svelte";
 
 	import * as assets from "#lib/bang-dream.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
-	import { dateFormat } from "#lib/date.ts";
+	import { dateFormat, toIsoDate } from "#lib/date.ts";
 	import {
 		GbpBand,
 		GbpBandByCharacter,
@@ -18,16 +21,17 @@
 		MusicDifficulty,
 	} from "@hina-record/shared/db/types";
 	import { stripFormat } from "@hina-record/shared/format";
+	import type { UserProfile } from "@hina-record/shared/gbp/gen/profile_pb";
 	import { isExist, nonEmpty } from "@hina-record/shared/helpers";
 
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
 	const { now, profile, situations } = $derived(data);
+	const { previous, next } = $derived(profile);
 
-	const { avatar, ...values } = $derived({
+	const get = (data: UserProfile) => ({
 		avatar: (() => {
-			const { data } = profile;
 			if (!data.userProfileSituation?.situationId) return;
 
 			const { situationId, illust } = data.userProfileSituation;
@@ -45,18 +49,18 @@
 			};
 		})(),
 
-		bandRank: nonEmpty(profile.data.bandRankMap?.entries),
-		characterRank: nonEmpty(profile.data.userCharacterRankMap?.entries),
-		bandRating: nonEmpty(profile.data.userDeckTotalRatingMap?.entries),
+		bandRank: nonEmpty(data.bandRankMap?.entries),
+		characterRank: nonEmpty(data.userCharacterRankMap?.entries),
+		bandRating: nonEmpty(data.userDeckTotalRatingMap?.entries),
 
 		highScoreRating: (() => {
-			if (!profile.data.userHighScoreRating) return;
+			if (!data.userHighScoreRating) return;
 
 			const {
 				$typeName: _,
 				$unknown: __,
 				...musics
-			} = profile.data.userHighScoreRating;
+			} = data.userHighScoreRating;
 
 			let total = 0;
 			const totalFor = {} as Record<string, number>;
@@ -83,7 +87,7 @@
 		})(),
 
 		musicClear: (() => {
-			if (!isExist(profile.data.userMusicClearInfoMap?.entries)) return;
+			if (!isExist(data.userMusicClearInfoMap?.entries)) return;
 
 			const musicClearItem = {
 				hidden: true,
@@ -105,7 +109,7 @@
 					clearedMusicCount: cleared,
 					fullComboMusicCount: fullCombo,
 					allPerfectMusicCount: allPerfect,
-				} = profile.data.userMusicClearInfoMap.entries[difficulty];
+				} = data.userMusicClearInfoMap.entries[difficulty];
 
 				if (cleared) {
 					musicClear.cleared.hidden = false;
@@ -128,11 +132,40 @@
 			return musicClear;
 		})(),
 
-		stageChallenge:
-			profile.data.stageChallengeAchievementConditionsMap?.entries,
+		stageChallenge: data.stageChallengeAchievementConditionsMap?.entries,
+	});
+
+	const values = $derived(get(profile.data));
+	const changes = $derived.by(() => {
+		if (!previous) return [];
+
+		const oldValues = get(previous.data);
+		const changes = [] as string[];
+
+		if (profile.data.userName !== previous.data.userName)
+			changes.push("Username");
+		if (profile.data.rank !== previous.data.rank) changes.push("Rank");
+		if (
+			!isEqual(profile.data.mainUserDeck, previous.data.mainUserDeck) ||
+			!isEqual(
+				profile.data.mainDeckUserSituations,
+				previous.data.mainDeckUserSituations,
+			)
+		)
+			changes.push("Deck");
+
+		for (const [[key, newValue], oldValue] of zip(
+			Object.entries(values),
+			Object.values(oldValues),
+		)) {
+			if (!isEqual(newValue, oldValue)) changes.push(startCase(key));
+		}
+
+		return changes;
 	});
 
 	const {
+		avatar,
 		bandRank,
 		characterRank,
 		bandRating,
@@ -164,7 +197,9 @@
 <div
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
-	<aside class="sticky top-2 z-10 mx-auto h-max w-9/10 lg:order-2 lg:w-96">
+	<aside
+		class="sticky top-2 z-10 mx-auto flex h-max w-9/10 flex-col gap-1 lg:order-2 lg:w-96"
+	>
 		<Collapsible
 			class="flex flex-col gap-2 card border border-surface-200-800 bg-surface-50-950/50 px-2 py-1.5 backdrop-blur-xs sm:py-2"
 			defaultOpen={true}
@@ -192,7 +227,7 @@
 				>
 					<ClockIcon />
 
-					{dateFormat(profile.timestamp)}
+					{dateFormat(profile.timestamp.toZonedDateTimeISO("UTC"))}
 				</span>
 			</div>
 
@@ -204,7 +239,7 @@
 					/>
 				{/if}
 
-				<div class="flex flex-1 flex-col items-start gap-0.5">
+				<div class="flex flex-1 flex-col items-start">
 					<span
 						class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
 						title={profile.data.userName}
@@ -223,6 +258,17 @@
 							{introduction}
 						</span>
 					{/if}
+
+					{#if changes.length > 0}
+						<div class="flex flex-wrap gap-x-0.5 gap-y-1">
+							{#each changes as change}
+								<span class="badge preset-tonal-brand font-normal">
+									<PencilIcon />
+									{change}
+								</span>
+							{/each}
+						</div>
+					{/if}
 				</div>
 
 				<Collapsible.Trigger class="btn-icon preset-tonal btn-lg">
@@ -231,7 +277,7 @@
 			</header>
 
 			<Collapsible.Content class="grid w-full grid-cols-2 gap-1">
-				{#each Object.entries(values) as [key, value] (key)}
+				{#each Object.entries(omit(values, ["avatar"])) as [key, value] (key)}
 					<a
 						href="#{kebabCase(key)}"
 						class="relative btn preset-outlined btn-xs hover:preset-tonal"
@@ -248,6 +294,38 @@
 				{/each}
 			</Collapsible.Content>
 		</Collapsible>
+
+		<div class="field-group grid grid-cols-2" data-sveltekit-reset="false">
+			{#if previous}
+				{const date = $derived(toIsoDate(previous.timestamp))}
+				<a
+					href="/profiles/{profile.uid}/{date}"
+					class="btn preset-filled-brand btn-sm"
+				>
+					<ArrowLeftIcon />
+					{date}
+				</a>
+			{:else}
+				<button disabled class="btn preset-filled-brand btn-sm">
+					<ArrowLeftIcon /> Older
+				</button>
+			{/if}
+
+			{#if next}
+				{const date = $derived(toIsoDate(next.timestamp))}
+				<a
+					href="/profiles/{profile.uid}/{date}"
+					class="btn preset-filled-brand btn-sm"
+				>
+					{date}
+					<ArrowRightIcon />
+				</a>
+			{:else}
+				<button disabled class="btn preset-filled-brand btn-sm">
+					Newer <ArrowRightIcon />
+				</button>
+			{/if}
+		</div>
 	</aside>
 
 	<article
@@ -257,7 +335,7 @@
 			<h4
 				id="band-rank"
 				class={[
-					"scroll-mt-54 text-center h4 lg:scroll-mt-4",
+					"scroll-mt-60 text-center h4 lg:scroll-mt-4",
 					bandRank && "pb-2",
 				]}
 			>
@@ -294,7 +372,7 @@
 			<h4
 				id="character-rank"
 				class={[
-					"scroll-mt-54 text-center h4 lg:scroll-mt-4",
+					"scroll-mt-60 text-center h4 lg:scroll-mt-4",
 					characterRank && "pb-2",
 				]}
 			>
@@ -331,7 +409,7 @@
 			<h4
 				id="band-rating"
 				class={[
-					"scroll-mt-54 text-center h4 lg:scroll-mt-4",
+					"scroll-mt-60 text-center h4 lg:scroll-mt-4",
 					bandRating && "pb-2",
 				]}
 			>
@@ -372,7 +450,7 @@
 			<h4
 				id="high-score-rating"
 				class={[
-					"scroll-mt-54 text-center h4 lg:scroll-mt-4",
+					"scroll-mt-60 text-center h4 lg:scroll-mt-4",
 					highScoreRating && "pb-2",
 				]}
 			>
@@ -411,7 +489,7 @@
 		</div>
 
 		<div class="p-4">
-			<h4 id="music-clear" class="scroll-mt-54 text-center h4 lg:scroll-mt-4">
+			<h4 id="music-clear" class="scroll-mt-60 text-center h4 lg:scroll-mt-4">
 				Music Clear
 				{#if !musicClear}
 					<span class="badge preset-tonal align-middle font-normal">
@@ -456,7 +534,7 @@
 			<h4
 				id="stage-challenge"
 				class={[
-					"scroll-mt-54 text-center h4 lg:scroll-mt-4",
+					"scroll-mt-60 text-center h4 lg:scroll-mt-4",
 					stageChallenge && "pb-2",
 				]}
 			>
