@@ -405,7 +405,9 @@
 		<header
 			class="sticky top-2 z-10 mx-2 mt-2 flex flex-col justify-between gap-y-2 rounded-container border border-surface-300-700 bg-surface-50-950/20 px-3 py-2 backdrop-blur-xs"
 		>
-			<div class="grid gap-1 sm:grid-cols-2">
+			<div
+				class={["grid gap-1", (snapshot || data.timestamp) && "sm:grid-cols-2"]}
+			>
 				<Menu
 					onSelect={async ({ value }) => {
 						const url = new URL(page.url.href);
