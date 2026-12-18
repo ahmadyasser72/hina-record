@@ -253,8 +253,10 @@
 		<div class="flex flex-wrap justify-center gap-2 p-4">
 			<span
 				class="chip preset-filled-brand font-normal uppercase"
-				style:view-transition-name="tracker-id-{slug}">{slug}</span
+				style:view-transition-name="tracker-id-{slug}"
 			>
+				{slug}
+			</span>
 			<span
 				class="chip preset-tonal-brand font-normal"
 				style:view-transition-name="tracker-duration-{slug}"
@@ -338,8 +340,9 @@
 					{#if progress > 0 && 100 >= progress}
 						<span
 							class="absolute top-1/2 left-1/2 chip h-elem-sm -translate-x-1/2 -translate-y-1/2 preset-filled-brand text-xs"
-							>{progress.toFixed(1)}%</span
 						>
+							{progress.toFixed(1)}%
+						</span>
 					{/if}
 				</Progress>
 			</div>
@@ -677,8 +680,10 @@
 								class={[
 									"chip size-8",
 									user.rank <= 3 ? "preset-filled-brand" : "preset-tonal-brand",
-								]}>{user.rank.toString().padStart(2, "0")}</span
+								]}
 							>
+								{user.rank.toString().padStart(2, "0")}
+							</span>
 
 							{#if settings.show.avatar && profile?.data.avatar?.situationId}
 								<BangDream.Card
@@ -695,13 +700,14 @@
 							<div class="flex flex-1 flex-col items-start gap-0.5 lg:gap-1">
 								<span
 									class="line-clamp-1 text-xs font-medium break-all sm:text-sm md:text-base"
-									>{stripFormat(user.name)}</span
 								>
+									{stripFormat(user.name)}
+								</span>
 
 								{#if settings.show.introduction && profile?.data.introduction}
-									<span class="text-start text-[10px] font-light sm:text-sm"
-										>{stripFormat(profile.data.introduction)}</span
-									>
+									<span class="text-start text-[10px] font-light sm:text-sm">
+										{stripFormat(profile.data.introduction)}
+									</span>
 								{/if}
 
 								{#if settings.show.timestamp}

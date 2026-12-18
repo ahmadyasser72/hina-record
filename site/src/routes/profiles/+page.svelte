@@ -767,8 +767,9 @@
 								<span
 									class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
 									title={data.userName}
-									>{stripFormat(data.userName) || data.userName}</span
 								>
+									{stripFormat(data.userName) || data.userName}
+								</span>
 
 								{const introduction = $derived(stripFormat(data.introduction))}
 								{#if introduction}

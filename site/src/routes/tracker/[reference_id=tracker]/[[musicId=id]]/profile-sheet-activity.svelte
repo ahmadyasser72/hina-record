@@ -260,9 +260,9 @@
 						<span class="text-sm opacity-60">
 							{activity.end.point.toLocaleString()}
 						</span>
-						<span class="badge preset-filled-tertiary-500 font-normal"
-							>+{activity.points.toLocaleString()} Pts</span
-						>
+						<span class="badge preset-filled-tertiary-500 font-normal">
+							+{activity.points.toLocaleString()} Pts
+						</span>
 					</span>
 					<span class="text-sm text-surface-500">
 						{activity.games}

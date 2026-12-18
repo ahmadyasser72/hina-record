@@ -201,8 +201,10 @@
 			<button
 				class="btn w-full preset-tonal"
 				type="button"
-				onclick={() => bottomSheet?.hide()}>Close</button
+				onclick={() => bottomSheet?.hide()}
 			>
+				Close
+			</button>
 		{/snippet}
 	</Sheet>
 </div>

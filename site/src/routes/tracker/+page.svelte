@@ -67,8 +67,10 @@
 			<div class="flex gap-1">
 				<span
 					class="badge h-5 preset-filled-brand font-normal uppercase"
-					style:view-transition-name="tracker-id-{slug}">{slug}</span
+					style:view-transition-name="tracker-id-{slug}"
 				>
+					{slug}
+				</span>
 				<span
 					class="badge h-5 preset-tonal-brand font-normal"
 					style:view-transition-name="tracker-duration-{slug}"

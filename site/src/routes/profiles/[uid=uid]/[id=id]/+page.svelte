@@ -208,8 +208,9 @@
 					<span
 						class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
 						title={profile.data.userName}
-						>{stripFormat(profile.data.userName)}</span
 					>
+						{stripFormat(profile.data.userName)}
+					</span>
 
 					{const introduction = $derived(
 						stripFormat(profile.data.introduction),
