@@ -139,8 +139,8 @@
 	<div class="flex justify-between">
 		{#if total.power.event && total.power.event !== total.power.base}
 			<span>
-				{total.power.base.toLocaleString()} / {total.power.event.toLocaleString()}</span
-			>
+				{total.power.base.toLocaleString()} / {total.power.event.toLocaleString()}
+			</span>
 		{:else}
 			<span>{total.power.base.toLocaleString()}</span>
 		{/if}

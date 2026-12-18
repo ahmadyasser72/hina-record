@@ -99,9 +99,9 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal"
-							>Potential Bonus</span
-						>
+						<span class="mr-1 badge preset-tonal-brand font-normal">
+							Potential Bonus
+						</span>
 						{#each CardParameter as parameter}
 							<span class="badge preset-outlined-brand font-normal">
 								+{(
@@ -117,9 +117,9 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal"
-							>Mission Bonus</span
-						>
+						<span class="mr-1 badge preset-tonal-brand font-normal">
+							Mission Bonus
+						</span>
 						{#each CardParameter as parameter}
 							<span class="badge preset-outlined-brand font-normal">
 								+{(
@@ -135,9 +135,9 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal"
-							>A. items Bonus</span
-						>
+						<span class="mr-1 badge preset-tonal-brand font-normal">
+							A. items Bonus
+						</span>
 						{#each CardParameter as parameter}
 							<span class="badge preset-outlined-brand font-normal">
 								+{Math.floor(
@@ -150,9 +150,9 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal"
-							>Event Bonus</span
-						>
+						<span class="mr-1 badge preset-tonal-brand font-normal">
+							Event Bonus
+						</span>
 						{#each CardParameter as parameter}
 							<span class="badge preset-outlined-brand font-normal">
 								+{Math.floor(

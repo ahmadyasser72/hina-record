@@ -68,9 +68,9 @@
 
 					{#each Object.keys(charts) as type (type)}
 						<SegmentedControl.Item value={type}>
-							<SegmentedControl.ItemText
-								>{startCase(type)}</SegmentedControl.ItemText
-							>
+							<SegmentedControl.ItemText>
+								{startCase(type)}
+							</SegmentedControl.ItemText>
 							<SegmentedControl.ItemHiddenInput />
 						</SegmentedControl.Item>
 					{/each}
@@ -80,8 +80,10 @@
 			<button
 				class="btn preset-tonal"
 				type="button"
-				onclick={() => sheet?.hide()}>Close</button
+				onclick={() => sheet?.hide()}
 			>
+				Close
+			</button>
 		</div>
 	{/snippet}
 </Sheet>
