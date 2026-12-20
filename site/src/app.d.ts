@@ -10,6 +10,12 @@ declare global {
 			title: string;
 			description?: string;
 			image?: string;
+			background?: {
+				src: string;
+				alt: string;
+				class?: string;
+				"view-transition-name"?: string;
+			};
 		}
 		// interface PageState {}
 		// interface Platform {}

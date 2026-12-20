@@ -25,12 +25,7 @@
 	import WatchIcon from "@iconify-svelte/pixelarticons/watch";
 	import ZapIcon from "@iconify-svelte/pixelarticons/zap";
 	import NumberFlow, { continuous } from "@number-flow/svelte";
-	import {
-		Menu,
-		Popover,
-		Portal,
-		Progress,
-	} from "@skeletonlabs/skeleton-svelte";
+	import { Menu, Popover, Progress } from "@skeletonlabs/skeleton-svelte";
 	import {
 		debounce,
 		flattenObject,
@@ -217,15 +212,6 @@
 				: reference.data.metadata.value?.event?.assetBundleName,
 		)}
 		{#if assetBundleName}
-			<Portal>
-				<img
-					src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
-					class="fixed inset-0 -z-10 size-full object-cover brightness-115 dark:brightness-40"
-					alt={reference.name}
-					style:view-transition-name="tracker-background-{slug}"
-				/>
-			</Portal>
-
 			<header class="pt-2 pb-4">
 				<img
 					src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"

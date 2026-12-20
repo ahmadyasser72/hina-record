@@ -8,6 +8,7 @@ import { stripFormat } from "@hina-record/shared/format";
 import type { MasterCharacterSituation } from "@hina-record/shared/gbp/gen/suite_master_pb";
 
 import type { PageServerLoad } from "./$types";
+import { getAvatar } from "./avatar";
 
 export const load: PageServerLoad = async ({ params }) => {
 	const date = new Date(params.date)
@@ -54,6 +55,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
 	const now = Temporal.Now.instant();
 	const username = stripFormat(profile.data.userName);
+	const avatar = getAvatar(profile.data.userProfileSituation, situations!);
 	return {
 		now,
 		profile,
@@ -61,5 +63,13 @@ export const load: PageServerLoad = async ({ params }) => {
 
 		title: `${username} | ${stripFormat(profile.data.introduction)}`,
 		description: `${username} (${profile.uid}) profile at ${dateFormat(profile.timestamp)}`,
+		background: avatar
+			? {
+					src: `/proxy/bestdori/card.splash/${avatar.resourceSetName}/${avatar.illust}.png`,
+					alt: avatar.prefix,
+					class: "opacity-80 blur-sm brightness-60 dark:brightness-40",
+					"view-transition-name": `avatar-${profile.uid}`,
+				}
+			: undefined,
 	};
 };

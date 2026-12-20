@@ -119,6 +119,18 @@
 	<FaviconMeta />
 </svelte:head>
 
+{#if page.data.background}
+	<img
+		src={page.data.background.src}
+		alt={page.data.background.alt}
+		class={[
+			"fixed inset-0 -z-10 size-full object-cover",
+			page.data.background.class,
+		]}
+		style:view-transition-name={page.data.background["view-transition-name"]}
+	/>
+{/if}
+
 <ProgressBar class="text-primary-500" zIndex={100} />
 
 <div class="grid min-h-[calc(100vh-80px)] md:grid-cols-[auto_1fr]">

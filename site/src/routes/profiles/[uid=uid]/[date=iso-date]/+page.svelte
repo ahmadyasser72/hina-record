@@ -7,7 +7,7 @@
 	import ExpandIcon from "@iconify-svelte/pixelarticons/expand";
 	import HashIcon from "@iconify-svelte/pixelarticons/hash";
 	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
-	import { Collapsible, Portal } from "@skeletonlabs/skeleton-svelte";
+	import { Collapsible } from "@skeletonlabs/skeleton-svelte";
 	import { isEqual, kebabCase, omit, startCase, sumBy, zip } from "es-toolkit";
 	import { onMount } from "svelte";
 
@@ -16,7 +16,6 @@
 	import { dateFormat, toIsoDate } from "#lib/date.ts";
 	import {
 		GbpBand,
-		GbpBandByCharacter,
 		GbpCharacter,
 		MusicDifficulty,
 	} from "@hina-record/shared/db/types";
@@ -25,29 +24,14 @@
 	import { isExist, nonEmpty } from "@hina-record/shared/helpers";
 
 	import type { PageProps } from "./$types";
+	import { getAvatar } from "./avatar";
 
 	let { data }: PageProps = $props();
 	const { now, profile, situations } = $derived(data);
 	const { previous, next } = $derived(profile);
 
 	const get = (data: UserProfile) => ({
-		avatar: (() => {
-			if (!data.userProfileSituation?.situationId) return;
-
-			const { situationId, illust } = data.userProfileSituation;
-			const [situation] = situations![`$.entries.${situationId}`];
-			return {
-				$typeName: "TrackerProfileAvatar" as const,
-				situationId,
-				illust,
-				characterId: situation.characterId,
-				bandId: GbpBandByCharacter[situation.characterId as GbpCharacter],
-				rarity: situation.rarity,
-				attribute: situation.attribute,
-				prefix: situation.prefix,
-				resourceSetName: situation.resourceSetName,
-			};
-		})(),
+		avatar: getAvatar(data.userProfileSituation, situations),
 
 		bandRank: nonEmpty(data.bandRankMap?.entries),
 		characterRank: nonEmpty(data.userCharacterRankMap?.entries),
@@ -182,17 +166,6 @@
 		focus?.scrollIntoView({ behavior: "smooth" });
 	});
 </script>
-
-{#if avatar}
-	<Portal>
-		<img
-			src="/proxy/bestdori/card.splash/{avatar.resourceSetName}/{avatar.illust}.png"
-			class="fixed inset-0 -z-10 size-full object-cover opacity-80 blur-sm brightness-60 dark:brightness-40"
-			alt={avatar.prefix}
-			style:view-transition-name="avatar-{profile.uid}"
-		/>
-	</Portal>
-{/if}
 
 <div
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"

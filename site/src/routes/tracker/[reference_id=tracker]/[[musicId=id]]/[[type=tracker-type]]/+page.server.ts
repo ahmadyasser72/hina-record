@@ -124,5 +124,11 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 		title: `${reference.name} tracker`,
 		description: `View detailed rankings and player statistics for tracker ${reference.name}.`,
 		image: `/proxy/bestdori/tracker.logo/${assetBundleName}.png`,
+		background: {
+			src: `/proxy/bestdori/tracker.background/${assetBundleName}.png`,
+			alt: reference.name,
+			class: "brightness-115 dark:brightness-40",
+			"view-transition-name": `tracker-background-${reference.id.replace(":", "-")}`,
+		},
 	};
 };
