@@ -201,9 +201,9 @@
 <div class="flex min-h-full flex-col gap-4">
 	<Popover>
 		<Popover.Anchor
-			class="sticky top-2 z-10 max-w-96 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
+			class="sticky top-2 z-10 w-full max-w-96 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
 		>
-			<div class="flex flex-col gap-2">
+			<div class="grid gap-2">
 				<div class="field-group grid-cols-[auto_1fr_auto]">
 					<label class="label label-text preset-tonal-brand" for="search">
 						<SearchIcon class="size-4" />
@@ -229,63 +229,69 @@
 					</Popover.Trigger>
 				</div>
 
-				<p class="text-center text-xs text-surface-600-400">
-					{#await profilesData}
-						searching...
-					{:then { count }}
-						{count} result{count !== 1 ? "s" : ""}
-					{/await}
-				</p>
+				<Collapsible>
+					<Collapsible.Trigger class="btn preset-tonal btn-sm">
+						{#await profilesData}
+							searching...
+						{:then { count }}
+							{count} result{count !== 1 ? "s" : ""}
+						{/await}
 
-				<div class="flex gap-1 px-8">
-					<div class="btn preset-tonal-brand btn-xs">Last update</div>
+						<CollapseIcon />
+					</Collapsible.Trigger>
 
-					<div class="field-group flex flex-1">
-						{#each ["1d", "3d", "7d", "30d", "all"] as const as it}
-							<button
-								class={[
-									"btn flex-1 capitalize btn-xs",
-									lastUpdate === it
-										? "preset-filled-brand"
-										: "preset-outlined-brand",
-								]}
-								onclick={() => (lastUpdate = it)}
-							>
-								{it}
-							</button>
-						{/each}
-					</div>
-				</div>
+					<Collapsible.Content class="grid gap-2">
+						<div class="flex gap-1 px-8">
+							<div class="btn preset-tonal-brand btn-xs">Last update</div>
 
-				<div class="flex max-w-full flex-wrap justify-center gap-1">
-					{#await profilesData}
-						{#each changes as key}
-							<button class="btn preset-tonal-brand btn-xs" disabled>
-								{key}
-								<span class="badge preset-filled-brand">~</span>
-							</button>
-						{/each}
-					{:then { byChanges }}
-						{#each byChanges as [key, count] (key)}
-							<button
-								class={[
-									"btn btn-xs",
-									changes.has(key)
-										? "preset-tonal-brand"
-										: "preset-outlined-surface-500",
-								]}
-								disabled={key === "others"}
-								onclick={() => {
-									if (changes.has(key)) changes.delete(key);
-									else changes.add(key);
-								}}
-							>
-								{key}
-								<span class="badge preset-filled-brand">{count}</span>
-							</button>
-						{/each}
-					{/await}
-				</div>
+							<div class="field-group flex flex-1">
+								{#each ["1d", "3d", "7d", "30d", "all"] as const as it}
+									<button
+										class={[
+											"btn flex-1 capitalize btn-xs",
+											lastUpdate === it
+												? "preset-filled-brand"
+												: "preset-outlined-brand",
+										]}
+										onclick={() => (lastUpdate = it)}
+									>
+										{it}
+									</button>
+								{/each}
+							</div>
+						</div>
+
+						<div class="flex max-w-full flex-wrap justify-center gap-1">
+							{#await profilesData}
+								{#each changes as key}
+									<button class="btn preset-tonal-brand btn-xs" disabled>
+										{key}
+										<span class="badge preset-filled-brand">~</span>
+									</button>
+								{/each}
+							{:then { byChanges }}
+								{#each byChanges as [key, count] (key)}
+									<button
+										class={[
+											"btn btn-xs",
+											changes.has(key)
+												? "preset-tonal-brand"
+												: "preset-outlined-surface-500",
+										]}
+										disabled={key === "others"}
+										onclick={() => {
+											if (changes.has(key)) changes.delete(key);
+											else changes.add(key);
+										}}
+									>
+										{key}
+										<span class="badge preset-filled-brand">{count}</span>
+									</button>
+								{/each}
+							{/await}
+						</div>
+					</Collapsible.Content>
+				</Collapsible>
 			</div>
 		</Popover.Anchor>
 
