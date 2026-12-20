@@ -297,7 +297,7 @@
 
 		<Popover.Positioner class="z-100">
 			<Popover.Content
-				class="relative grid max-h-128 w-96 gap-2 overflow-y-auto card border border-surface-300-700 bg-surface-50-950/80 p-4 backdrop-blur-xs"
+				class="relative grid max-h-128 w-96 gap-2 overflow-y-auto card border border-surface-300-700 bg-surface-50-950/40 p-4 backdrop-blur-xs"
 			>
 				<div class="mx-auto mb-2 w-4/5">
 					<RangeSlider
