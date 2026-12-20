@@ -32,6 +32,10 @@ export const relations = defineRelations({ ...profile, ...tracker }, (r) => ({
 			from: r.trackerSnapshots.id,
 			to: r.trackerSnapshotsTop.snapshotId,
 		}),
+		borders: r.one.trackerSnapshotsBorders({
+			from: r.trackerSnapshots.id,
+			to: r.trackerSnapshotsBorders.snapshotId,
+		}),
 	},
 	trackerSnapshotsTop: {
 		snapshot: r.one.trackerSnapshots({

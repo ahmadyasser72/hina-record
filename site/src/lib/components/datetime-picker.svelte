@@ -60,6 +60,8 @@
 			animation: true,
 			enableSwipe: true,
 			selectionTimeMode: 12,
+			timeStepHour: 1,
+			timeStepMinute: 15,
 
 			dateMin: toDate(min),
 			dateMax: toDate(max),

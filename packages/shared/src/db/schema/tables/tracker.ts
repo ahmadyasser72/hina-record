@@ -10,7 +10,10 @@ import {
 
 import { TrackerMetadataSchema } from "#root/gbp/gen/tracker_metadata_pb.ts";
 import { TrackerProfileSchema } from "#root/gbp/gen/tracker_profile_pb.ts";
-import { TrackerSnapshotSchema } from "#root/gbp/gen/tracker_snapshot_pb.ts";
+import {
+	TrackerBordersSchema,
+	TrackerSnapshotSchema,
+} from "#root/gbp/gen/tracker_snapshot_pb.ts";
 
 import { DevalueJson, WrapProto, WrapTemporal } from "./custom";
 import type { TrackerId, TrackerType } from "./tracker.types";
@@ -153,6 +156,35 @@ export const trackerSnapshotsToTop = snakeCase.table(
 	],
 );
 
+export const trackerSnapshotsBorders = snakeCase.table(
+	"tracker_snapshots_borders",
+	{
+		id: integer().primaryKey({ autoIncrement: true }),
+		referenceId: trackerId(),
+		snapshotId: text().notNull(),
+		musicId: integer().notNull(),
+
+		data: WrapProto(TrackerBordersSchema, true)().notNull(),
+		timestamp: WrapTemporal().notNull(),
+	},
+	(t) => [
+		foreignKey({
+			columns: [t.referenceId],
+			foreignColumns: [trackerReferences.id],
+		}).onDelete("cascade"),
+		foreignKey({
+			columns: [t.snapshotId],
+			foreignColumns: [trackerSnapshots.id],
+		}),
+		unique().on(t.referenceId, t.musicId, t.timestamp),
+		index("tracker_snapshot_border_by_music").on(
+			t.snapshotId,
+			t.musicId,
+			t.timestamp,
+		),
+	],
+);
+
 export namespace Tracker {
 	export type Reference = typeof trackerReferences.$inferSelect;
 	export type NewReference = typeof trackerReferences.$inferInsert;
@@ -168,4 +200,6 @@ export namespace Tracker {
 		typeof trackerSnapshotsTopSessions.$inferSelect;
 	export type NewSnapshotTopSession =
 		typeof trackerSnapshotsTopSessions.$inferInsert;
+	export type SnapshotBorder = typeof trackerSnapshotsBorders.$inferSelect;
+	export type NewSnapshotBorder = typeof trackerSnapshotsBorders.$inferInsert;
 }

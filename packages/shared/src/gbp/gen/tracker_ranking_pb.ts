@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { UserSituationList, UserSituationListJson } from "./profile_pb";
+import type { UserProfileSituation, UserProfileSituationJson, UserSituationList, UserSituationListJson } from "./profile_pb";
 import { file_profile } from "./profile_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tracker_ranking.proto.
  */
 export const file_tracker_ranking: GenFile = /*@__PURE__*/
-  fileDesc("ChV0cmFja2VyX3JhbmtpbmcucHJvdG8ifAoLUmFua2luZ1VzZXISDAoEbmFtZRgBIAEoCRIMCgRyYW5rGAUgASgNEhEKBXBvaW50GAYgASgEQgIwARIPCgN1aWQYByABKARCAjABEi0KEXVzZXJTaXR1YXRpb25MaXN0GAogASgLMhIuVXNlclNpdHVhdGlvbkxpc3QiMAoPUmFua2luZ1VzZXJMaXN0Eh0KB2VudHJpZXMYASADKAsyDC5SYW5raW5nVXNlciJjChRNdXNpY1JhbmtpbmdSZXNwb25zZRIKCgJpZBgBIAEoDRIdCgN0b3AYAyABKAsyEC5SYW5raW5nVXNlckxpc3QSIAoGYm9yZGVyGAQgASgLMhAuUmFua2luZ1VzZXJMaXN0QhdCE1RyYWNrZXJSYW5raW5nUHJvdG9QAWIGcHJvdG8z", [file_profile]);
+  fileDesc("ChV0cmFja2VyX3JhbmtpbmcucHJvdG8isQEKC1JhbmtpbmdVc2VyEgwKBG5hbWUYASABKAkSDAoEcmFuaxgFIAEoDRIRCgVwb2ludBgGIAEoBEICMAESDwoDdWlkGAcgASgEQgIwARItChF1c2VyU2l0dWF0aW9uTGlzdBgKIAEoCzISLlVzZXJTaXR1YXRpb25MaXN0EjMKFHVzZXJQcm9maWxlU2l0dWF0aW9uGAsgASgLMhUuVXNlclByb2ZpbGVTaXR1YXRpb24iMAoPUmFua2luZ1VzZXJMaXN0Eh0KB2VudHJpZXMYASADKAsyDC5SYW5raW5nVXNlciJjChRNdXNpY1JhbmtpbmdSZXNwb25zZRIKCgJpZBgBIAEoDRIdCgN0b3AYAyABKAsyEC5SYW5raW5nVXNlckxpc3QSIAoGYm9yZGVyGAQgASgLMhAuUmFua2luZ1VzZXJMaXN0QhdCE1RyYWNrZXJSYW5raW5nUHJvdG9QAWIGcHJvdG8z", [file_profile]);
 
 /**
  * @generated from message RankingUser
@@ -42,6 +42,11 @@ export type RankingUser = Message<"RankingUser"> & {
    * @generated from field: UserSituationList userSituationList = 10;
    */
   userSituationList?: UserSituationList | undefined;
+
+  /**
+   * @generated from field: UserProfileSituation userProfileSituation = 11;
+   */
+  userProfileSituation?: UserProfileSituation | undefined;
 };
 
 /**
@@ -72,6 +77,11 @@ export type RankingUserJson = {
    * @generated from field: UserSituationList userSituationList = 10;
    */
   userSituationList?: UserSituationListJson;
+
+  /**
+   * @generated from field: UserProfileSituation userProfileSituation = 11;
+   */
+  userProfileSituation?: UserProfileSituationJson;
 };
 
 /**

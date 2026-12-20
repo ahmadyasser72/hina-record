@@ -8,6 +8,7 @@ message RankingUser {
   uint64 point = 6;
   uint64 uid = 7;
   UserSituationList userSituationList = 10;
+  UserProfileSituation userProfileSituation = 11;
 }
 
 message RankingUserList {

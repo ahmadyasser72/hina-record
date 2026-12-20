@@ -1,5 +1,6 @@
 syntax = "proto3";
 
+import "tracker_profile.proto";
 import "tracker_ranking_challenge.proto";
 import "tracker_ranking_default.proto";
 import "tracker_ranking_medley.proto";
@@ -15,4 +16,14 @@ message TrackerSnapshot {
     MedleyRanking medley = 6;
     DefaultRanking monthly = 7;
   }
+}
+
+message TrackerBorders {
+  map<uint32, TrackerBorderSnapshot> values = 1;
+}
+
+message TrackerBorderSnapshot {
+  string name = 1;
+  TrackerProfileAvatar avatar = 2;
+  uint64 point = 3;
 }

@@ -4,6 +4,8 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { TrackerProfileAvatar, TrackerProfileAvatarJson } from "./tracker_profile_pb";
+import { file_tracker_profile } from "./tracker_profile_pb";
 import type { ChallengeRanking, ChallengeRankingJson } from "./tracker_ranking_challenge_pb";
 import { file_tracker_ranking_challenge } from "./tracker_ranking_challenge_pb";
 import type { DefaultRanking, DefaultRankingJson } from "./tracker_ranking_default_pb";
@@ -18,7 +20,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tracker_snapshot.proto.
  */
 export const file_tracker_snapshot: GenFile = /*@__PURE__*/
-  fileDesc("ChZ0cmFja2VyX3NuYXBzaG90LnByb3RvIqACCg9UcmFja2VyU25hcHNob3QSJgoJY2hhbGxlbmdlGAEgASgLMhEuQ2hhbGxlbmdlUmFua2luZ0gAEiAKBnZlcnN1cxgCIAEoCzIOLlZlcnN1c1JhbmtpbmdIABIjCghsaXZlX3RyeRgDIAEoCzIPLkRlZmF1bHRSYW5raW5nSAASJwoMbWlzc2lvbl9saXZlGAQgASgLMg8uRGVmYXVsdFJhbmtpbmdIABIjCghmZXN0aXZhbBgFIAEoCzIPLkRlZmF1bHRSYW5raW5nSAASIAoGbWVkbGV5GAYgASgLMg4uTWVkbGV5UmFua2luZ0gAEiIKB21vbnRobHkYByABKAsyDy5EZWZhdWx0UmFua2luZ0gAQgoKCHNuYXBzaG90QhhCFFRyYWNrZXJTbmFwc2hvdFByb3RvUAFiBnByb3RvMw", [file_tracker_ranking_challenge, file_tracker_ranking_default, file_tracker_ranking_medley, file_tracker_ranking_versus]);
+  fileDesc("ChZ0cmFja2VyX3NuYXBzaG90LnByb3RvIqACCg9UcmFja2VyU25hcHNob3QSJgoJY2hhbGxlbmdlGAEgASgLMhEuQ2hhbGxlbmdlUmFua2luZ0gAEiAKBnZlcnN1cxgCIAEoCzIOLlZlcnN1c1JhbmtpbmdIABIjCghsaXZlX3RyeRgDIAEoCzIPLkRlZmF1bHRSYW5raW5nSAASJwoMbWlzc2lvbl9saXZlGAQgASgLMg8uRGVmYXVsdFJhbmtpbmdIABIjCghmZXN0aXZhbBgFIAEoCzIPLkRlZmF1bHRSYW5raW5nSAASIAoGbWVkbGV5GAYgASgLMg4uTWVkbGV5UmFua2luZ0gAEiIKB21vbnRobHkYByABKAsyDy5EZWZhdWx0UmFua2luZ0gAQgoKCHNuYXBzaG90IoQBCg5UcmFja2VyQm9yZGVycxIrCgZ2YWx1ZXMYASADKAsyGy5UcmFja2VyQm9yZGVycy5WYWx1ZXNFbnRyeRpFCgtWYWx1ZXNFbnRyeRILCgNrZXkYASABKA0SJQoFdmFsdWUYAiABKAsyFi5UcmFja2VyQm9yZGVyU25hcHNob3Q6AjgBIl8KFVRyYWNrZXJCb3JkZXJTbmFwc2hvdBIMCgRuYW1lGAEgASgJEiUKBmF2YXRhchgCIAEoCzIVLlRyYWNrZXJQcm9maWxlQXZhdGFyEhEKBXBvaW50GAMgASgEQgIwAUIYQhRUcmFja2VyU25hcHNob3RQcm90b1ABYgZwcm90bzM", [file_tracker_profile, file_tracker_ranking_challenge, file_tracker_ranking_default, file_tracker_ranking_medley, file_tracker_ranking_versus]);
 
 /**
  * @generated from message TrackerSnapshot
@@ -118,4 +120,78 @@ export type TrackerSnapshotJson = {
  */
 export const TrackerSnapshotSchema: GenMessage<TrackerSnapshot, {jsonType: TrackerSnapshotJson}> = /*@__PURE__*/
   messageDesc(file_tracker_snapshot, 0);
+
+/**
+ * @generated from message TrackerBorders
+ */
+export type TrackerBorders = Message<"TrackerBorders"> & {
+  /**
+   * @generated from field: map<uint32, TrackerBorderSnapshot> values = 1;
+   */
+  values: { [key: number]: TrackerBorderSnapshot };
+};
+
+/**
+ * @generated from message TrackerBorders
+ */
+export type TrackerBordersJson = {
+  /**
+   * @generated from field: map<uint32, TrackerBorderSnapshot> values = 1;
+   */
+  values?: { [key: number]: TrackerBorderSnapshotJson };
+};
+
+/**
+ * Describes the message TrackerBorders.
+ * Use `create(TrackerBordersSchema)` to create a new message.
+ */
+export const TrackerBordersSchema: GenMessage<TrackerBorders, {jsonType: TrackerBordersJson}> = /*@__PURE__*/
+  messageDesc(file_tracker_snapshot, 1);
+
+/**
+ * @generated from message TrackerBorderSnapshot
+ */
+export type TrackerBorderSnapshot = Message<"TrackerBorderSnapshot"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: TrackerProfileAvatar avatar = 2;
+   */
+  avatar?: TrackerProfileAvatar | undefined;
+
+  /**
+   * @generated from field: uint64 point = 3 [jstype = JS_STRING];
+   */
+  point: string;
+};
+
+/**
+ * @generated from message TrackerBorderSnapshot
+ */
+export type TrackerBorderSnapshotJson = {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: TrackerProfileAvatar avatar = 2;
+   */
+  avatar?: TrackerProfileAvatarJson;
+
+  /**
+   * @generated from field: uint64 point = 3 [jstype = JS_STRING];
+   */
+  point?: string;
+};
+
+/**
+ * Describes the message TrackerBorderSnapshot.
+ * Use `create(TrackerBorderSnapshotSchema)` to create a new message.
+ */
+export const TrackerBorderSnapshotSchema: GenMessage<TrackerBorderSnapshot, {jsonType: TrackerBorderSnapshotJson}> = /*@__PURE__*/
+  messageDesc(file_tracker_snapshot, 2);
 

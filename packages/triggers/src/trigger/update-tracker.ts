@@ -101,7 +101,7 @@ export const updateTracker = schedules.task({
 					const keyFor = GBP.hashFor.ranking(id);
 					const keys = [keyFor.full, keyFor.top({ musicId: 0 })] as string[];
 
-					if (type === "medley") keys.push(keyFor.top({ musicId: 0 }));
+					if (type === "medley") keys.push(keyFor.top({ musicId: 1 }));
 					else if (data.metadata.value && "musics" in data.metadata.value)
 						keys.push(
 							...data.metadata.value.musics.map(({ id: musicId }) =>
@@ -308,7 +308,8 @@ export const updateTracker = schedules.task({
 					pushIfHashNotMatch(snapshot.data.snapshot.value.topMusic.entries, 1),
 			]);
 
-			if (values.length > 0) top.push({ snapshot, values, sessions });
+			if (values.length > 0 || now.toZonedDateTimeISO("UTC").minute === 0)
+				top.push({ snapshot, values, sessions });
 			else await tags.add(`${reference.type}_noop`);
 		}
 		if (top.length === 0) return;
@@ -339,26 +340,30 @@ export const updateTracker = schedules.task({
 								},
 							})
 					: db().run(sql`SELECT 1`),
-				db()
-					.insert(trackerSnapshotsTop)
-					.values(values)
-					.onConflictDoUpdate({
-						target: [
-							trackerSnapshotsTop.referenceId,
-							trackerSnapshotsTop.musicId,
-							trackerSnapshotsTop.uid,
-							trackerSnapshotsTop.rank,
-							trackerSnapshotsTop.name,
-							trackerSnapshotsTop.point,
-						],
-						set: {
-							uid: sql.raw(`excluded.${trackerSnapshotsTop.uid.name}`),
-						},
-					})
-					.returning({
-						id: trackerSnapshotsTop.id,
-						snapshotId: trackerSnapshotsTop.snapshotId,
-					}),
+				...(values.length > 0
+					? [
+							db()
+								.insert(trackerSnapshotsTop)
+								.values(values)
+								.onConflictDoUpdate({
+									target: [
+										trackerSnapshotsTop.referenceId,
+										trackerSnapshotsTop.musicId,
+										trackerSnapshotsTop.uid,
+										trackerSnapshotsTop.rank,
+										trackerSnapshotsTop.name,
+										trackerSnapshotsTop.point,
+									],
+									set: {
+										uid: sql.raw(`excluded.${trackerSnapshotsTop.uid.name}`),
+									},
+								})
+								.returning({
+									id: trackerSnapshotsTop.id,
+									snapshotId: trackerSnapshotsTop.snapshotId,
+								}),
+						]
+					: []),
 			] as const;
 
 		// metadata.set(
@@ -375,6 +380,8 @@ export const updateTracker = schedules.task({
 			type R<I extends 0 | 2> = Awaited<ReturnType<typeof upsert>[I]>;
 			const [snapshot] = results[idx] as R<0>;
 			const upserted = results[idx + 2] as R<2>;
+			if (!upserted) continue;
+
 			for (let jdx = 0; jdx < upserted.length; jdx += 1) {
 				const value = upserted[jdx];
 				junctions.push({ snapshotId: snapshot.id, topId: value.id });
@@ -382,9 +389,12 @@ export const updateTracker = schedules.task({
 			}
 		}
 
-		await tags.add(`insert_${inserted}`);
-		// metadata.set("upsert.results", chunk(results, 3).map(pick([0, 2])) as never);
-		await db().insert(trackerSnapshotsToTop).values(junctions);
+		if (inserted > 0) {
+			await tags.add(`insert_${inserted}`);
+			// metadata.set("upsert.results", chunk(results, 3).map(pick([0, 2])) as never);
+			await db().insert(trackerSnapshotsToTop).values(junctions);
+		}
+
 		if (syncProfiles.length > 0)
 			await updateTrackerProfile.trigger({ version, users: syncProfiles });
 	},
