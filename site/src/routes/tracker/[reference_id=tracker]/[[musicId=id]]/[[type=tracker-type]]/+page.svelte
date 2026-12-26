@@ -499,6 +499,7 @@
 
 			<div class="grid grid-cols-3 gap-1">
 				<Menu
+					positioning={{ placement: "bottom-start" }}
 					closeOnSelect={false}
 					onOpenChange={({ open }) => {
 						if (open) track("tracker.settings", {});
@@ -585,6 +586,7 @@
 				</LoaderButton>
 
 				<Popover
+					positioning={{ placement: "bottom-end" }}
 					onOpenChange={({ open }) => {
 						if (open) track("tracker.help", {});
 					}}
