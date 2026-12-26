@@ -55,4 +55,7 @@ export const toDate = <T extends Formattable | undefined>(value: T) =>
 		? Date | undefined
 		: Date;
 
-export const toIsoDate = (value: Formattable) => value.toString().split("T")[0];
+export const toIsoDate = (value: Formattable) =>
+	("toZonedDateTimeISO" in value ? value.toZonedDateTimeISO("UTC") : value)
+		.toString()
+		.split("T")[0];
