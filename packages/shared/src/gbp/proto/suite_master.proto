@@ -5,6 +5,7 @@ message SuiteMasterGetResponse {
   MasterCharacterSituationMap masterCharacterSituationMap = 4;
   MasterSituationSkillMap masterSituationSkillMap = 8;
   MasterAreaItemMap masterAreaItemMap = 9;
+  MasterStampMap masterStampMap = 46;
   MasterSkillList masterSkillList = 51;
   MasterEventMap masterEventMap = 101;
   MasterChallengeEventMap masterChallengeEventMap = 207;
@@ -71,6 +72,19 @@ message MasterAreaItem {
   uint32 resourceId = 13;
   repeated uint32 characterIds = 15;
   repeated uint32 targetBandIds = 16;
+}
+
+message MasterStampMap {
+    map<uint32, MasterStamp> entries = 1;
+}
+
+message MasterStamp {
+    uint32 id = 1;
+    uint32 seq = 2;
+    string image = 3;
+    uint64 publishedAt = 7;
+    bool with_voice = 8;
+    string voice = 9;
 }
 
 message MasterSkillList {

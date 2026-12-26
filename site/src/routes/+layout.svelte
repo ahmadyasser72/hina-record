@@ -8,6 +8,7 @@
 	import MenuIcon from "@iconify-svelte/pixelarticons/menu";
 	import PackageIcon from "@iconify-svelte/pixelarticons/package";
 	import ReloadIcon from "@iconify-svelte/pixelarticons/reload";
+	import SmileIcon from "@iconify-svelte/pixelarticons/smile";
 	import { ProgressBar } from "@prgm/sveltekit-progress-bar";
 	import {
 		createToaster,
@@ -33,6 +34,7 @@
 	const links = [
 		{ label: "Tracker", href: "/tracker", icon: Calendar2Icon },
 		{ label: "Profiles", href: "/profiles", icon: AvatarCircleIcon },
+		{ label: "Stamps", href: "/stamps", icon: SmileIcon },
 	];
 
 	let bottomSheet = $state<SheetAction>();

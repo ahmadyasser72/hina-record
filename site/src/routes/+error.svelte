@@ -8,7 +8,7 @@
 
 <div class="grid size-full place-items-center">
 	<div
-		class="flex flex-col items-center gap-1 rounded-container border border-error-300-700 p-4 pb-2"
+		class="flex flex-col items-center gap-1 rounded-container border border-error-300-700 bg-error-50-950/60 p-4 pb-2"
 	>
 		<img
 			src={gifs.daily.errors}

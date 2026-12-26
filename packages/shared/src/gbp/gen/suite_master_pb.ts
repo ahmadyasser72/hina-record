@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file suite_master.proto.
  */
 export const file_suite_master: GenFile = /*@__PURE__*/
-  fileDesc("ChJzdWl0ZV9tYXN0ZXIucHJvdG8i5wUKFlN1aXRlTWFzdGVyR2V0UmVzcG9uc2USNAoPbWFzdGVyTXVzaWNMaXN0GAEgASgLMhsuTWFzdGVyTXVzaWNMaXN0R2V0UmVzcG9uc2USQQobbWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uTWFwGAQgASgLMhwuTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uTWFwEjkKF21hc3RlclNpdHVhdGlvblNraWxsTWFwGAggASgLMhguTWFzdGVyU2l0dWF0aW9uU2tpbGxNYXASLQoRbWFzdGVyQXJlYUl0ZW1NYXAYCSABKAsyEi5NYXN0ZXJBcmVhSXRlbU1hcBIpCg9tYXN0ZXJTa2lsbExpc3QYMyABKAsyEC5NYXN0ZXJTa2lsbExpc3QSJwoObWFzdGVyRXZlbnRNYXAYZSABKAsyDy5NYXN0ZXJFdmVudE1hcBI6ChdtYXN0ZXJDaGFsbGVuZ2VFdmVudE1hcBjPASABKAsyGC5NYXN0ZXJDaGFsbGVuZ2VFdmVudE1hcBI0ChRtYXN0ZXJWZXJzdXNFdmVudE1hcBjTASABKAsyFS5NYXN0ZXJWZXJzdXNFdmVudE1hcBI2ChVtYXN0ZXJMaXZlVHJ5RXZlbnRNYXAY1QEgASgLMhYuTWFzdGVyTGl2ZVRyeUV2ZW50TWFwEj4KGW1hc3Rlck1pc3Npb25MaXZlRXZlbnRNYXAY1wEgASgLMhouTWFzdGVyTWlzc2lvbkxpdmVFdmVudE1hcBI4ChZtYXN0ZXJGZXN0aXZhbEV2ZW50TWFwGK8GIAEoCzIXLk1hc3RlckZlc3RpdmFsRXZlbnRNYXASNAoUbWFzdGVyTWVkbGV5RXZlbnRNYXAYiQkgASgLMhUuTWFzdGVyTWVkbGV5RXZlbnRNYXASPAoYbWFzdGVyTW9udGhseVJhbmtpbmdMaXN0GKQQIAEoCzIZLk1hc3Rlck1vbnRobHlSYW5raW5nTGlzdCJGChpNYXN0ZXJNdXNpY0xpc3RHZXRSZXNwb25zZRIoCgdlbnRyaWVzGAEgAygLMhcuTWFzdGVyTXVzaWNHZXRSZXNwb25zZSJIChZNYXN0ZXJNdXNpY0dldFJlc3BvbnNlEgoKAmlkGAEgASgNEg0KBXRpdGxlGAIgASgJEhMKC2phY2tldEltYWdlGA4gASgJIqQBChtNYXN0ZXJDaGFyYWN0ZXJTaXR1YXRpb25NYXASOgoHZW50cmllcxgBIAMoCzIpLk1hc3RlckNoYXJhY3RlclNpdHVhdGlvbk1hcC5FbnRyaWVzRW50cnkaSQoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIoCgV2YWx1ZRgCIAEoCzIZLk1hc3RlckNoYXJhY3RlclNpdHVhdGlvbjoCOAEiuwIKGE1hc3RlckNoYXJhY3RlclNpdHVhdGlvbhITCgtjaGFyYWN0ZXJJZBgCIAEoDRIOCgZyYXJpdHkYAyABKA0SEQoJZ2FjaGFUZXh0GAQgASgJEhEKCWF0dHJpYnV0ZRgFIAEoCRIYChBzaXR1YXRpb25Ta2lsbElkGAcgASgNEkEKDHBhcmFtZXRlck1hcBgIIAMoCzIrLk1hc3RlckNoYXJhY3RlclNpdHVhdGlvbi5QYXJhbWV0ZXJNYXBFbnRyeRIOCgZwcmVmaXgYCiABKAkSFwoPcmVzb3VyY2VTZXROYW1lGAwgASgJGk4KEVBhcmFtZXRlck1hcEVudHJ5EgsKA2tleRgBIAEoDRIoCgV2YWx1ZRgCIAEoCzIZLk1hc3RlclNpdHVhdGlvblBhcmFtZXRlcjoCOAEiUgoYTWFzdGVyU2l0dWF0aW9uUGFyYW1ldGVyEhMKC3BlcmZvcm1hbmNlGAMgASgNEhEKCXRlY2huaXF1ZRgEIAEoDRIOCgZ2aXN1YWwYBSABKA0imAEKF01hc3RlclNpdHVhdGlvblNraWxsTWFwEjYKB2VudHJpZXMYASADKAsyJS5NYXN0ZXJTaXR1YXRpb25Ta2lsbE1hcC5FbnRyaWVzRW50cnkaRQoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIkCgV2YWx1ZRgCIAEoCzIVLk1hc3RlclNpdHVhdGlvblNraWxsOgI4ASI1ChRNYXN0ZXJTaXR1YXRpb25Ta2lsbBIMCgRuYW1lGAIgASgJEg8KB3NraWxsSWQYAyABKA0ihgEKEU1hc3RlckFyZWFJdGVtTWFwEjAKB2VudHJpZXMYASADKAsyHy5NYXN0ZXJBcmVhSXRlbU1hcC5FbnRyaWVzRW50cnkaPwoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIeCgV2YWx1ZRgCIAEoCzIPLk1hc3RlckFyZWFJdGVtOgI4ASLcAQoOTWFzdGVyQXJlYUl0ZW0SEgoKY2F0ZWdvcnlJZBgCIAEoDRINCgVsZXZlbBgDIAEoDRIUCgxhcmVhSXRlbU5hbWUYBCABKAkSEwoLcGVyZm9ybWFuY2UYCCABKAISEQoJdGVjaG5pcXVlGAkgASgCEg4KBnZpc3VhbBgKIAEoAhIYChB0YXJnZXRBdHRyaWJ1dGVzGAwgAygJEhIKCnJlc291cmNlSWQYDSABKA0SFAoMY2hhcmFjdGVySWRzGA8gAygNEhUKDXRhcmdldEJhbmRJZHMYECADKA0iMAoPTWFzdGVyU2tpbGxMaXN0Eh0KB2VudHJpZXMYASADKAsyDC5NYXN0ZXJTa2lsbCJPCgtNYXN0ZXJTa2lsbBIKCgJpZBgBIAEoDRINCgVsZXZlbBgCIAEoDRIQCghkdXJhdGlvbhgDIAEoAhITCgtkZXNjcmlwdGlvbhgEIAEoCSJ9Cg5NYXN0ZXJFdmVudE1hcBItCgdlbnRyaWVzGAEgAygLMhwuTWFzdGVyRXZlbnRNYXAuRW50cmllc0VudHJ5GjwKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SGwoFdmFsdWUYAiABKAsyDC5NYXN0ZXJFdmVudDoCOAEidgoLTWFzdGVyRXZlbnQSCgoCaWQYASABKA0SDAoEdHlwZRgCIAEoCRIMCgRuYW1lGAMgASgJEhcKD2Fzc2V0QnVuZGxlTmFtZRgEIAEoCRITCgdzdGFydEF0GAUgASgEQgIwARIRCgVlbmRBdBgGIAEoBEICMAEimAEKF01hc3RlckNoYWxsZW5nZUV2ZW50TWFwEjYKB2VudHJpZXMYASADKAsyJS5NYXN0ZXJDaGFsbGVuZ2VFdmVudE1hcC5FbnRyaWVzRW50cnkaRQoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIkCgV2YWx1ZRgCIAEoCzIVLk1hc3RlckNoYWxsZW5nZUV2ZW50OgI4ASKPAwoUTWFzdGVyQ2hhbGxlbmdlRXZlbnQSCgoCaWQYASABKA0SKQoKYXR0cmlidXRlcxhlIAMoCzIVLk1hc3RlckV2ZW50QXR0cmlidXRlEikKCmNoYXJhY3RlcnMYZiADKAsyFS5NYXN0ZXJFdmVudENoYXJhY3RlchIhCgZtdXNpY3MYaCADKAsyES5NYXN0ZXJFdmVudE11c2ljEkkKHGV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMYaiABKAsyIy5NYXN0ZXJFdmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzEk8KH2V2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMYayABKAsyJi5NYXN0ZXJFdmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzEiYKB21lbWJlcnMYbCABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIuCgtsaW1pdEJyZWFrcxhtIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCKPAQoUTWFzdGVyVmVyc3VzRXZlbnRNYXASMwoHZW50cmllcxgBIAMoCzIiLk1hc3RlclZlcnN1c0V2ZW50TWFwLkVudHJpZXNFbnRyeRpCCgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEiEKBXZhbHVlGAIgASgLMhIuTWFzdGVyVmVyc3VzRXZlbnQ6AjgBIowDChFNYXN0ZXJWZXJzdXNFdmVudBIKCgJpZBgBIAEoDRIpCgphdHRyaWJ1dGVzGGUgAygLMhUuTWFzdGVyRXZlbnRBdHRyaWJ1dGUSKQoKY2hhcmFjdGVycxhmIAMoCzIVLk1hc3RlckV2ZW50Q2hhcmFjdGVyEiEKBm11c2ljcxhoIAMoCzIRLk1hc3RlckV2ZW50TXVzaWMSSQocZXZlbnRDaGFyYWN0ZXJQYXJhbWV0ZXJCb251cxhpIAEoCzIjLk1hc3RlckV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMSTwofZXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxhqIAEoCzImLk1hc3RlckV2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMSJgoHbWVtYmVycxhrIAEoCzIVLk1hc3RlckV2ZW50TWVtYmVyTWFwEi4KC2xpbWl0QnJlYWtzGGwgASgLMhkuTWFzdGVyTGltaXRCcmVha0JvbnVzTWFwIpIBChVNYXN0ZXJMaXZlVHJ5RXZlbnRNYXASNAoHZW50cmllcxgBIAMoCzIjLk1hc3RlckxpdmVUcnlFdmVudE1hcC5FbnRyaWVzRW50cnkaQwoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIiCgV2YWx1ZRgCIAEoCzITLk1hc3RlckxpdmVUcnlFdmVudDoCOAEiogIKEk1hc3RlckxpdmVUcnlFdmVudBIKCgJpZBgBIAEoDRIpCgphdHRyaWJ1dGVzGGUgAygLMhUuTWFzdGVyRXZlbnRBdHRyaWJ1dGUSKQoKY2hhcmFjdGVycxhmIAMoCzIVLk1hc3RlckV2ZW50Q2hhcmFjdGVyElAKH2V2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMYzgEgASgLMiYuTWFzdGVyRXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxInCgdtZW1iZXJzGM8BIAEoCzIVLk1hc3RlckV2ZW50TWVtYmVyTWFwEi8KC2xpbWl0QnJlYWtzGNABIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCKeAQoZTWFzdGVyTWlzc2lvbkxpdmVFdmVudE1hcBI4CgdlbnRyaWVzGAEgAygLMicuTWFzdGVyTWlzc2lvbkxpdmVFdmVudE1hcC5FbnRyaWVzRW50cnkaRwoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRImCgV2YWx1ZRgCIAEoCzIXLk1hc3Rlck1pc3Npb25MaXZlRXZlbnQ6AjgBIqMCChZNYXN0ZXJNaXNzaW9uTGl2ZUV2ZW50EgoKAmlkGAEgASgNEikKCmF0dHJpYnV0ZXMYAiADKAsyFS5NYXN0ZXJFdmVudEF0dHJpYnV0ZRIpCgpjaGFyYWN0ZXJzGAMgAygLMhUuTWFzdGVyRXZlbnRDaGFyYWN0ZXISTwofZXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxgFIAEoCzImLk1hc3RlckV2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMSJgoHbWVtYmVycxgGIAEoCzIVLk1hc3RlckV2ZW50TWVtYmVyTWFwEi4KC2xpbWl0QnJlYWtzGAcgASgLMhkuTWFzdGVyTGltaXRCcmVha0JvbnVzTWFwIpUBChZNYXN0ZXJGZXN0aXZhbEV2ZW50TWFwEjUKB2VudHJpZXMYASADKAsyJC5NYXN0ZXJGZXN0aXZhbEV2ZW50TWFwLkVudHJpZXNFbnRyeRpECgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEiMKBXZhbHVlGAIgASgLMhQuTWFzdGVyRmVzdGl2YWxFdmVudDoCOAEizQMKE01hc3RlckZlc3RpdmFsRXZlbnQSCgoCaWQYASABKA0SKQoKYXR0cmlidXRlcxgCIAMoCzIVLk1hc3RlckV2ZW50QXR0cmlidXRlEikKCmNoYXJhY3RlcnMYAyADKAsyFS5NYXN0ZXJFdmVudENoYXJhY3RlchJPCh9ldmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzGAUgASgLMiYuTWFzdGVyRXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxIhCgZtdXNpY3MYBiADKAsyES5NYXN0ZXJFdmVudE11c2ljEikKCHRlYW1MaXN0GAcgASgLMhcuTWFzdGVyRmVzdGl2YWxUZWFtTGlzdBISCgp0aGVtZVRpdGxlGAkgASgJEkkKHGV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMYCiABKAsyIy5NYXN0ZXJFdmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzEiYKB21lbWJlcnMYCyABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIuCgtsaW1pdEJyZWFrcxgMIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCI+ChZNYXN0ZXJGZXN0aXZhbFRlYW1MaXN0EiQKB2VudHJpZXMYASADKAsyEy5NYXN0ZXJGZXN0aXZhbFRlYW0iWAoSTWFzdGVyRmVzdGl2YWxUZWFtEgoKAmlkGAIgASgNEgwKBG5hbWUYAyABKAkSFAoMaWNvbkZpbGVOYW1lGAQgASgJEhIKCnRoZW1lVGl0bGUYBSABKAkijwEKFE1hc3Rlck1lZGxleUV2ZW50TWFwEjMKB2VudHJpZXMYASADKAsyIi5NYXN0ZXJNZWRsZXlFdmVudE1hcC5FbnRyaWVzRW50cnkaQgoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIhCgV2YWx1ZRgCIAEoCzISLk1hc3Rlck1lZGxleUV2ZW50OgI4ASKMAwoRTWFzdGVyTWVkbGV5RXZlbnQSCgoCaWQYASABKA0SKQoKYXR0cmlidXRlcxgCIAMoCzIVLk1hc3RlckV2ZW50QXR0cmlidXRlEikKCmNoYXJhY3RlcnMYAyADKAsyFS5NYXN0ZXJFdmVudENoYXJhY3RlchIhCgZtdXNpY3MYBSADKAsyES5NYXN0ZXJFdmVudE11c2ljEkkKHGV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMYBiABKAsyIy5NYXN0ZXJFdmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzEk8KH2V2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMYByABKAsyJi5NYXN0ZXJFdmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzEiYKB21lbWJlcnMYCCABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIuCgtsaW1pdEJyZWFrcxgJIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCI6ChRNYXN0ZXJFdmVudEF0dHJpYnV0ZRIRCglhdHRyaWJ1dGUYAiABKAkSDwoHcGVyY2VudBgDIAEoAiI8ChRNYXN0ZXJFdmVudENoYXJhY3RlchITCgtjaGFyYWN0ZXJJZBgCIAEoDRIPCgdwZXJjZW50GAMgASgCIh4KEE1hc3RlckV2ZW50TXVzaWMSCgoCaWQYAiABKA0iXAoiTWFzdGVyRXZlbnRDaGFyYWN0ZXJQYXJhbWV0ZXJCb251cxITCgtwZXJmb3JtYW5jZRgCIAEoAhIRCgl0ZWNobmlxdWUYAyABKAISDgoGdmlzdWFsGAQgASgCIlcKJU1hc3RlckV2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMSFAoMcG9pbnRQZXJjZW50GAIgASgCEhgKEHBhcmFtZXRlclBlcmNlbnQYAyABKAIijwEKFE1hc3RlckV2ZW50TWVtYmVyTWFwEjMKB2VudHJpZXMYASADKAsyIi5NYXN0ZXJFdmVudE1lbWJlck1hcC5FbnRyaWVzRW50cnkaQgoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIhCgV2YWx1ZRgCIAEoCzISLk1hc3RlckV2ZW50TWVtYmVyOgI4ASI5ChFNYXN0ZXJFdmVudE1lbWJlchITCgtzaXR1YXRpb25JZBgCIAEoDRIPCgdwZXJjZW50GAMgASgCIp8BChhNYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXASNwoHZW50cmllcxgBIAMoCzImLk1hc3RlckxpbWl0QnJlYWtCb251c01hcC5FbnRyaWVzRW50cnkaSgoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIpCgV2YWx1ZRgCIAEoCzIaLk1hc3RlckxpbWl0QnJlYWtCb251c0xpc3Q6AjgBIkQKGU1hc3RlckxpbWl0QnJlYWtCb251c0xpc3QSJwoHZW50cmllcxgBIAMoCzIWLk1hc3RlckxpbWl0QnJlYWtCb251cyJGChVNYXN0ZXJMaW1pdEJyZWFrQm9udXMSDgoGcmFyaXR5GAEgASgNEgwKBHJhbmsYAiABKA0SDwoHcGVyY2VudBgDIAEoAiJCChhNYXN0ZXJNb250aGx5UmFua2luZ0xpc3QSJgoHZW50cmllcxgBIAMoCzIVLk1hc3Rlck1vbnRobHlSYW5raW5nInEKFE1hc3Rlck1vbnRobHlSYW5raW5nEgoKAmlkGAEgASgNEgwKBG5hbWUYAiABKAkSFwoPYXNzZXRCdW5kbGVOYW1lGAMgASgJEhMKB3N0YXJ0QXQYBiABKARCAjABEhEKBWVuZEF0GAcgASgEQgIwAUIUQhBTdWl0ZU1hc3RlclByb3RvUAFiBnByb3RvMw");
+  fileDesc("ChJzdWl0ZV9tYXN0ZXIucHJvdG8ikAYKFlN1aXRlTWFzdGVyR2V0UmVzcG9uc2USNAoPbWFzdGVyTXVzaWNMaXN0GAEgASgLMhsuTWFzdGVyTXVzaWNMaXN0R2V0UmVzcG9uc2USQQobbWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uTWFwGAQgASgLMhwuTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uTWFwEjkKF21hc3RlclNpdHVhdGlvblNraWxsTWFwGAggASgLMhguTWFzdGVyU2l0dWF0aW9uU2tpbGxNYXASLQoRbWFzdGVyQXJlYUl0ZW1NYXAYCSABKAsyEi5NYXN0ZXJBcmVhSXRlbU1hcBInCg5tYXN0ZXJTdGFtcE1hcBguIAEoCzIPLk1hc3RlclN0YW1wTWFwEikKD21hc3RlclNraWxsTGlzdBgzIAEoCzIQLk1hc3RlclNraWxsTGlzdBInCg5tYXN0ZXJFdmVudE1hcBhlIAEoCzIPLk1hc3RlckV2ZW50TWFwEjoKF21hc3RlckNoYWxsZW5nZUV2ZW50TWFwGM8BIAEoCzIYLk1hc3RlckNoYWxsZW5nZUV2ZW50TWFwEjQKFG1hc3RlclZlcnN1c0V2ZW50TWFwGNMBIAEoCzIVLk1hc3RlclZlcnN1c0V2ZW50TWFwEjYKFW1hc3RlckxpdmVUcnlFdmVudE1hcBjVASABKAsyFi5NYXN0ZXJMaXZlVHJ5RXZlbnRNYXASPgoZbWFzdGVyTWlzc2lvbkxpdmVFdmVudE1hcBjXASABKAsyGi5NYXN0ZXJNaXNzaW9uTGl2ZUV2ZW50TWFwEjgKFm1hc3RlckZlc3RpdmFsRXZlbnRNYXAYrwYgASgLMhcuTWFzdGVyRmVzdGl2YWxFdmVudE1hcBI0ChRtYXN0ZXJNZWRsZXlFdmVudE1hcBiJCSABKAsyFS5NYXN0ZXJNZWRsZXlFdmVudE1hcBI8ChhtYXN0ZXJNb250aGx5UmFua2luZ0xpc3QYpBAgASgLMhkuTWFzdGVyTW9udGhseVJhbmtpbmdMaXN0IkYKGk1hc3Rlck11c2ljTGlzdEdldFJlc3BvbnNlEigKB2VudHJpZXMYASADKAsyFy5NYXN0ZXJNdXNpY0dldFJlc3BvbnNlIkgKFk1hc3Rlck11c2ljR2V0UmVzcG9uc2USCgoCaWQYASABKA0SDQoFdGl0bGUYAiABKAkSEwoLamFja2V0SW1hZ2UYDiABKAkipAEKG01hc3RlckNoYXJhY3RlclNpdHVhdGlvbk1hcBI6CgdlbnRyaWVzGAEgAygLMikuTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uTWFwLkVudHJpZXNFbnRyeRpJCgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEigKBXZhbHVlGAIgASgLMhkuTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uOgI4ASK7AgoYTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uEhMKC2NoYXJhY3RlcklkGAIgASgNEg4KBnJhcml0eRgDIAEoDRIRCglnYWNoYVRleHQYBCABKAkSEQoJYXR0cmlidXRlGAUgASgJEhgKEHNpdHVhdGlvblNraWxsSWQYByABKA0SQQoMcGFyYW1ldGVyTWFwGAggAygLMisuTWFzdGVyQ2hhcmFjdGVyU2l0dWF0aW9uLlBhcmFtZXRlck1hcEVudHJ5Eg4KBnByZWZpeBgKIAEoCRIXCg9yZXNvdXJjZVNldE5hbWUYDCABKAkaTgoRUGFyYW1ldGVyTWFwRW50cnkSCwoDa2V5GAEgASgNEigKBXZhbHVlGAIgASgLMhkuTWFzdGVyU2l0dWF0aW9uUGFyYW1ldGVyOgI4ASJSChhNYXN0ZXJTaXR1YXRpb25QYXJhbWV0ZXISEwoLcGVyZm9ybWFuY2UYAyABKA0SEQoJdGVjaG5pcXVlGAQgASgNEg4KBnZpc3VhbBgFIAEoDSKYAQoXTWFzdGVyU2l0dWF0aW9uU2tpbGxNYXASNgoHZW50cmllcxgBIAMoCzIlLk1hc3RlclNpdHVhdGlvblNraWxsTWFwLkVudHJpZXNFbnRyeRpFCgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEiQKBXZhbHVlGAIgASgLMhUuTWFzdGVyU2l0dWF0aW9uU2tpbGw6AjgBIjUKFE1hc3RlclNpdHVhdGlvblNraWxsEgwKBG5hbWUYAiABKAkSDwoHc2tpbGxJZBgDIAEoDSKGAQoRTWFzdGVyQXJlYUl0ZW1NYXASMAoHZW50cmllcxgBIAMoCzIfLk1hc3RlckFyZWFJdGVtTWFwLkVudHJpZXNFbnRyeRo/CgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEh4KBXZhbHVlGAIgASgLMg8uTWFzdGVyQXJlYUl0ZW06AjgBItwBCg5NYXN0ZXJBcmVhSXRlbRISCgpjYXRlZ29yeUlkGAIgASgNEg0KBWxldmVsGAMgASgNEhQKDGFyZWFJdGVtTmFtZRgEIAEoCRITCgtwZXJmb3JtYW5jZRgIIAEoAhIRCgl0ZWNobmlxdWUYCSABKAISDgoGdmlzdWFsGAogASgCEhgKEHRhcmdldEF0dHJpYnV0ZXMYDCADKAkSEgoKcmVzb3VyY2VJZBgNIAEoDRIUCgxjaGFyYWN0ZXJJZHMYDyADKA0SFQoNdGFyZ2V0QmFuZElkcxgQIAMoDSJ9Cg5NYXN0ZXJTdGFtcE1hcBItCgdlbnRyaWVzGAEgAygLMhwuTWFzdGVyU3RhbXBNYXAuRW50cmllc0VudHJ5GjwKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SGwoFdmFsdWUYAiABKAsyDC5NYXN0ZXJTdGFtcDoCOAEicQoLTWFzdGVyU3RhbXASCgoCaWQYASABKA0SCwoDc2VxGAIgASgNEg0KBWltYWdlGAMgASgJEhcKC3B1Ymxpc2hlZEF0GAcgASgEQgIwARISCgp3aXRoX3ZvaWNlGAggASgIEg0KBXZvaWNlGAkgASgJIjAKD01hc3RlclNraWxsTGlzdBIdCgdlbnRyaWVzGAEgAygLMgwuTWFzdGVyU2tpbGwiTwoLTWFzdGVyU2tpbGwSCgoCaWQYASABKA0SDQoFbGV2ZWwYAiABKA0SEAoIZHVyYXRpb24YAyABKAISEwoLZGVzY3JpcHRpb24YBCABKAkifQoOTWFzdGVyRXZlbnRNYXASLQoHZW50cmllcxgBIAMoCzIcLk1hc3RlckV2ZW50TWFwLkVudHJpZXNFbnRyeRo8CgxFbnRyaWVzRW50cnkSCwoDa2V5GAEgASgNEhsKBXZhbHVlGAIgASgLMgwuTWFzdGVyRXZlbnQ6AjgBInYKC01hc3RlckV2ZW50EgoKAmlkGAEgASgNEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIXCg9hc3NldEJ1bmRsZU5hbWUYBCABKAkSEwoHc3RhcnRBdBgFIAEoBEICMAESEQoFZW5kQXQYBiABKARCAjABIpgBChdNYXN0ZXJDaGFsbGVuZ2VFdmVudE1hcBI2CgdlbnRyaWVzGAEgAygLMiUuTWFzdGVyQ2hhbGxlbmdlRXZlbnRNYXAuRW50cmllc0VudHJ5GkUKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SJAoFdmFsdWUYAiABKAsyFS5NYXN0ZXJDaGFsbGVuZ2VFdmVudDoCOAEijwMKFE1hc3RlckNoYWxsZW5nZUV2ZW50EgoKAmlkGAEgASgNEikKCmF0dHJpYnV0ZXMYZSADKAsyFS5NYXN0ZXJFdmVudEF0dHJpYnV0ZRIpCgpjaGFyYWN0ZXJzGGYgAygLMhUuTWFzdGVyRXZlbnRDaGFyYWN0ZXISIQoGbXVzaWNzGGggAygLMhEuTWFzdGVyRXZlbnRNdXNpYxJJChxldmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzGGogASgLMiMuTWFzdGVyRXZlbnRDaGFyYWN0ZXJQYXJhbWV0ZXJCb251cxJPCh9ldmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzGGsgASgLMiYuTWFzdGVyRXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxImCgdtZW1iZXJzGGwgASgLMhUuTWFzdGVyRXZlbnRNZW1iZXJNYXASLgoLbGltaXRCcmVha3MYbSABKAsyGS5NYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXAijwEKFE1hc3RlclZlcnN1c0V2ZW50TWFwEjMKB2VudHJpZXMYASADKAsyIi5NYXN0ZXJWZXJzdXNFdmVudE1hcC5FbnRyaWVzRW50cnkaQgoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIhCgV2YWx1ZRgCIAEoCzISLk1hc3RlclZlcnN1c0V2ZW50OgI4ASKMAwoRTWFzdGVyVmVyc3VzRXZlbnQSCgoCaWQYASABKA0SKQoKYXR0cmlidXRlcxhlIAMoCzIVLk1hc3RlckV2ZW50QXR0cmlidXRlEikKCmNoYXJhY3RlcnMYZiADKAsyFS5NYXN0ZXJFdmVudENoYXJhY3RlchIhCgZtdXNpY3MYaCADKAsyES5NYXN0ZXJFdmVudE11c2ljEkkKHGV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMYaSABKAsyIy5NYXN0ZXJFdmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzEk8KH2V2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMYaiABKAsyJi5NYXN0ZXJFdmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzEiYKB21lbWJlcnMYayABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIuCgtsaW1pdEJyZWFrcxhsIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCKSAQoVTWFzdGVyTGl2ZVRyeUV2ZW50TWFwEjQKB2VudHJpZXMYASADKAsyIy5NYXN0ZXJMaXZlVHJ5RXZlbnRNYXAuRW50cmllc0VudHJ5GkMKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SIgoFdmFsdWUYAiABKAsyEy5NYXN0ZXJMaXZlVHJ5RXZlbnQ6AjgBIqICChJNYXN0ZXJMaXZlVHJ5RXZlbnQSCgoCaWQYASABKA0SKQoKYXR0cmlidXRlcxhlIAMoCzIVLk1hc3RlckV2ZW50QXR0cmlidXRlEikKCmNoYXJhY3RlcnMYZiADKAsyFS5NYXN0ZXJFdmVudENoYXJhY3RlchJQCh9ldmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzGM4BIAEoCzImLk1hc3RlckV2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMSJwoHbWVtYmVycxjPASABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIvCgtsaW1pdEJyZWFrcxjQASABKAsyGS5NYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXAingEKGU1hc3Rlck1pc3Npb25MaXZlRXZlbnRNYXASOAoHZW50cmllcxgBIAMoCzInLk1hc3Rlck1pc3Npb25MaXZlRXZlbnRNYXAuRW50cmllc0VudHJ5GkcKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SJgoFdmFsdWUYAiABKAsyFy5NYXN0ZXJNaXNzaW9uTGl2ZUV2ZW50OgI4ASKjAgoWTWFzdGVyTWlzc2lvbkxpdmVFdmVudBIKCgJpZBgBIAEoDRIpCgphdHRyaWJ1dGVzGAIgAygLMhUuTWFzdGVyRXZlbnRBdHRyaWJ1dGUSKQoKY2hhcmFjdGVycxgDIAMoCzIVLk1hc3RlckV2ZW50Q2hhcmFjdGVyEk8KH2V2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMYBSABKAsyJi5NYXN0ZXJFdmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzEiYKB21lbWJlcnMYBiABKAsyFS5NYXN0ZXJFdmVudE1lbWJlck1hcBIuCgtsaW1pdEJyZWFrcxgHIAEoCzIZLk1hc3RlckxpbWl0QnJlYWtCb251c01hcCKVAQoWTWFzdGVyRmVzdGl2YWxFdmVudE1hcBI1CgdlbnRyaWVzGAEgAygLMiQuTWFzdGVyRmVzdGl2YWxFdmVudE1hcC5FbnRyaWVzRW50cnkaRAoMRW50cmllc0VudHJ5EgsKA2tleRgBIAEoDRIjCgV2YWx1ZRgCIAEoCzIULk1hc3RlckZlc3RpdmFsRXZlbnQ6AjgBIs0DChNNYXN0ZXJGZXN0aXZhbEV2ZW50EgoKAmlkGAEgASgNEikKCmF0dHJpYnV0ZXMYAiADKAsyFS5NYXN0ZXJFdmVudEF0dHJpYnV0ZRIpCgpjaGFyYWN0ZXJzGAMgAygLMhUuTWFzdGVyRXZlbnRDaGFyYWN0ZXISTwofZXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxgFIAEoCzImLk1hc3RlckV2ZW50QXR0cmlidXRlQW5kQ2hhcmFjdGVyQm9udXMSIQoGbXVzaWNzGAYgAygLMhEuTWFzdGVyRXZlbnRNdXNpYxIpCgh0ZWFtTGlzdBgHIAEoCzIXLk1hc3RlckZlc3RpdmFsVGVhbUxpc3QSEgoKdGhlbWVUaXRsZRgJIAEoCRJJChxldmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzGAogASgLMiMuTWFzdGVyRXZlbnRDaGFyYWN0ZXJQYXJhbWV0ZXJCb251cxImCgdtZW1iZXJzGAsgASgLMhUuTWFzdGVyRXZlbnRNZW1iZXJNYXASLgoLbGltaXRCcmVha3MYDCABKAsyGS5NYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXAiPgoWTWFzdGVyRmVzdGl2YWxUZWFtTGlzdBIkCgdlbnRyaWVzGAEgAygLMhMuTWFzdGVyRmVzdGl2YWxUZWFtIlgKEk1hc3RlckZlc3RpdmFsVGVhbRIKCgJpZBgCIAEoDRIMCgRuYW1lGAMgASgJEhQKDGljb25GaWxlTmFtZRgEIAEoCRISCgp0aGVtZVRpdGxlGAUgASgJIo8BChRNYXN0ZXJNZWRsZXlFdmVudE1hcBIzCgdlbnRyaWVzGAEgAygLMiIuTWFzdGVyTWVkbGV5RXZlbnRNYXAuRW50cmllc0VudHJ5GkIKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SIQoFdmFsdWUYAiABKAsyEi5NYXN0ZXJNZWRsZXlFdmVudDoCOAEijAMKEU1hc3Rlck1lZGxleUV2ZW50EgoKAmlkGAEgASgNEikKCmF0dHJpYnV0ZXMYAiADKAsyFS5NYXN0ZXJFdmVudEF0dHJpYnV0ZRIpCgpjaGFyYWN0ZXJzGAMgAygLMhUuTWFzdGVyRXZlbnRDaGFyYWN0ZXISIQoGbXVzaWNzGAUgAygLMhEuTWFzdGVyRXZlbnRNdXNpYxJJChxldmVudENoYXJhY3RlclBhcmFtZXRlckJvbnVzGAYgASgLMiMuTWFzdGVyRXZlbnRDaGFyYWN0ZXJQYXJhbWV0ZXJCb251cxJPCh9ldmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzGAcgASgLMiYuTWFzdGVyRXZlbnRBdHRyaWJ1dGVBbmRDaGFyYWN0ZXJCb251cxImCgdtZW1iZXJzGAggASgLMhUuTWFzdGVyRXZlbnRNZW1iZXJNYXASLgoLbGltaXRCcmVha3MYCSABKAsyGS5NYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXAiOgoUTWFzdGVyRXZlbnRBdHRyaWJ1dGUSEQoJYXR0cmlidXRlGAIgASgJEg8KB3BlcmNlbnQYAyABKAIiPAoUTWFzdGVyRXZlbnRDaGFyYWN0ZXISEwoLY2hhcmFjdGVySWQYAiABKA0SDwoHcGVyY2VudBgDIAEoAiIeChBNYXN0ZXJFdmVudE11c2ljEgoKAmlkGAIgASgNIlwKIk1hc3RlckV2ZW50Q2hhcmFjdGVyUGFyYW1ldGVyQm9udXMSEwoLcGVyZm9ybWFuY2UYAiABKAISEQoJdGVjaG5pcXVlGAMgASgCEg4KBnZpc3VhbBgEIAEoAiJXCiVNYXN0ZXJFdmVudEF0dHJpYnV0ZUFuZENoYXJhY3RlckJvbnVzEhQKDHBvaW50UGVyY2VudBgCIAEoAhIYChBwYXJhbWV0ZXJQZXJjZW50GAMgASgCIo8BChRNYXN0ZXJFdmVudE1lbWJlck1hcBIzCgdlbnRyaWVzGAEgAygLMiIuTWFzdGVyRXZlbnRNZW1iZXJNYXAuRW50cmllc0VudHJ5GkIKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SIQoFdmFsdWUYAiABKAsyEi5NYXN0ZXJFdmVudE1lbWJlcjoCOAEiOQoRTWFzdGVyRXZlbnRNZW1iZXISEwoLc2l0dWF0aW9uSWQYAiABKA0SDwoHcGVyY2VudBgDIAEoAiKfAQoYTWFzdGVyTGltaXRCcmVha0JvbnVzTWFwEjcKB2VudHJpZXMYASADKAsyJi5NYXN0ZXJMaW1pdEJyZWFrQm9udXNNYXAuRW50cmllc0VudHJ5GkoKDEVudHJpZXNFbnRyeRILCgNrZXkYASABKA0SKQoFdmFsdWUYAiABKAsyGi5NYXN0ZXJMaW1pdEJyZWFrQm9udXNMaXN0OgI4ASJEChlNYXN0ZXJMaW1pdEJyZWFrQm9udXNMaXN0EicKB2VudHJpZXMYASADKAsyFi5NYXN0ZXJMaW1pdEJyZWFrQm9udXMiRgoVTWFzdGVyTGltaXRCcmVha0JvbnVzEg4KBnJhcml0eRgBIAEoDRIMCgRyYW5rGAIgASgNEg8KB3BlcmNlbnQYAyABKAIiQgoYTWFzdGVyTW9udGhseVJhbmtpbmdMaXN0EiYKB2VudHJpZXMYASADKAsyFS5NYXN0ZXJNb250aGx5UmFua2luZyJxChRNYXN0ZXJNb250aGx5UmFua2luZxIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEhcKD2Fzc2V0QnVuZGxlTmFtZRgDIAEoCRITCgdzdGFydEF0GAYgASgEQgIwARIRCgVlbmRBdBgHIAEoBEICMAFCFEIQU3VpdGVNYXN0ZXJQcm90b1ABYgZwcm90bzM");
 
 /**
  * @generated from message SuiteMasterGetResponse
@@ -35,6 +35,11 @@ export type SuiteMasterGetResponse = Message<"SuiteMasterGetResponse"> & {
    * @generated from field: MasterAreaItemMap masterAreaItemMap = 9;
    */
   masterAreaItemMap?: MasterAreaItemMap | undefined;
+
+  /**
+   * @generated from field: MasterStampMap masterStampMap = 46;
+   */
+  masterStampMap?: MasterStampMap | undefined;
 
   /**
    * @generated from field: MasterSkillList masterSkillList = 51;
@@ -105,6 +110,11 @@ export type SuiteMasterGetResponseJson = {
    * @generated from field: MasterAreaItemMap masterAreaItemMap = 9;
    */
   masterAreaItemMap?: MasterAreaItemMapJson;
+
+  /**
+   * @generated from field: MasterStampMap masterStampMap = 46;
+   */
+  masterStampMap?: MasterStampMapJson;
 
   /**
    * @generated from field: MasterSkillList masterSkillList = 51;
@@ -613,6 +623,110 @@ export const MasterAreaItemSchema: GenMessage<MasterAreaItem, {jsonType: MasterA
   messageDesc(file_suite_master, 9);
 
 /**
+ * @generated from message MasterStampMap
+ */
+export type MasterStampMap = Message<"MasterStampMap"> & {
+  /**
+   * @generated from field: map<uint32, MasterStamp> entries = 1;
+   */
+  entries: { [key: number]: MasterStamp };
+};
+
+/**
+ * @generated from message MasterStampMap
+ */
+export type MasterStampMapJson = {
+  /**
+   * @generated from field: map<uint32, MasterStamp> entries = 1;
+   */
+  entries?: { [key: number]: MasterStampJson };
+};
+
+/**
+ * Describes the message MasterStampMap.
+ * Use `create(MasterStampMapSchema)` to create a new message.
+ */
+export const MasterStampMapSchema: GenMessage<MasterStampMap, {jsonType: MasterStampMapJson}> = /*@__PURE__*/
+  messageDesc(file_suite_master, 10);
+
+/**
+ * @generated from message MasterStamp
+ */
+export type MasterStamp = Message<"MasterStamp"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: uint32 seq = 2;
+   */
+  seq: number;
+
+  /**
+   * @generated from field: string image = 3;
+   */
+  image: string;
+
+  /**
+   * @generated from field: uint64 publishedAt = 7 [jstype = JS_STRING];
+   */
+  publishedAt: string;
+
+  /**
+   * @generated from field: bool with_voice = 8;
+   */
+  withVoice: boolean;
+
+  /**
+   * @generated from field: string voice = 9;
+   */
+  voice: string;
+};
+
+/**
+ * @generated from message MasterStamp
+ */
+export type MasterStampJson = {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id?: number;
+
+  /**
+   * @generated from field: uint32 seq = 2;
+   */
+  seq?: number;
+
+  /**
+   * @generated from field: string image = 3;
+   */
+  image?: string;
+
+  /**
+   * @generated from field: uint64 publishedAt = 7 [jstype = JS_STRING];
+   */
+  publishedAt?: string;
+
+  /**
+   * @generated from field: bool with_voice = 8;
+   */
+  withVoice?: boolean;
+
+  /**
+   * @generated from field: string voice = 9;
+   */
+  voice?: string;
+};
+
+/**
+ * Describes the message MasterStamp.
+ * Use `create(MasterStampSchema)` to create a new message.
+ */
+export const MasterStampSchema: GenMessage<MasterStamp, {jsonType: MasterStampJson}> = /*@__PURE__*/
+  messageDesc(file_suite_master, 11);
+
+/**
  * @generated from message MasterSkillList
  */
 export type MasterSkillList = Message<"MasterSkillList"> & {
@@ -637,7 +751,7 @@ export type MasterSkillListJson = {
  * Use `create(MasterSkillListSchema)` to create a new message.
  */
 export const MasterSkillListSchema: GenMessage<MasterSkillList, {jsonType: MasterSkillListJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 10);
+  messageDesc(file_suite_master, 12);
 
 /**
  * @generated from message MasterSkill
@@ -694,7 +808,7 @@ export type MasterSkillJson = {
  * Use `create(MasterSkillSchema)` to create a new message.
  */
 export const MasterSkillSchema: GenMessage<MasterSkill, {jsonType: MasterSkillJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 11);
+  messageDesc(file_suite_master, 13);
 
 /**
  * @generated from message MasterEventMap
@@ -721,7 +835,7 @@ export type MasterEventMapJson = {
  * Use `create(MasterEventMapSchema)` to create a new message.
  */
 export const MasterEventMapSchema: GenMessage<MasterEventMap, {jsonType: MasterEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 12);
+  messageDesc(file_suite_master, 14);
 
 /**
  * @generated from message MasterEvent
@@ -798,7 +912,7 @@ export type MasterEventJson = {
  * Use `create(MasterEventSchema)` to create a new message.
  */
 export const MasterEventSchema: GenMessage<MasterEvent, {jsonType: MasterEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 13);
+  messageDesc(file_suite_master, 15);
 
 /**
  * @generated from message MasterChallengeEventMap
@@ -825,7 +939,7 @@ export type MasterChallengeEventMapJson = {
  * Use `create(MasterChallengeEventMapSchema)` to create a new message.
  */
 export const MasterChallengeEventMapSchema: GenMessage<MasterChallengeEventMap, {jsonType: MasterChallengeEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 14);
+  messageDesc(file_suite_master, 16);
 
 /**
  * @generated from message MasterChallengeEvent
@@ -922,7 +1036,7 @@ export type MasterChallengeEventJson = {
  * Use `create(MasterChallengeEventSchema)` to create a new message.
  */
 export const MasterChallengeEventSchema: GenMessage<MasterChallengeEvent, {jsonType: MasterChallengeEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 15);
+  messageDesc(file_suite_master, 17);
 
 /**
  * @generated from message MasterVersusEventMap
@@ -949,7 +1063,7 @@ export type MasterVersusEventMapJson = {
  * Use `create(MasterVersusEventMapSchema)` to create a new message.
  */
 export const MasterVersusEventMapSchema: GenMessage<MasterVersusEventMap, {jsonType: MasterVersusEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 16);
+  messageDesc(file_suite_master, 18);
 
 /**
  * @generated from message MasterVersusEvent
@@ -1046,7 +1160,7 @@ export type MasterVersusEventJson = {
  * Use `create(MasterVersusEventSchema)` to create a new message.
  */
 export const MasterVersusEventSchema: GenMessage<MasterVersusEvent, {jsonType: MasterVersusEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 17);
+  messageDesc(file_suite_master, 19);
 
 /**
  * @generated from message MasterLiveTryEventMap
@@ -1073,7 +1187,7 @@ export type MasterLiveTryEventMapJson = {
  * Use `create(MasterLiveTryEventMapSchema)` to create a new message.
  */
 export const MasterLiveTryEventMapSchema: GenMessage<MasterLiveTryEventMap, {jsonType: MasterLiveTryEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 18);
+  messageDesc(file_suite_master, 20);
 
 /**
  * @generated from message MasterLiveTryEvent
@@ -1150,7 +1264,7 @@ export type MasterLiveTryEventJson = {
  * Use `create(MasterLiveTryEventSchema)` to create a new message.
  */
 export const MasterLiveTryEventSchema: GenMessage<MasterLiveTryEvent, {jsonType: MasterLiveTryEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 19);
+  messageDesc(file_suite_master, 21);
 
 /**
  * @generated from message MasterMissionLiveEventMap
@@ -1177,7 +1291,7 @@ export type MasterMissionLiveEventMapJson = {
  * Use `create(MasterMissionLiveEventMapSchema)` to create a new message.
  */
 export const MasterMissionLiveEventMapSchema: GenMessage<MasterMissionLiveEventMap, {jsonType: MasterMissionLiveEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 20);
+  messageDesc(file_suite_master, 22);
 
 /**
  * @generated from message MasterMissionLiveEvent
@@ -1254,7 +1368,7 @@ export type MasterMissionLiveEventJson = {
  * Use `create(MasterMissionLiveEventSchema)` to create a new message.
  */
 export const MasterMissionLiveEventSchema: GenMessage<MasterMissionLiveEvent, {jsonType: MasterMissionLiveEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 21);
+  messageDesc(file_suite_master, 23);
 
 /**
  * @generated from message MasterFestivalEventMap
@@ -1281,7 +1395,7 @@ export type MasterFestivalEventMapJson = {
  * Use `create(MasterFestivalEventMapSchema)` to create a new message.
  */
 export const MasterFestivalEventMapSchema: GenMessage<MasterFestivalEventMap, {jsonType: MasterFestivalEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 22);
+  messageDesc(file_suite_master, 24);
 
 /**
  * @generated from message MasterFestivalEvent
@@ -1398,7 +1512,7 @@ export type MasterFestivalEventJson = {
  * Use `create(MasterFestivalEventSchema)` to create a new message.
  */
 export const MasterFestivalEventSchema: GenMessage<MasterFestivalEvent, {jsonType: MasterFestivalEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 23);
+  messageDesc(file_suite_master, 25);
 
 /**
  * @generated from message MasterFestivalTeamList
@@ -1425,7 +1539,7 @@ export type MasterFestivalTeamListJson = {
  * Use `create(MasterFestivalTeamListSchema)` to create a new message.
  */
 export const MasterFestivalTeamListSchema: GenMessage<MasterFestivalTeamList, {jsonType: MasterFestivalTeamListJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 24);
+  messageDesc(file_suite_master, 26);
 
 /**
  * @generated from message MasterFestivalTeam
@@ -1482,7 +1596,7 @@ export type MasterFestivalTeamJson = {
  * Use `create(MasterFestivalTeamSchema)` to create a new message.
  */
 export const MasterFestivalTeamSchema: GenMessage<MasterFestivalTeam, {jsonType: MasterFestivalTeamJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 25);
+  messageDesc(file_suite_master, 27);
 
 /**
  * @generated from message MasterMedleyEventMap
@@ -1509,7 +1623,7 @@ export type MasterMedleyEventMapJson = {
  * Use `create(MasterMedleyEventMapSchema)` to create a new message.
  */
 export const MasterMedleyEventMapSchema: GenMessage<MasterMedleyEventMap, {jsonType: MasterMedleyEventMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 26);
+  messageDesc(file_suite_master, 28);
 
 /**
  * @generated from message MasterMedleyEvent
@@ -1606,7 +1720,7 @@ export type MasterMedleyEventJson = {
  * Use `create(MasterMedleyEventSchema)` to create a new message.
  */
 export const MasterMedleyEventSchema: GenMessage<MasterMedleyEvent, {jsonType: MasterMedleyEventJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 27);
+  messageDesc(file_suite_master, 29);
 
 /**
  * @generated from message MasterEventAttribute
@@ -1643,7 +1757,7 @@ export type MasterEventAttributeJson = {
  * Use `create(MasterEventAttributeSchema)` to create a new message.
  */
 export const MasterEventAttributeSchema: GenMessage<MasterEventAttribute, {jsonType: MasterEventAttributeJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 28);
+  messageDesc(file_suite_master, 30);
 
 /**
  * @generated from message MasterEventCharacter
@@ -1680,7 +1794,7 @@ export type MasterEventCharacterJson = {
  * Use `create(MasterEventCharacterSchema)` to create a new message.
  */
 export const MasterEventCharacterSchema: GenMessage<MasterEventCharacter, {jsonType: MasterEventCharacterJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 29);
+  messageDesc(file_suite_master, 31);
 
 /**
  * @generated from message MasterEventMusic
@@ -1707,7 +1821,7 @@ export type MasterEventMusicJson = {
  * Use `create(MasterEventMusicSchema)` to create a new message.
  */
 export const MasterEventMusicSchema: GenMessage<MasterEventMusic, {jsonType: MasterEventMusicJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 30);
+  messageDesc(file_suite_master, 32);
 
 /**
  * @generated from message MasterEventCharacterParameterBonus
@@ -1754,7 +1868,7 @@ export type MasterEventCharacterParameterBonusJson = {
  * Use `create(MasterEventCharacterParameterBonusSchema)` to create a new message.
  */
 export const MasterEventCharacterParameterBonusSchema: GenMessage<MasterEventCharacterParameterBonus, {jsonType: MasterEventCharacterParameterBonusJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 31);
+  messageDesc(file_suite_master, 33);
 
 /**
  * @generated from message MasterEventAttributeAndCharacterBonus
@@ -1791,7 +1905,7 @@ export type MasterEventAttributeAndCharacterBonusJson = {
  * Use `create(MasterEventAttributeAndCharacterBonusSchema)` to create a new message.
  */
 export const MasterEventAttributeAndCharacterBonusSchema: GenMessage<MasterEventAttributeAndCharacterBonus, {jsonType: MasterEventAttributeAndCharacterBonusJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 32);
+  messageDesc(file_suite_master, 34);
 
 /**
  * @generated from message MasterEventMemberMap
@@ -1818,7 +1932,7 @@ export type MasterEventMemberMapJson = {
  * Use `create(MasterEventMemberMapSchema)` to create a new message.
  */
 export const MasterEventMemberMapSchema: GenMessage<MasterEventMemberMap, {jsonType: MasterEventMemberMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 33);
+  messageDesc(file_suite_master, 35);
 
 /**
  * @generated from message MasterEventMember
@@ -1855,7 +1969,7 @@ export type MasterEventMemberJson = {
  * Use `create(MasterEventMemberSchema)` to create a new message.
  */
 export const MasterEventMemberSchema: GenMessage<MasterEventMember, {jsonType: MasterEventMemberJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 34);
+  messageDesc(file_suite_master, 36);
 
 /**
  * @generated from message MasterLimitBreakBonusMap
@@ -1882,7 +1996,7 @@ export type MasterLimitBreakBonusMapJson = {
  * Use `create(MasterLimitBreakBonusMapSchema)` to create a new message.
  */
 export const MasterLimitBreakBonusMapSchema: GenMessage<MasterLimitBreakBonusMap, {jsonType: MasterLimitBreakBonusMapJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 35);
+  messageDesc(file_suite_master, 37);
 
 /**
  * @generated from message MasterLimitBreakBonusList
@@ -1909,7 +2023,7 @@ export type MasterLimitBreakBonusListJson = {
  * Use `create(MasterLimitBreakBonusListSchema)` to create a new message.
  */
 export const MasterLimitBreakBonusListSchema: GenMessage<MasterLimitBreakBonusList, {jsonType: MasterLimitBreakBonusListJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 36);
+  messageDesc(file_suite_master, 38);
 
 /**
  * @generated from message MasterLimitBreakBonus
@@ -1956,7 +2070,7 @@ export type MasterLimitBreakBonusJson = {
  * Use `create(MasterLimitBreakBonusSchema)` to create a new message.
  */
 export const MasterLimitBreakBonusSchema: GenMessage<MasterLimitBreakBonus, {jsonType: MasterLimitBreakBonusJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 37);
+  messageDesc(file_suite_master, 39);
 
 /**
  * @generated from message MasterMonthlyRankingList
@@ -1983,7 +2097,7 @@ export type MasterMonthlyRankingListJson = {
  * Use `create(MasterMonthlyRankingListSchema)` to create a new message.
  */
 export const MasterMonthlyRankingListSchema: GenMessage<MasterMonthlyRankingList, {jsonType: MasterMonthlyRankingListJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 38);
+  messageDesc(file_suite_master, 40);
 
 /**
  * @generated from message MasterMonthlyRanking
@@ -2050,5 +2164,5 @@ export type MasterMonthlyRankingJson = {
  * Use `create(MasterMonthlyRankingSchema)` to create a new message.
  */
 export const MasterMonthlyRankingSchema: GenMessage<MasterMonthlyRanking, {jsonType: MasterMonthlyRankingJson}> = /*@__PURE__*/
-  messageDesc(file_suite_master, 39);
+  messageDesc(file_suite_master, 41);
 
