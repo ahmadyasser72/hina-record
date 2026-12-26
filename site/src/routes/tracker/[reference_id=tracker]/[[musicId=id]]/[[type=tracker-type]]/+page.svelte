@@ -260,7 +260,10 @@
 					{startCase(reference.type)}
 				</span>
 
-				{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
+				{#if
+					"eventCharacterParameterBonus" in event &&
+					event.eventCharacterParameterBonus
+				}
 					{const parameter = $derived(
 						CardParameter.find(
 							(parameter) => !!event.eventCharacterParameterBonus?.[parameter],
@@ -519,7 +522,8 @@
 										type="checkbox"
 										checked={settings.show[show.key]}
 										onCheckedChange={(checked) =>
-											(settings.show[show.key] = checked)}
+											(settings.show[show.key] = checked)
+										}
 										value="display-{kebabCase(show.key)}"
 										disabled={show.key !== "avatar" && display === "border"}
 									>
@@ -659,7 +663,8 @@
 				>
 					<p class="text-sm font-medium opacity-75">No players found</p>
 					<p class="text-xs opacity-50">
-						There are no entries to display for "{data.reference.name}" {data.timestamp
+						There are no entries to display for "{data.reference.name}"
+						{data.timestamp
 							? `as of ${dateTimeFormat(data.timestamp)}`
 							: "yet"}.
 					</p>
@@ -805,7 +810,11 @@
 												value={user.point}
 											/>
 
-											{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
+											{#if
+												settings.show.pointGain &&
+												recentlyPlayed &&
+												user.pointGain > 0
+											}
 												<span
 													class="badge preset-filled-tertiary-500 font-normal"
 												>
@@ -814,7 +823,11 @@
 											{/if}
 										{:else}
 											{user.point.toLocaleString()}
-											{#if settings.show.pointGain && recentlyPlayed && user.pointGain > 0}
+											{#if
+												settings.show.pointGain &&
+												recentlyPlayed &&
+												user.pointGain > 0
+											}
 												<span
 													class="badge preset-filled-tertiary-500 font-normal"
 												>
@@ -841,7 +854,11 @@
 					{@render empty()}
 				{/each}
 			{:else}
-				{#each Object.entries(reference.snapshots.at(0)?.borders?.data.values ?? {}) as [key, user] (key)}
+				{#each
+					Object.entries(
+						reference.snapshots.at(0)?.borders?.data.values ?? {},
+					) as [key, user] (key)
+				}
 					{const rank = $derived(Number(key))}
 					{let sheet = $state<SheetAction>()}
 					{let sheetData = $state.raw<ProfileSheetProps["data"]>()}

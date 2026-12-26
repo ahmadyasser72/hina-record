@@ -39,11 +39,13 @@
 		{#snippet element(props)}
 			<Card
 				data={member}
-				{...omit(props, [
-					"onclick",
-					"onpointerdown",
-					"onfocusout",
-				]) as HTMLAttributes<HTMLElement>}
+				{...
+					omit(props, [
+						"onclick",
+						"onpointerdown",
+						"onfocusout",
+					]) as HTMLAttributes<HTMLElement>
+				}
 				onclick={(event) => event.stopPropagation()}
 				onmouseover={() => popover().setOpen(true)}
 				onmouseleave={() => popover().setOpen(false)}

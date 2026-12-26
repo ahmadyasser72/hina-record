@@ -91,7 +91,10 @@
 						{startCase(reference.type)}
 					</span>
 
-					{#if "eventCharacterParameterBonus" in event && event.eventCharacterParameterBonus}
+					{#if
+						"eventCharacterParameterBonus" in event &&
+						event.eventCharacterParameterBonus
+					}
 						{const parameter = $derived(
 							CardParameter.find(
 								(parameter) =>
