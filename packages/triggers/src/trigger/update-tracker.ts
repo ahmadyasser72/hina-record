@@ -314,7 +314,29 @@ export const updateTracker = schedules.task({
 		}
 		if (top.length === 0) return;
 
-		const upsert = ({ snapshot, values, sessions }: (typeof top)[number]) =>
+		const upsert = (values: Tracker.NewSnapshotTop[]) =>
+			db()
+				.insert(trackerSnapshotsTop)
+				.values(values)
+				.onConflictDoUpdate({
+					target: [
+						trackerSnapshotsTop.referenceId,
+						trackerSnapshotsTop.musicId,
+						trackerSnapshotsTop.uid,
+						trackerSnapshotsTop.rank,
+						trackerSnapshotsTop.name,
+						trackerSnapshotsTop.point,
+					],
+					set: {
+						uid: sql.raw(`excluded.${trackerSnapshotsTop.uid.name}`),
+					},
+				})
+				.returning({
+					id: trackerSnapshotsTop.id,
+					snapshotId: trackerSnapshotsTop.snapshotId,
+				});
+
+		const insert = ({ snapshot, values, sessions }: (typeof top)[number]) =>
 			[
 				db()
 					.insert(trackerSnapshots)
@@ -340,30 +362,7 @@ export const updateTracker = schedules.task({
 								},
 							})
 					: db().run(sql`SELECT 1`),
-				...(values.length > 0
-					? [
-							db()
-								.insert(trackerSnapshotsTop)
-								.values(values)
-								.onConflictDoUpdate({
-									target: [
-										trackerSnapshotsTop.referenceId,
-										trackerSnapshotsTop.musicId,
-										trackerSnapshotsTop.uid,
-										trackerSnapshotsTop.rank,
-										trackerSnapshotsTop.name,
-										trackerSnapshotsTop.point,
-									],
-									set: {
-										uid: sql.raw(`excluded.${trackerSnapshotsTop.uid.name}`),
-									},
-								})
-								.returning({
-									id: trackerSnapshotsTop.id,
-									snapshotId: trackerSnapshotsTop.snapshotId,
-								}),
-						]
-					: []),
+				values.length > 0 ? upsert(values) : db().run(sql`SELECT 1`),
 			] as const;
 
 		// metadata.set(
@@ -371,15 +370,14 @@ export const updateTracker = schedules.task({
 		// 	zip(top.map(pick(["values"])), references.map(pick(["snapshots"]))) as never,
 		// );
 		const results = await db().batch(
-			top.flatMap(upsert) as [...ReturnType<typeof upsert>],
+			top.flatMap(insert) as [...ReturnType<typeof insert>],
 		);
 
 		let inserted = 0;
 		const junctions = [] as (typeof trackerSnapshotsToTop.$inferInsert)[];
 		for (let idx = 0; idx < results.length; idx += 3) {
-			type R<I extends 0 | 2> = Awaited<ReturnType<typeof upsert>[I]>;
-			const [snapshot] = results[idx] as R<0>;
-			const upserted = results[idx + 2] as R<2>;
+			const [snapshot] = results[idx] as Awaited<ReturnType<typeof insert>[0]>;
+			const upserted = results[idx + 2] as Awaited<ReturnType<typeof upsert>>;
 			if (!upserted) continue;
 
 			for (let jdx = 0; jdx < upserted.length; jdx += 1) {
