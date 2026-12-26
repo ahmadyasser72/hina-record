@@ -18,7 +18,7 @@ export const updateTrackerHourly = schedules.task({
 	cron: "0 * * * *",
 	id: "update-tracker-hourly",
 	ttl: "1h",
-	retry: { maxAttempts: 1 },
+	retry: { maxAttempts: 3 },
 
 	run: async ({ timestamp }) => {
 		const now = timestamp
