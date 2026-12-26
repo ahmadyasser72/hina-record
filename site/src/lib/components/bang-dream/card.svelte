@@ -62,7 +62,9 @@
 		{/each}
 	</div>
 
-	{#if data.$typeName === "TrackerProfileBandMember" && data.value?.limitBreakRank}
+	{#if
+		data.$typeName === "TrackerProfileBandMember" && data.value?.limitBreakRank
+	}
 		<div class="absolute top-[26%] right-[1%] grid size-1/4">
 			<assets.limitBreak class="absolute size-full" />
 			<span class="z-1 place-self-center text-[11px] font-medium text-white">

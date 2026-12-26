@@ -19,17 +19,19 @@
 
 <button
 	type="button"
-	onclick={onclick
-		? async function (event) {
-				const timeout = setTimeout(() => (loading = true), 150);
-				try {
-					await onclick.bind(event.currentTarget)(event);
-				} finally {
-					clearTimeout(timeout);
-					loading = false;
+	onclick={
+		onclick
+			? async function (event) {
+					const timeout = setTimeout(() => (loading = true), 150);
+					try {
+						await onclick.bind(event.currentTarget)(event);
+					} finally {
+						clearTimeout(timeout);
+						loading = false;
+					}
 				}
-			}
-		: undefined}
+			: undefined
+	}
 	disabled={loading}
 	{...rest}
 >

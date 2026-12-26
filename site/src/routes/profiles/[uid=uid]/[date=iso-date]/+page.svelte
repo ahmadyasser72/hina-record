@@ -443,7 +443,10 @@
 						>
 							<enhanced:img src={logo} alt={name} />
 							<div class="-mb-1 flex items-center gap-1">
-								{#if changed && (oldValue?.rank !== rank || oldValue?.level !== level)}
+								{#if
+									changed &&
+									(oldValue?.rank !== rank || oldValue?.level !== level)
+								}
 									<div class="inline-flex items-center gap-1">
 										<div class="inline-flex items-end gap-0.5">
 											<span class="text-lg font-bold">
@@ -552,7 +555,9 @@
 
 			{#if musicClear}
 				<div class="grid gap-2 divide-y divide-surface-500/25 p-2 sm:px-4">
-					{#each Object.entries(musicClear) as [kind, { hidden, ...values }] (kind)}
+					{#each
+						Object.entries(musicClear) as [kind, { hidden, ...values }] (kind)
+					}
 						<div class="flex flex-col items-center py-2">
 							<h5 class="pb-2 text-center h5">
 								{startCase(kind)}
@@ -567,7 +572,9 @@
 								<div
 									class="relative flex w-full flex-wrap justify-center gap-1"
 								>
-									{#each Object.entries(values) as [difficulty, value] (difficulty)}
+									{#each
+										Object.entries(values) as [difficulty, value] (difficulty)
+									}
 										{const previousValue = $derived(
 											oldValues.musicClear?.[kind as MusicClearKind]?.[
 												difficulty as MusicDifficulty

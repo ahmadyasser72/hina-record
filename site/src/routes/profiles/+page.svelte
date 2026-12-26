@@ -667,7 +667,8 @@
 											]),
 										),
 									]),
-								) as MusicClearFilters)}
+								) as MusicClearFilters)
+							}
 						>
 							<DeleteIcon class="size-4" />
 						</button>

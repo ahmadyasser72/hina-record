@@ -103,7 +103,8 @@
 		<Tooltip.Root portal={false} class="opacity-80">
 			{#snippet children({ data })}
 				<Tooltip.Header>
-					{dateTimeFormat(data.timestamp)} &mdash; {dateTimeFormat(
+					{dateTimeFormat(data.timestamp)} &mdash;
+					{dateTimeFormat(
 						data.timestamp.add({ hours: hoursInterval - 1, minutes: 59 }),
 					)}
 				</Tooltip.Header>
