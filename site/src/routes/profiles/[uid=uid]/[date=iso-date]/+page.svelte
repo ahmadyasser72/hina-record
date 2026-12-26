@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import ArrowLeftIcon from "@iconify-svelte/pixelarticons/arrow-left";
 	import ArrowRightIcon from "@iconify-svelte/pixelarticons/arrow-right";
+	import ChevronDownIcon from "@iconify-svelte/pixelarticons/chevron-down";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CrownIcon from "@iconify-svelte/pixelarticons/crown";
 	import ExpandIcon from "@iconify-svelte/pixelarticons/expand";
+	import EyeIcon from "@iconify-svelte/pixelarticons/eye";
 	import HashIcon from "@iconify-svelte/pixelarticons/hash";
 	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
-	import { Collapsible } from "@skeletonlabs/skeleton-svelte";
-	import { isEqual, kebabCase, omit, startCase, sumBy, zip } from "es-toolkit";
-	import { onMount } from "svelte";
+	import { useCollapsible } from "@skeletonlabs/skeleton-svelte";
+	import { isEqual, startCase, sumBy, zip } from "es-toolkit";
+	import { onMount, tick } from "svelte";
 
 	import * as assets from "#lib/bang-dream.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
@@ -17,6 +18,7 @@
 	import {
 		GbpBand,
 		GbpCharacter,
+		MusicClearKind,
 		MusicDifficulty,
 	} from "@hina-record/shared/db/types";
 	import { stripFormat } from "@hina-record/shared/format";
@@ -27,18 +29,18 @@
 	import { getAvatar } from "./avatar";
 
 	let { data }: PageProps = $props();
-	const { now, profile, situations } = $derived(data);
+	const { profile, situations } = $derived(data);
 	const { previous, next } = $derived(profile);
 
-	const get = (data: UserProfile) => ({
-		avatar: getAvatar(data.userProfileSituation, situations),
+	const get = (data?: UserProfile) => ({
+		avatar: getAvatar(data?.userProfileSituation, situations),
 
-		bandRank: nonEmpty(data.bandRankMap?.entries),
-		characterRank: nonEmpty(data.userCharacterRankMap?.entries),
-		bandRating: nonEmpty(data.userDeckTotalRatingMap?.entries),
+		bandRank: nonEmpty(data?.bandRankMap?.entries),
+		characterRank: nonEmpty(data?.userCharacterRankMap?.entries),
+		bandRating: nonEmpty(data?.userDeckTotalRatingMap?.entries),
 
 		highScoreRating: (() => {
-			if (!data.userHighScoreRating) return;
+			if (!data?.userHighScoreRating) return;
 
 			const {
 				$typeName: _,
@@ -71,7 +73,7 @@
 		})(),
 
 		musicClear: (() => {
-			if (!isExist(data.userMusicClearInfoMap?.entries)) return;
+			if (!isExist(data?.userMusicClearInfoMap?.entries)) return;
 
 			const musicClearItem = {
 				hidden: true,
@@ -116,40 +118,44 @@
 			return musicClear;
 		})(),
 
-		stageChallenge: data.stageChallengeAchievementConditionsMap?.entries,
+		stageChallenge: data?.stageChallengeAchievementConditionsMap?.entries,
 	});
 
 	const values = $derived(get(profile.data));
-	const changes = $derived.by(() => {
-		if (!previous) return [];
+	const oldValues = $derived(get(previous?.data));
+	const nextValues = $derived(get(next?.data));
 
-		const oldValues = get(previous.data);
+	const getChanges = (from: typeof previous, fromValues: typeof oldValues) => {
+		if (!from) return [];
+
 		const changes = [] as string[];
 
-		if (profile.data.userName !== previous.data.userName)
-			changes.push("Username");
-		if (profile.data.rank !== previous.data.rank) changes.push("Rank");
+		if (profile.data.userName !== from.data.userName) changes.push("Username");
+		if (profile.data.rank !== from.data.rank) changes.push("Rank");
+		if (profile.data.introduction !== from.data.introduction)
+			changes.push("Introduction");
 		if (
-			!isEqual(profile.data.mainUserDeck, previous.data.mainUserDeck) ||
+			!isEqual(profile.data.mainUserDeck, from.data.mainUserDeck) ||
 			!isEqual(
 				profile.data.mainDeckUserSituations,
-				previous.data.mainDeckUserSituations,
+				from.data.mainDeckUserSituations,
 			)
 		)
 			changes.push("Deck");
 
 		for (const [[key, newValue], oldValue] of zip(
 			Object.entries(values),
-			Object.values(oldValues),
+			Object.values(fromValues),
 		)) {
 			if (!isEqual(newValue, oldValue)) changes.push(startCase(key));
 		}
 
 		return changes;
-	});
+	};
+
+	const changes = $derived(getChanges(previous, oldValues));
 
 	const {
-		avatar,
 		bandRank,
 		characterRank,
 		bandRating,
@@ -165,140 +171,140 @@
 		const focus = document.querySelector(hash);
 		focus?.scrollIntoView({ behavior: "smooth" });
 	});
+
+	const collapsibleId = $props.id();
+	const collapsible = useCollapsible({ id: collapsibleId, defaultOpen: false });
 </script>
+
+{#snippet profileCard(
+	profile: Pick<typeof data.profile, "id" | "data" | "timestamp">,
+	avatar: (typeof values)["avatar"],
+	changes = [] as string[],
+	main = false,
+)}
+	<div
+		class={[
+			"flex flex-col gap-2 card border border-surface-200-800 px-2 py-1.5 backdrop-blur-xs sm:py-2",
+			main ? "bg-surface-50-950/50" : "bg-surface-50-950/34",
+		]}
+		style:view-transition-name="profile-card-{profile.id}"
+	>
+		<div class="mx-auto flex flex-wrap-reverse justify-center gap-0.5">
+			{#if main}
+				<span class="badge preset-filled-brand font-normal">
+					<HashIcon />
+					{data.profile.uid}
+				</span>
+			{/if}
+
+			<span class="badge preset-filled-brand font-normal">
+				<CrownIcon />
+				{profile.data.rank}
+			</span>
+
+			<span
+				class={[
+					"badge font-normal",
+					main ? "preset-tonal-brand" : "preset-outlined-surface-500",
+				]}
+			>
+				<ClockIcon />
+
+				{dateFormat(profile.timestamp.toZonedDateTimeISO("UTC"))}
+			</span>
+		</div>
+
+		<header class="flex w-full items-center gap-x-3 md:gap-x-4">
+			{#if avatar}
+				<BangDream.Card
+					class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
+					data={avatar}
+				/>
+			{/if}
+
+			<div class="flex flex-1 flex-col items-start">
+				<span
+					class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
+					title={profile.data.userName}
+				>
+					{stripFormat(profile.data.userName)}
+				</span>
+
+				{const introduction = $derived(stripFormat(profile.data.introduction))}
+				{#if introduction}
+					<span
+						class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
+						title={profile.data.introduction}
+					>
+						{introduction}
+					</span>
+				{/if}
+
+				{#if changes.length > 0}
+					<div class="flex flex-wrap gap-x-0.5 gap-y-1">
+						{#each changes as change}
+							<span class="badge preset-tonal-brand font-normal">
+								<PencilIcon />
+								{change}
+							</span>
+						{/each}
+					</div>
+				{/if}
+			</div>
+
+			{#if main}
+				<button
+					onclick={() => {
+						if (!document.startViewTransition) {
+							collapsible().setOpen(!collapsible().open);
+							return;
+						}
+
+						document.startViewTransition(async () => {
+							collapsible().setOpen(!collapsible().open);
+							await tick();
+						});
+					}}
+					class="btn-icon preset-tonal btn-lg"
+				>
+					<ExpandIcon />
+				</button>
+			{:else}
+				{const date = $derived(toIsoDate(profile.timestamp))}
+				<a
+					class="btn-icon preset-filled-brand btn-lg"
+					href="/profiles/{data.profile.uid}/{date}"
+					data-sveltekit-reset="false"
+				>
+					<EyeIcon />
+				</a>
+			{/if}
+		</header>
+	</div>
+{/snippet}
 
 <div
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="sticky top-2 z-10 mx-auto flex h-max w-9/10 flex-col gap-1 lg:order-2 lg:w-96"
+		class="sticky top-2 z-10 mx-auto flex h-max w-9/10 flex-col gap-0.5 lg:order-2 lg:w-96"
 	>
-		<Collapsible
-			class="flex flex-col gap-2 card border border-surface-200-800 bg-surface-50-950/50 px-2 py-1.5 backdrop-blur-xs sm:py-2"
-			defaultOpen={true}
-		>
-			<div class="mx-auto flex flex-wrap-reverse justify-center gap-0.5">
-				<span class="badge preset-filled-brand font-normal">
-					<HashIcon />
-					{profile.uid}
-				</span>
-				<span class="badge preset-filled-brand font-normal">
-					<CrownIcon />
-					{profile.data.rank}
-				</span>
+		{#if previous && collapsible().open}
+			{@render profileCard(previous, oldValues.avatar)}
 
-				<span
-					class={[
-						"badge font-normal",
-						Temporal.Instant.compare(
-							now.subtract({ hours: 24 * 7 }),
-							profile.timestamp,
-						) < 0
-							? "preset-tonal-brand"
-							: "preset-outlined-surface-500",
-					]}
-				>
-					<ClockIcon />
+			<ChevronDownIcon class="mx-auto size-6 text-surface-200" />
+		{/if}
 
-					{dateFormat(profile.timestamp.toZonedDateTimeISO("UTC"))}
-				</span>
-			</div>
+		{@render profileCard(profile, values.avatar, changes, true)}
 
-			<header class="flex w-full items-center gap-x-3 md:gap-x-4">
-				{#if avatar}
-					<BangDream.Card
-						class="shrink-0 max-md:-mx-2 max-md:-my-2 max-md:scale-75"
-						data={avatar}
-					/>
-				{/if}
+		{#if next}
+			{const changes = $derived(getChanges(next, nextValues))}
+			{#if collapsible().open}
+				<ChevronDownIcon class="mx-auto size-6 text-surface-200" />
 
-				<div class="flex flex-1 flex-col items-start">
-					<span
-						class="line-clamp-1 text-xs font-medium sm:text-sm md:text-base"
-						title={profile.data.userName}
-					>
-						{stripFormat(profile.data.userName)}
-					</span>
-
-					{const introduction = $derived(
-						stripFormat(profile.data.introduction),
-					)}
-					{#if introduction}
-						<span
-							class="text-start text-[10px] font-light wrap-anywhere sm:text-sm"
-							title={profile.data.introduction}
-						>
-							{introduction}
-						</span>
-					{/if}
-
-					{#if changes.length > 0}
-						<div class="flex flex-wrap gap-x-0.5 gap-y-1">
-							{#each changes as change}
-								<span class="badge preset-tonal-brand font-normal">
-									<PencilIcon />
-									{change}
-								</span>
-							{/each}
-						</div>
-					{/if}
-				</div>
-
-				<Collapsible.Trigger class="btn-icon preset-tonal btn-lg">
-					<ExpandIcon />
-				</Collapsible.Trigger>
-			</header>
-
-			<Collapsible.Content class="grid w-full grid-cols-2 gap-1">
-				{#each Object.entries(omit(values, ["avatar"])) as [key, value] (key)}
-					<a
-						href="#{kebabCase(key)}"
-						class="relative btn preset-outlined btn-xs hover:preset-tonal"
-					>
-						{startCase(key)}
-						{#if !value}
-							<span
-								class="absolute top-1/2 right-0 z-10 badge translate-x-1/2 -translate-y-1/2 preset-filled font-normal lg:translate-x-1/3"
-							>
-								hidden
-							</span>
-						{/if}
-					</a>
-				{/each}
-			</Collapsible.Content>
-		</Collapsible>
-
-		<div class="field-group grid grid-cols-2" data-sveltekit-reset="false">
-			{#if previous}
-				{const date = $derived(toIsoDate(previous.timestamp))}
-				<a
-					href="/profiles/{profile.uid}/{date}"
-					class="btn preset-filled-brand btn-sm"
-				>
-					<ArrowLeftIcon />
-					{date}
-				</a>
-			{:else}
-				<button disabled class="btn preset-filled-brand btn-sm">
-					<ArrowLeftIcon /> Older
-				</button>
+				{@render profileCard(next, nextValues.avatar, changes)}
 			{/if}
-
-			{#if next}
-				{const date = $derived(toIsoDate(next.timestamp))}
-				<a
-					href="/profiles/{profile.uid}/{date}"
-					class="btn preset-filled-brand btn-sm"
-				>
-					{date}
-					<ArrowRightIcon />
-				</a>
-			{:else}
-				<button disabled class="btn preset-filled-brand btn-sm">
-					Newer <ArrowRightIcon />
-				</button>
-			{/if}
-		</div>
+		{/if}
 	</aside>
 
 	<article
@@ -327,14 +333,27 @@
 						{const logo = $derived(assets.bands[id].logo)}
 						{const name = $derived(GbpBand[id])}
 						{const rank = $derived(bandRank[id])}
+						{const previousRank = $derived(oldValues.bandRank?.[id])}
+						{const changed = $derived(
+							previousRank !== undefined && rank !== previousRank,
+						)}
 						<div
-							class="flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
+							class="relative flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
 							title="{name} - Rank {rank}"
 						>
 							<enhanced:img src={logo} alt={name} />
 							<span class="text-xl font-bold">
 								{rank}
 							</span>
+
+							{#if changed}
+								{const delta = $derived(rank - previousRank!)}
+								<span
+									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-400-600"
+								>
+									+{delta}
+								</span>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -358,20 +377,33 @@
 			</h4>
 
 			{#if characterRank}
-				<div class="grid grid-cols-5 gap-2 py-2">
+				<div class="grid grid-cols-5 gap-x-1 gap-y-1.5 py-2">
 					{#each Object.keys(characterRank) as character (character)}
 						{const id = $derived(Number(character))}
 						{const icon = $derived(assets.characters[id].icon)}
 						{const name = $derived(GbpCharacter[id])}
 						{const rank = $derived(characterRank[id].rank)}
+						{const previousRank = $derived(oldValues.characterRank?.[id].rank)}
+						{const changed = $derived(
+							previousRank !== undefined && rank !== previousRank,
+						)}
 						<div
-							class="flex items-center justify-between gap-x-2 gap-y-1 card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 max-xl:flex-col"
+							class="relative flex items-center justify-between gap-x-1 gap-y-0.5 card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 max-xl:flex-col"
 							title="{name} - Rank {rank}"
 						>
 							<enhanced:img src={icon} alt={name} class="size-8 sm:size-12" />
 							<span class="text-xl font-bold">
 								{rank}
 							</span>
+
+							{#if changed}
+								{const delta = $derived(rank - previousRank!)}
+								<span
+									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-400-600"
+								>
+									+{delta}
+								</span>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -401,18 +433,50 @@
 						{const logo = $derived(assets.bands[id].logo)}
 						{const name = $derived(GbpBand[id])}
 						{const { level, rank, score } = $derived(bandRating[id])}
+						{const oldValue = $derived(oldValues?.bandRating?.[id])}
+						{const changed = $derived(
+							oldValue?.score !== undefined && score !== oldValue.score,
+						)}
 						<div
-							class="flex flex-col items-center card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2"
+							class="relative flex flex-col items-center card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2"
 							title="{name} - {rank.toUpperCase()}{level} / {score.toLocaleString()}"
 						>
 							<enhanced:img src={logo} alt={name} />
-							<div class="-mb-1 inline-flex items-end gap-0.5">
-								<span class="text-lg font-bold">{rank.toUpperCase()}</span>
-								<span class="font-medium">{level}</span>
+							<div class="-mb-1 flex items-center gap-1">
+								{#if changed && (oldValue?.rank !== rank || oldValue?.level !== level)}
+									<div class="inline-flex items-center gap-1">
+										<div class="inline-flex items-end gap-0.5">
+											<span class="text-lg font-bold">
+												{oldValue!.rank.toUpperCase()}
+											</span>
+										</div>
+										<ArrowRightIcon class="size-4" />
+										<div class="inline-flex items-end gap-0.5">
+											<span class="text-lg font-bold">
+												{rank.toUpperCase()}
+											</span>
+											<span class="font-medium">{level}</span>
+										</div>
+									</div>
+								{:else}
+									<div class="inline-flex items-end gap-0.5">
+										<span class="text-lg font-bold">{rank.toUpperCase()}</span>
+										<span class="font-medium">{level}</span>
+									</div>
+								{/if}
 							</div>
 							<span class="text-sm font-medium">
 								{score.toLocaleString()}
 							</span>
+
+							{#if changed}
+								{const delta = $derived(score - oldValue!.score)}
+								<span
+									class="absolute right-0.5 bottom-0.5 z-10 badge preset-filled-tertiary-400-600"
+								>
+									+{delta.toLocaleString()}
+								</span>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -437,17 +501,23 @@
 
 			{#if highScoreRating}
 				<div class="grid grid-cols-2 gap-2 py-2 sm:grid-cols-3">
-					{#each highScoreRating as [id, rating] (id)}
+					{#each highScoreRating as [id, rating], idx (id)}
 						{const logo = $derived(assets.bands[id]?.logo)}
 						{const name = $derived(GbpBand[id] ?? "Other")}
+						{const previousRating = $derived(
+							oldValues.highScoreRating?.[idx]?.[1],
+						)}
+						{const changed = $derived(
+							previousRating !== undefined && rating !== previousRating,
+						)}
 						<div
-							class="flex flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2"
+							class="relative flex flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2"
 							title="{name} - {rating.toLocaleString()}"
 						>
 							{#if logo}
 								<enhanced:img src={logo} alt={name} />
 							{:else}
-								<p class="text-4xl font-semibold opacity-80 sm:text-5xl">
+								<p class="text-4xl font-semibold opacity-60 sm:text-5xl">
 									{name}
 								</p>
 							{/if}
@@ -455,6 +525,15 @@
 							<span class="font-medium">
 								{rating.toLocaleString()}
 							</span>
+
+							{#if changed}
+								{const delta = $derived(rating - previousRating!)}
+								<span
+									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
+								>
+									+{delta}
+								</span>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -485,15 +564,34 @@
 							</h5>
 
 							{#if !hidden}
-								<div class="flex w-full flex-wrap justify-center gap-1">
+								<div
+									class="relative flex w-full flex-wrap justify-center gap-1"
+								>
 									{#each Object.entries(values) as [difficulty, value] (difficulty)}
+										{const previousValue = $derived(
+											oldValues.musicClear?.[kind as MusicClearKind]?.[
+												difficulty as MusicDifficulty
+											],
+										)}
+										{const changed = $derived(
+											previousValue !== undefined && value !== previousValue,
+										)}
 										<div
 											class="flex min-w-24 flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 sm:flex-1"
 											title="{difficulty} - {value}"
 										>
 											<span class="capitalize">{difficulty}</span>
-											<span class="text-xl font-bold">{value} </span>
+											<span class="text-xl font-bold">{value}</span>
 										</div>
+
+										{#if changed}
+											{const delta = $derived(value - previousValue!)}
+											<span
+												class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
+											>
+												+{delta}
+											</span>
+										{/if}
 									{/each}
 								</div>
 							{/if}
@@ -524,14 +622,31 @@
 					{#each Object.keys(assets.stageChallenges) as id (id)}
 						{const logo = $derived(assets.stageChallenges[Number(id)])}
 						{const stars = $derived(stageChallenge[Number(id)] ?? 0)}
+						{const previousStars = $derived(
+							oldValues.stageChallenge
+								? (oldValues.stageChallenge[Number(id)] ?? 0)
+								: undefined,
+						)}
+						{const changed = $derived(
+							previousStars !== undefined && stars !== previousStars,
+						)}
 						<div
-							class="flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
+							class="relative flex items-center gap-x-2 card border border-surface-300-700 bg-surface-50-950/25 px-4 py-2 max-sm:flex-col"
 							title="#{id} - {stars}"
 						>
 							<enhanced:img src={logo} alt={id} />
 							<span class="text-xl font-bold">
 								{stars}
 							</span>
+
+							{#if changed}
+								{const delta = $derived(stars - previousStars!)}
+								<span
+									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
+								>
+									+{delta}
+								</span>
+							{/if}
 						</div>
 					{/each}
 				</div>

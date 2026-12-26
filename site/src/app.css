@@ -16,7 +16,7 @@
 	--typo-anchor--font-family: "inherit";
 }
 
-body[data-theme="mona"] {
+main {
 	background-image:
 		radial-gradient(
 			at 27% 89%,

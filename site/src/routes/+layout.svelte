@@ -163,7 +163,7 @@
 		</Navigation.Content>
 	</Navigation>
 
-	<main class="relative p-4">
+	<main class="relative p-4" style:view-transition-name="app-content">
 		{@render children?.()}
 	</main>
 </div>

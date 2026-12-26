@@ -1,5 +1,4 @@
 import { error } from "@sveltejs/kit";
-import { uniq } from "es-toolkit";
 
 import { dateFormat } from "#lib/date.ts";
 import { db, redis, withCache } from "#lib/server/db.ts";
@@ -23,30 +22,36 @@ export const load: PageServerLoad = async ({ params }) => {
 		{ key: `profile:${params.uid}:${date.toString()}`, ttl: 60 * 60 * 24 * 7 },
 		async () => {
 			const profile = await db.query.profileSnapshots.findFirst({
-				columns: { uid: true, data: true, timestamp: true },
+				columns: { id: true, uid: true, data: true, timestamp: true },
 				where: {
 					uid: params.uid,
 					timestamp: { gte: from, lte: to },
 				},
 				with: {
 					previous: { columns: { id: true, data: true, timestamp: true } },
-					next: { columns: { id: true, timestamp: true } },
+					next: { columns: { id: true, data: true, timestamp: true } },
 				},
 			});
 			if (!profile) error(404);
+
+			const ids = new Set<number>();
+			for (const value of [profile, profile.previous, profile.next]) {
+				if (value?.data.userProfileSituation?.situationId)
+					ids.add(value?.data.userProfileSituation?.situationId);
+
+				if (value?.data.mainDeckUserSituations?.entries) {
+					for (const { situationId } of value.data.mainDeckUserSituations
+						.entries) {
+						ids.add(situationId);
+					}
+				}
+			}
 
 			const situations = await redis.json.get<
 				Record<`$.entries.${number}`, [MasterCharacterSituation]>
 			>(
 				`${GBP.master}:masterCharacterSituationMap`,
-				...uniq(
-					[
-						profile.data.userProfileSituation?.situationId,
-						...(profile.data.mainDeckUserSituations?.entries.map(
-							({ situationId }) => situationId,
-						) ?? []),
-					].filter((id) => !!id),
-				).map((id) => `$.entries.${id}`),
+				...Array.from(ids).map((id) => `$.entries.${id}`),
 			);
 
 			return { profile, situations };
