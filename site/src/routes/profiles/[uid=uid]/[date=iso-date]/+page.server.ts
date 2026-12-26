@@ -21,15 +21,16 @@ export const load: PageServerLoad = async ({ params }) => {
 	const { profile, situations } = await withCache(
 		{ key: `profile:${params.uid}:${date.toString()}`, ttl: 60 * 60 * 24 * 7 },
 		async () => {
+			const columns = { id: true, data: true, timestamp: true } as const;
 			const profile = await db.query.profileSnapshots.findFirst({
-				columns: { id: true, uid: true, data: true, timestamp: true },
+				columns,
 				where: {
 					uid: params.uid,
 					timestamp: { gte: from, lte: to },
 				},
 				with: {
-					previous: { columns: { id: true, data: true, timestamp: true } },
-					next: { columns: { id: true, data: true, timestamp: true } },
+					previous: { columns, with: { previous: { columns } } },
+					next: { columns },
 				},
 			});
 			if (!profile) error(404);
@@ -63,17 +64,18 @@ export const load: PageServerLoad = async ({ params }) => {
 	const avatar = getAvatar(profile.data.userProfileSituation, situations!);
 	return {
 		now,
+		uid: params.uid,
 		profile,
 		situations,
 
 		title: `${username} | ${stripFormat(profile.data.introduction)}`,
-		description: `${username} (${profile.uid}) profile at ${dateFormat(profile.timestamp)}`,
+		description: `${username} (${params.uid}) profile at ${dateFormat(profile.timestamp)}`,
 		background: avatar
 			? {
 					src: `/proxy/bestdori/card.splash/${avatar.resourceSetName}/${avatar.illust}.png`,
 					alt: avatar.prefix,
 					class: "opacity-80 blur-sm brightness-60 dark:brightness-40",
-					"view-transition-name": `avatar-${profile.uid}`,
+					"view-transition-name": `avatar-${params.uid}`,
 				}
 			: undefined,
 	};

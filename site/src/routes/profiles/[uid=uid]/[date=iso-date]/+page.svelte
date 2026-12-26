@@ -122,29 +122,33 @@
 	});
 
 	const values = $derived(get(profile.data));
-	const oldValues = $derived(get(previous?.data));
+	const beforePreviousValues = $derived(get(previous?.previous?.data));
+	const previousValues = $derived(get(previous?.data));
 	const nextValues = $derived(get(next?.data));
 
-	const getChanges = (from: typeof previous, fromValues: typeof oldValues) => {
+	type Profile = Pick<typeof profile, "data">;
+	const getChanges = (
+		from: Profile | null,
+		fromValues: typeof values,
+		to: Profile = profile,
+		toValues: typeof values = values,
+	) => {
 		if (!from) return [];
 
 		const changes = [] as string[];
 
-		if (profile.data.userName !== from.data.userName) changes.push("Username");
-		if (profile.data.rank !== from.data.rank) changes.push("Rank");
-		if (profile.data.introduction !== from.data.introduction)
+		if (to.data.userName !== from.data.userName) changes.push("Username");
+		if (to.data.rank !== from.data.rank) changes.push("Rank");
+		if (to.data.introduction !== from.data.introduction)
 			changes.push("Introduction");
 		if (
-			!isEqual(profile.data.mainUserDeck, from.data.mainUserDeck) ||
-			!isEqual(
-				profile.data.mainDeckUserSituations,
-				from.data.mainDeckUserSituations,
-			)
+			!isEqual(to.data.mainUserDeck, from.data.mainUserDeck) ||
+			!isEqual(to.data.mainDeckUserSituations, from.data.mainDeckUserSituations)
 		)
 			changes.push("Deck");
 
 		for (const [[key, newValue], oldValue] of zip(
-			Object.entries(values),
+			Object.entries(toValues),
 			Object.values(fromValues),
 		)) {
 			if (!isEqual(newValue, oldValue)) changes.push(startCase(key));
@@ -153,7 +157,7 @@
 		return changes;
 	};
 
-	const changes = $derived(getChanges(previous, oldValues));
+	const changes = $derived(getChanges(previous, previousValues));
 
 	const {
 		bandRank,
@@ -179,7 +183,7 @@
 {#snippet profileCard(
 	profile: Pick<typeof data.profile, "id" | "data" | "timestamp">,
 	avatar: (typeof values)["avatar"],
-	changes = [] as string[],
+	changes: string[],
 	main = false,
 )}
 	<div
@@ -193,7 +197,7 @@
 			{#if main}
 				<span class="badge preset-filled-brand font-normal">
 					<HashIcon />
-					{data.profile.uid}
+					{data.uid}
 				</span>
 			{/if}
 
@@ -273,7 +277,7 @@
 				{const date = $derived(toIsoDate(profile.timestamp))}
 				<a
 					class="btn-icon preset-filled-brand btn-lg"
-					href="/profiles/{data.profile.uid}/{date}"
+					href="/profiles/{data.uid}/{date}"
 					data-sveltekit-reset="false"
 				>
 					<EyeIcon />
@@ -289,10 +293,21 @@
 	<aside
 		class="sticky top-2 z-10 mx-auto flex h-max w-9/10 flex-col gap-0.5 lg:order-2 lg:w-96"
 	>
-		{#if previous && collapsible().open}
-			{@render profileCard(previous, oldValues.avatar)}
+		{#if previous}
+			{const changes = $derived(
+				getChanges(
+					previous.previous,
+					beforePreviousValues,
+					previous,
+					previousValues,
+				),
+			)}
 
-			<ChevronDownIcon class="mx-auto size-6 text-surface-200" />
+			{#if collapsible().open}
+				{@render profileCard(previous, previousValues.avatar, changes)}
+
+				<ChevronDownIcon class="mx-auto size-6 text-surface-200" />
+			{/if}
 		{/if}
 
 		{@render profileCard(profile, values.avatar, changes, true)}
@@ -333,7 +348,7 @@
 						{const logo = $derived(assets.bands[id].logo)}
 						{const name = $derived(GbpBand[id])}
 						{const rank = $derived(bandRank[id])}
-						{const previousRank = $derived(oldValues.bandRank?.[id])}
+						{const previousRank = $derived(previousValues.bandRank?.[id])}
 						{const changed = $derived(
 							previousRank !== undefined && rank !== previousRank,
 						)}
@@ -383,7 +398,9 @@
 						{const icon = $derived(assets.characters[id].icon)}
 						{const name = $derived(GbpCharacter[id])}
 						{const rank = $derived(characterRank[id].rank)}
-						{const previousRank = $derived(oldValues.characterRank?.[id].rank)}
+						{const previousRank = $derived(
+							previousValues.characterRank?.[id].rank,
+						)}
 						{const changed = $derived(
 							previousRank !== undefined && rank !== previousRank,
 						)}
@@ -433,7 +450,7 @@
 						{const logo = $derived(assets.bands[id].logo)}
 						{const name = $derived(GbpBand[id])}
 						{const { level, rank, score } = $derived(bandRating[id])}
-						{const oldValue = $derived(oldValues?.bandRating?.[id])}
+						{const oldValue = $derived(previousValues?.bandRating?.[id])}
 						{const changed = $derived(
 							oldValue?.score !== undefined && score !== oldValue.score,
 						)}
@@ -508,7 +525,7 @@
 						{const logo = $derived(assets.bands[id]?.logo)}
 						{const name = $derived(GbpBand[id] ?? "Other")}
 						{const previousRating = $derived(
-							oldValues.highScoreRating?.[idx]?.[1],
+							previousValues.highScoreRating?.[idx]?.[1],
 						)}
 						{const changed = $derived(
 							previousRating !== undefined && rating !== previousRating,
@@ -576,7 +593,7 @@
 										Object.entries(values) as [difficulty, value] (difficulty)
 									}
 										{const previousValue = $derived(
-											oldValues.musicClear?.[kind as MusicClearKind]?.[
+											previousValues.musicClear?.[kind as MusicClearKind]?.[
 												difficulty as MusicDifficulty
 											],
 										)}
@@ -630,8 +647,8 @@
 						{const logo = $derived(assets.stageChallenges[Number(id)])}
 						{const stars = $derived(stageChallenge[Number(id)] ?? 0)}
 						{const previousStars = $derived(
-							oldValues.stageChallenge
-								? (oldValues.stageChallenge[Number(id)] ?? 0)
+							previousValues.stageChallenge
+								? (previousValues.stageChallenge[Number(id)] ?? 0)
 								: undefined,
 						)}
 						{const changed = $derived(
