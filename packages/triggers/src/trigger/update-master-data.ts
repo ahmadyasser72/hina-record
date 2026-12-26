@@ -21,7 +21,7 @@ import { TrackerMetadataSchema } from "@hina-record/shared/gbp/gen/tracker_metad
 export const updateMasterData = schedules.task({
 	id: "update-master-data",
 	cron: "0 */12 * * *",
-	retry: { maxAttempts: 1 },
+	retry: { maxAttempts: 2, outOfMemory: { machine: "small-2x" } },
 	run: async ({ timestamp }) => {
 		const [credentials, version, hashes] = await redis()
 			.pipeline()
