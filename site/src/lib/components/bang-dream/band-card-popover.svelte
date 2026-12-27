@@ -1,7 +1,8 @@
 <script lang="ts">
 	import CircleInfoIcon from "@iconify-svelte/pixelarticons/circle-info";
-	import { Popover, usePopover } from "@skeletonlabs/skeleton-svelte";
+	import { Popover, Portal, usePopover } from "@skeletonlabs/skeleton-svelte";
 	import { omit, round, sum, sumBy } from "es-toolkit";
+	import { untrack } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 
 	import { CardParameter } from "@hina-record/shared/db/types";
@@ -13,9 +14,10 @@
 	interface Props {
 		member: TrackerProfileBandMember;
 		details: MemberPowerDetails;
+		portalled?: boolean;
 	}
 
-	const { member, details }: Props = $props();
+	const { member, details, portalled }: Props = $props();
 	const sumParameter = (parameters: Record<CardParameter, number>) =>
 		sum(Object.values(parameters));
 
@@ -31,7 +33,7 @@
 	);
 
 	const id = $props.id();
-	const popover = usePopover({ id });
+	const popover = usePopover({ id, portalled: untrack(() => portalled) });
 </script>
 
 <Popover.Provider value={popover}>
@@ -53,6 +55,16 @@
 		{/snippet}
 	</Popover.Trigger>
 
+	{#if portalled}
+		<Portal>
+			{@render content()}
+		</Portal>
+	{:else}
+		{@render content()}
+	{/if}
+</Popover.Provider>
+
+{#snippet content()}
 	<Popover.Positioner class="z-100">
 		<Popover.Content
 			class="relative grid w-full max-w-80 card border border-surface-300-700 bg-surface-50-950/20 backdrop-blur-xs sm:max-w-96"
@@ -64,7 +76,7 @@
 						src="/proxy/bestdori/card.splash/{member.resourceSetName}/{illust}.png"
 						loading="lazy"
 						alt={member.resourceSetName}
-						class="size-full object-cover"
+						class="size-full rounded-container object-cover"
 					/>
 				</div>
 			{/if}
@@ -86,9 +98,12 @@
 				</header>
 
 				<div class="flex flex-wrap gap-1">
-					<span class="badge preset-filled-brand font-normal">
-						+{details.eventPointBonus}% EP Bonus
-					</span>
+					{#if details.eventPointBonus > 0}
+						<span class="badge preset-filled-brand font-normal">
+							+{details.eventPointBonus}% EP Bonus
+						</span>
+					{/if}
+
 					<span class="badge preset-filled-brand font-normal">
 						{(
 							sumParameter(details.base) + sumParameter(details.card)
@@ -177,4 +192,4 @@
 			</div>
 		</Popover.Content>
 	</Popover.Positioner>
-</Popover.Provider>
+{/snippet}

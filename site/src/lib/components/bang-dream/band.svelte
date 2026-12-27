@@ -57,9 +57,15 @@
 
 	interface Props extends HTMLAttributes<HTMLElement> {
 		band: TrackerProfileBand;
+		portalled?: boolean;
 	}
 
-	const { band, class: className, ...rest }: Props = $props();
+	const {
+		band,
+		portalled = false,
+		class: className,
+		...rest
+	}: Props = $props();
 	const members = $derived([1, 2, 0, 3, 4].map((idx) => band.members[idx]));
 	const memberPowerDetails = $derived.by(() => {
 		const details = members.map(calculateMemberPowerDetails);
@@ -131,21 +137,25 @@
 </script>
 
 <div class={["mx-auto flex flex-col gap-0.5", className]} {...rest}>
-	<div class="flex flex-wrap gap-0.5">
-		{#each members as member, idx (member.value?.situationId)}
-			<BandCardPopover {member} details={memberPowerDetails[idx]} />
-		{/each}
-	</div>
 	<div class="flex justify-between">
-		{#if total.power.event && total.power.event !== total.power.base}
-			<span>
+		<span>{band.name}</span>
+
+		<span>
+			{#if total.power.event && total.power.event !== total.power.base}
 				{total.power.base.toLocaleString()} /
 				{total.power.event.toLocaleString()}
-			</span>
-		{:else}
-			<span>{total.power.base.toLocaleString()}</span>
-		{/if}
+			{:else}
+				{total.power.base.toLocaleString()}
+			{/if}
 
-		<span>+{total.bonus}% EP</span>
+			{#if total.bonus > 0}
+				(+{total.bonus}% EP)
+			{/if}
+		</span>
+	</div>
+	<div class="flex flex-wrap gap-0.5">
+		{#each members as member, idx (member.value?.situationId)}
+			<BandCardPopover {member} portalled details={memberPowerDetails[idx]} />
+		{/each}
 	</div>
 </div>

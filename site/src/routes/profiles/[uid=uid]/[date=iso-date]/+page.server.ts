@@ -4,7 +4,12 @@ import { dateFormat } from "#lib/date.ts";
 import { db, redis, withCache } from "#lib/server/db.ts";
 import { GBP } from "@hina-record/shared/db";
 import { stripFormat } from "@hina-record/shared/format";
-import type { MasterCharacterSituation } from "@hina-record/shared/gbp/gen/suite_master_pb";
+import type {
+	MasterAreaItem,
+	MasterCharacterSituation,
+	MasterSituationSkill,
+	MasterSkill,
+} from "@hina-record/shared/gbp/gen/suite_master_pb";
 
 import type { PageServerLoad } from "./$types";
 import { getAvatar } from "./avatar";
@@ -18,7 +23,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		date.round({ roundingMode: "floor", smallestUnit: "day" }).add({ days: 1 }),
 	].map((date) => date.toInstant());
 
-	const { profile, situations } = await withCache(
+	const { profile, areaItemsMap, situationsMap, skillsMap } = await withCache(
 		{ key: `profile:${params.uid}:${date.toString()}`, ttl: 60 * 60 * 24 * 7 },
 		async () => {
 			const columns = { id: true, data: true, timestamp: true } as const;
@@ -35,43 +40,101 @@ export const load: PageServerLoad = async ({ params }) => {
 			});
 			if (!profile) error(404);
 
-			const ids = new Set<number>();
-			for (const value of [
+			const situationIds = new Set<number>();
+			const areaItemIds = new Set<number>();
+
+			const profiles = [
 				profile,
 				profile.previous,
 				profile.previous?.previous,
 				profile.next,
-			]) {
-				if (value?.data.userProfileSituation?.situationId)
-					ids.add(value?.data.userProfileSituation?.situationId);
+			];
+
+			for (const value of profiles) {
+				if (value?.data.userProfileSituation?.situationId) {
+					situationIds.add(value?.data.userProfileSituation?.situationId);
+				}
 
 				if (value?.data.mainDeckUserSituations?.entries) {
 					for (const { situationId } of value.data.mainDeckUserSituations
 						.entries) {
-						ids.add(situationId);
+						situationIds.add(situationId);
+					}
+				}
+
+				if (value?.data.enabledUserAreaItems?.entries) {
+					for (const { areaItemId } of value.data.enabledUserAreaItems
+						.entries) {
+						areaItemIds.add(areaItemId);
 					}
 				}
 			}
 
-			const situations = await redis.json.get<
-				Record<`$.entries.${number}`, [MasterCharacterSituation]>
-			>(
-				`${GBP.master}:masterCharacterSituationMap`,
-				...Array.from(ids).map((id) => `$.entries.${id}`),
+			const [areaItemsMap, situationsMap, situationSkillsMap, skillsList] =
+				await redis
+					.pipeline()
+					.json.get(
+						`${GBP.master}:masterAreaItemMap`,
+						...Array.from(areaItemIds).map((id) => `$.entries.${id}`),
+					)
+					.json.get(
+						`${GBP.master}:masterCharacterSituationMap`,
+						...Array.from(situationIds).map((id) => `$.entries.${id}`),
+					)
+					.json.get(
+						`${GBP.master}:masterSituationSkillMap`,
+						...Array.from(situationIds).map((id) => `$.entries.${id}`),
+					)
+					.json.get(`${GBP.master}:masterSkillList`, "$.entries")
+					.exec<
+						[
+							Record<`$.entries.${number}`, [MasterAreaItem]>,
+							Record<`$.entries.${number}`, [MasterCharacterSituation]>,
+							Record<`$.entries.${number}`, [MasterSituationSkill]>,
+							[MasterSkill[]],
+						]
+					>();
+
+			const skills = new Map(
+				skillsList[0].map((skill) => [
+					`${skill.id}:${skill.level}` as const,
+					skill,
+				]),
 			);
 
-			return { profile, situations };
+			const skillsMap = {} as Record<
+				`${number}:${number}`,
+				MasterSkill & { name: string }
+			>;
+			for (const value of profiles) {
+				if (value?.data.mainDeckUserSituations?.entries) {
+					for (const { situationId, skillLevel } of value.data
+						.mainDeckUserSituations.entries) {
+						const [situation] = situationsMap[`$.entries.${situationId}`];
+						const [skill] =
+							situationSkillsMap[`$.entries.${situation.situationSkillId}`];
+						skillsMap[`${situationId}:${skillLevel}`] = {
+							...skills.get(`${skill.skillId}:${skillLevel}`)!,
+							name: skill.name,
+						};
+					}
+				}
+			}
+
+			return { profile, areaItemsMap, situationsMap, skillsMap };
 		},
 	);
 
 	const now = Temporal.Now.instant();
 	const username = stripFormat(profile.data.userName);
-	const avatar = getAvatar(profile.data.userProfileSituation, situations!);
+	const avatar = getAvatar(profile.data.userProfileSituation, situationsMap!);
 	return {
 		now,
 		uid: params.uid,
 		profile,
-		situations,
+		areaItemsMap,
+		situationsMap,
+		skillsMap,
 
 		title: `${username} | ${stripFormat(profile.data.introduction)}`,
 		description: `${username} (${params.uid}) profile at ${dateFormat(profile.timestamp)}`,

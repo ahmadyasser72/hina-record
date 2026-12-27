@@ -17,23 +17,28 @@
 	import { dateFormat, toIsoDate } from "#lib/date.ts";
 	import {
 		GbpBand,
+		GbpBandByCharacter,
 		GbpCharacter,
 		MusicClearKind,
 		MusicDifficulty,
 	} from "@hina-record/shared/db/types";
 	import { stripFormat } from "@hina-record/shared/format";
 	import type { UserProfile } from "@hina-record/shared/gbp/gen/profile_pb";
+	import type {
+		TrackerProfileBandMember,
+		MasterSituationParameterFloat,
+	} from "@hina-record/shared/gbp/gen/tracker_profile_pb";
 	import { isExist, nonEmpty } from "@hina-record/shared/helpers";
 
 	import type { PageProps } from "./$types";
 	import { getAvatar } from "./avatar";
 
 	let { data }: PageProps = $props();
-	const { profile, situations } = $derived(data);
+	const { profile, areaItemsMap, situationsMap, skillsMap } = $derived(data);
 	const { previous, next } = $derived(profile);
 
 	const get = (data?: UserProfile) => ({
-		avatar: getAvatar(data?.userProfileSituation, situations),
+		avatar: getAvatar(data?.userProfileSituation, situationsMap),
 
 		bandRank: nonEmpty(data?.bandRankMap?.entries),
 		characterRank: nonEmpty(data?.userCharacterRankMap?.entries),
@@ -284,6 +289,110 @@
 				</a>
 			{/if}
 		</header>
+
+		{#if profile.data.mainDeckUserSituations?.entries.length}
+			{const areaItems = $derived(
+				profile.data.enabledUserAreaItems?.entries
+					.map(({ areaItemId }) => areaItemsMap[`$.entries.${areaItemId}`][0])
+					.sort(
+						(a, b) =>
+							a.targetBandIds.length - b.targetBandIds.length ||
+							a.targetBandIds[0] - b.targetBandIds[0],
+					) ?? [],
+			)}
+
+			<BangDream.Band
+				portalled
+				band={{
+					$typeName: "TrackerProfileBand",
+					name: profile.data.mainUserDeck?.deckName ?? "Band",
+					areaItems: areaItems,
+					members: profile.data.mainDeckUserSituations!.entries.map(
+						(value): TrackerProfileBandMember => {
+							const [situation] =
+								situationsMap[`$.entries.${value.situationId}`];
+							const { name: skillName, ...skill } =
+								skillsMap[`${value.situationId}:${value.skillLevel}`];
+
+							const bandId =
+								GbpBandByCharacter[situation.characterId as GbpCharacter];
+							const areaItemsMultiplier = {
+								$typeName: "MasterSituationParameterFloat",
+								performance: 100,
+								technique: 100,
+								visual: 100,
+							} satisfies MasterSituationParameterFloat;
+							for (const areaItem of areaItems) {
+								if (
+									areaItem.targetBandIds.includes(bandId) &&
+									areaItem.targetAttributes.includes(situation.attribute)
+								) {
+									if (areaItem.performance)
+										areaItemsMultiplier.performance += areaItem.performance;
+									if (areaItem.technique)
+										areaItemsMultiplier.technique += areaItem.technique;
+									if (areaItem.visual)
+										areaItemsMultiplier.visual += areaItem.visual;
+								}
+							}
+
+							return {
+								$typeName: "TrackerProfileBandMember",
+								value,
+								power: situation.parameterMap[value.level],
+								skill,
+								skillName,
+								characterId: situation.characterId,
+								bandId,
+								rarity: situation.rarity,
+								attribute: situation.attribute,
+								prefix: situation.prefix,
+								resourceSetName: situation.resourceSetName,
+
+								eventPointBonus: 0,
+								powerBonus: {
+									$typeName: "TrackerProfileBandMemberBonus",
+									card: {
+										$typeName: "MasterSituationParameterFloat",
+										performance: value.userAppendParameter?.performance ?? 0,
+										technique: value.userAppendParameter?.technique ?? 0,
+										visual: value.userAppendParameter?.visual ?? 0,
+									},
+									potential: {
+										$typeName: "MasterSituationParameterFloat",
+										performance:
+											value.userAppendParameter
+												?.characterPotentialPerformance ?? 0,
+										technique:
+											value.userAppendParameter?.characterPotentialTechnique ??
+											0,
+										visual:
+											value.userAppendParameter?.characterPotentialVisual ?? 0,
+									},
+									mission: {
+										$typeName: "MasterSituationParameterFloat",
+										performance:
+											value.userAppendParameter?.characterBonusPerformance ?? 0,
+										technique:
+											value.userAppendParameter?.characterBonusTechnique ?? 0,
+										visual:
+											value.userAppendParameter?.characterBonusVisual ?? 0,
+									},
+
+									areaItemsMultiplier,
+									event: {
+										$typeName: "MasterSituationParameterFloat",
+										technique: 0,
+										performance: 0,
+										visual: 0,
+									},
+								},
+							};
+						},
+					),
+				}}
+			/>
+		{/if}
 	</div>
 {/snippet}
 
@@ -291,7 +400,7 @@
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="sticky top-2 z-10 mx-auto flex h-max w-9/10 flex-col gap-0.5 lg:order-2 lg:w-96"
+		class="sticky top-2 z-10 mx-auto flex h-max w-full flex-col gap-0.5 lg:order-2 lg:w-96"
 	>
 		{#if previous}
 			{const changes = $derived(
