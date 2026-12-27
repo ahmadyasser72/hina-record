@@ -116,11 +116,11 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal">
+						<span class="mr-1 badge preset-filled-brand font-normal">
 							Potential Bonus
 						</span>
 						{#each CardParameter as parameter}
-							<span class="badge preset-outlined-brand font-normal">
+							<span class="badge preset-tonal-brand font-normal">
 								+{(
 									100 *
 									round(
@@ -134,11 +134,11 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal">
+						<span class="mr-1 badge preset-filled-brand font-normal">
 							Mission Bonus
 						</span>
 						{#each CardParameter as parameter}
-							<span class="badge preset-outlined-brand font-normal">
+							<span class="badge preset-tonal-brand font-normal">
 								+{(
 									100 *
 									round(
@@ -152,11 +152,11 @@
 					</span>
 
 					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal">
+						<span class="mr-1 badge preset-filled-brand font-normal">
 							Items Bonus
 						</span>
 						{#each CardParameter as parameter}
-							<span class="badge preset-outlined-brand font-normal">
+							<span class="badge preset-tonal-brand font-normal">
 								+{Math.floor(
 									details.memberBasePower[parameter] *
 										(1 + details.areaItemMultiplier[parameter] / 100),
@@ -172,11 +172,11 @@
 						)
 					}
 						<span class="flex items-center gap-1">
-							<span class="mr-1 badge preset-tonal-brand font-normal">
+							<span class="mr-1 badge preset-filled-brand font-normal">
 								Event Bonus
 							</span>
 							{#each CardParameter as parameter}
-								<span class="badge preset-outlined-brand font-normal">
+								<span class="badge preset-tonal-brand font-normal">
 									+{Math.floor(
 										details.memberBasePower[parameter] *
 											(1 + details.eventMultiplier[parameter] / 100),
