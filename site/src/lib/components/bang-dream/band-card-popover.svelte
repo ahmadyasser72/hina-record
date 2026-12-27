@@ -153,7 +153,7 @@
 
 					<span class="flex items-center gap-1">
 						<span class="mr-1 badge preset-tonal-brand font-normal">
-							A. items Bonus
+							Items Bonus
 						</span>
 						{#each CardParameter as parameter}
 							<span class="badge preset-outlined-brand font-normal">
@@ -166,20 +166,26 @@
 						{/each}
 					</span>
 
-					<span class="flex items-center gap-1">
-						<span class="mr-1 badge preset-tonal-brand font-normal">
-							Event Bonus
-						</span>
-						{#each CardParameter as parameter}
-							<span class="badge preset-outlined-brand font-normal">
-								+{Math.floor(
-									details.memberBasePower[parameter] *
-										(1 + details.eventMultiplier[parameter] / 100),
-								).toLocaleString()}
-								{parameter[0].toUpperCase()}
+					{#if
+						CardParameter.some(
+							(parameter) => details.eventMultiplier[parameter] > 0,
+						)
+					}
+						<span class="flex items-center gap-1">
+							<span class="mr-1 badge preset-tonal-brand font-normal">
+								Event Bonus
 							</span>
-						{/each}
-					</span>
+							{#each CardParameter as parameter}
+								<span class="badge preset-outlined-brand font-normal">
+									+{Math.floor(
+										details.memberBasePower[parameter] *
+											(1 + details.eventMultiplier[parameter] / 100),
+									).toLocaleString()}
+									{parameter[0].toUpperCase()}
+								</span>
+							{/each}
+						</span>
+					{/if}
 
 					{#if details.areaItemMultiplier.assumeMax}
 						<span class="badge preset-filled-warning-500 font-normal">
