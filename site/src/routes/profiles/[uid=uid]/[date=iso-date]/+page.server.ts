@@ -36,7 +36,12 @@ export const load: PageServerLoad = async ({ params }) => {
 			if (!profile) error(404);
 
 			const ids = new Set<number>();
-			for (const value of [profile, profile.previous, profile.next]) {
+			for (const value of [
+				profile,
+				profile.previous,
+				profile.previous?.previous,
+				profile.next,
+			]) {
 				if (value?.data.userProfileSituation?.situationId)
 					ids.add(value?.data.userProfileSituation?.situationId);
 
