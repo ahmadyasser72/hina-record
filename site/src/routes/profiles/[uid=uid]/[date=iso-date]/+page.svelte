@@ -364,7 +364,7 @@
 							{#if changed}
 								{const delta = $derived(rank - previousRank!)}
 								<span
-									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-400-600"
+									class="absolute right-0.5 bottom-1 z-5 badge preset-filled-tertiary-400-600"
 								>
 									+{delta}
 								</span>
@@ -416,7 +416,7 @@
 							{#if changed}
 								{const delta = $derived(rank - previousRank!)}
 								<span
-									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-400-600"
+									class="absolute right-0.5 bottom-1 z-5 badge preset-filled-tertiary-400-600"
 								>
 									+{delta}
 								</span>
@@ -492,7 +492,7 @@
 							{#if changed}
 								{const delta = $derived(score - oldValue!.score)}
 								<span
-									class="absolute right-0.5 bottom-0.5 z-10 badge preset-filled-tertiary-400-600"
+									class="absolute right-0.5 bottom-0.5 z-5 badge preset-filled-tertiary-400-600"
 								>
 									+{delta.toLocaleString()}
 								</span>
@@ -549,7 +549,7 @@
 							{#if changed}
 								{const delta = $derived(rating - previousRating!)}
 								<span
-									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
+									class="absolute right-0.5 bottom-1 z-5 badge preset-filled-tertiary-500"
 								>
 									+{delta}
 								</span>
@@ -586,9 +586,7 @@
 							</h5>
 
 							{#if !hidden}
-								<div
-									class="relative flex w-full flex-wrap justify-center gap-1"
-								>
+								<div class="flex w-full flex-wrap justify-center gap-1">
 									{#each
 										Object.entries(values) as [difficulty, value] (difficulty)
 									}
@@ -601,21 +599,21 @@
 											previousValue !== undefined && value !== previousValue,
 										)}
 										<div
-											class="flex min-w-24 flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 sm:flex-1"
+											class="relative flex min-w-24 flex-col items-center justify-center card border border-surface-300-700 bg-surface-50-950/25 px-3 py-2 sm:flex-1"
 											title="{difficulty} - {value}"
 										>
 											<span class="capitalize">{difficulty}</span>
 											<span class="text-xl font-bold">{value}</span>
-										</div>
 
-										{#if changed}
-											{const delta = $derived(value - previousValue!)}
-											<span
-												class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
-											>
-												+{delta}
-											</span>
-										{/if}
+											{#if changed}
+												{const delta = $derived(value - previousValue!)}
+												<span
+													class="absolute right-0.5 bottom-1 z-5 badge preset-filled-tertiary-500"
+												>
+													+{delta}
+												</span>
+											{/if}
+										</div>
 									{/each}
 								</div>
 							{/if}
@@ -666,7 +664,7 @@
 							{#if changed}
 								{const delta = $derived(stars - previousStars!)}
 								<span
-									class="absolute right-0.5 bottom-1 z-10 badge preset-filled-tertiary-500"
+									class="absolute right-0.5 bottom-1 z-5 badge preset-filled-tertiary-500"
 								>
 									+{delta}
 								</span>
