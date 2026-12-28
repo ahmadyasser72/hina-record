@@ -583,7 +583,11 @@
 
 						track("tracker.chart", {});
 					}}
-					disabled={!!params.musicId || display === "border"}
+					disabled={
+						reference.snapshots.length === 0 ||
+						!!params.musicId ||
+						display === "border"
+					}
 				>
 					<ChartLineIcon />
 					<span class="max-sm:hidden">Chart</span>
