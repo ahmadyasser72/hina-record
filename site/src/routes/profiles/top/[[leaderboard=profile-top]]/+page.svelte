@@ -6,6 +6,7 @@
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import { Menu, SegmentedControl } from "@skeletonlabs/skeleton-svelte";
 	import { startCase } from "es-toolkit";
+	import { WindowVirtualizer } from "virtua/svelte";
 
 	import * as assets from "#lib/bang-dream.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
@@ -78,10 +79,13 @@
 				<h5 class="h5">{data.by}</h5>
 			</header>
 
-			<div class="flex flex-wrap justify-center gap-2 p-4">
-				{#await leaderboard}
-					<span class="chip preset-tonal font-normal">Loading...</span>
-				{:then { aggregate, count }}
+			<svelte:boundary>
+				{#snippet pending()}
+					<LoaderIcon class="size-4 animate-spin" />
+				{/snippet}
+
+				{const { aggregate, count } = $derived(await leaderboard)}
+				<div class="flex flex-wrap justify-center gap-2 p-4">
 					<span class="chip preset-filled-brand font-normal">
 						Tracked {aggregate.stats.count}/{count}
 					</span>
@@ -106,8 +110,8 @@
 							).toLocaleString()}
 						</span>
 					{/each}
-				{/await}
-			</div>
+				</div>
+			</svelte:boundary>
 		</div>
 	</aside>
 	<article
@@ -392,19 +396,40 @@
 			</Menu>
 		</header>
 
-		{#await leaderboard}
-			<PageLoader class="flex-1" />
-		{:then { results }}
+		<svelte:boundary>
+			{#snippet pending()}
+				<PageLoader class="flex-1" />
+			{/snippet}
+
+			{let { results, next } = $derived(await leaderboard)}
 			{#if results.length === 0}
 				<div class="bg-base-200/50 card p-8 text-center">
 					<p class="opacity-75">No entries found for this leaderboard.</p>
 				</div>
 			{:else}
-				<div class="my-auto grid divide-y divide-surface-500/50">
-					{#each results as entry (entry.uid)}
+				{const ranked = $derived(
+					results.reduce(
+						(acc, next, idx) => {
+							const previous = acc.at(idx - 1);
+							acc.push({
+								...next,
+								position:
+									previous && previous?.value === next.value
+										? previous.position
+										: idx + 1,
+							});
+
+							return acc;
+						},
+						[] as ((typeof results)[number] & { position: number })[],
+					),
+				)}
+
+				<WindowVirtualizer data={ranked} getKey={({ uid }) => uid}>
+					{#snippet children(entry, idx)}
 						<a
 							href="/profiles/{entry.uid}/{toIsoDate(
-								new Date(entry.timestamp).toTemporalInstant(),
+								new Date(entry.timestamp),
 							)}"
 							class="grid gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:px-4"
 						>
@@ -451,9 +476,44 @@
 								</div>
 							</div>
 						</a>
-					{/each}
-				</div>
+
+						{#if idx === results.length - 1 && next}
+							{let observer = $state<IntersectionObserver>()}
+							{let loading = $state(false)}
+							<div
+								class="grid place-items-center px-3 py-2"
+								{@attach (element) => {
+									observer ??= new IntersectionObserver(
+										(entries) => {
+											if (loading) return;
+
+											for (const { isIntersecting } of entries) {
+												if (!isIntersecting) continue;
+
+												loading = true;
+												getLeaderboard({
+													type: params.leaderboard ?? "rank.player",
+													page: next,
+												})
+													.then((nextPage) => {
+														results = [...results, ...nextPage.results];
+														next = nextPage.next;
+													})
+													.finally(() => (loading = false));
+											}
+										},
+										{ threshold: 0.5 },
+									);
+
+									observer.observe(element);
+								}}
+							>
+								<LoaderIcon class="size-12 animate-spin" />
+							</div>
+						{/if}
+					{/snippet}
+				</WindowVirtualizer>
 			{/if}
-		{/await}
+		</svelte:boundary>
 	</article>
 </div>

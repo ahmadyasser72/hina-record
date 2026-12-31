@@ -10,8 +10,11 @@ import {
 } from "@hina-record/shared/db";
 
 export const getLeaderboard = query(
-	z.object({ type: ProfileLeaderboard }),
-	async ({ type }) => {
+	z.object({
+		type: ProfileLeaderboard,
+		page: z.number().positive().default(1),
+	}),
+	async ({ type, page }) => {
 		return withCache(
 			{
 				key: `profiles:top:${type}`,
@@ -21,9 +24,12 @@ export const getLeaderboard = query(
 			async () => {
 				const index = await searchPlayerProfiles(redis);
 
+				const pageSize = 25;
+				const offset = (page - 1) * pageSize;
 				const [results, aggregate, { count }] = await Promise.all([
 					index.query({
-						limit: 25,
+						offset,
+						limit: pageSize,
 						orderBy: { [type]: "DESC" },
 					}),
 					index.aggregate({
@@ -52,13 +58,13 @@ export const getLeaderboard = query(
 				return {
 					aggregate,
 					count,
+					next: aggregate.stats.count > page * pageSize ? page + 1 : undefined,
 					results: results.map(({ key, data }, idx) => ({
 						...(data as unknown as PlayerProfileJSON),
 						uid: key.replace(GBP.playersJSON, "").slice(1),
 						value:
 							type.split(".").reduce((acc, next) => acc[next], data as any) ??
 							0,
-						position: idx + 1,
 					})),
 				};
 			},
