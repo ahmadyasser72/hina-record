@@ -39,7 +39,7 @@
 	class="mx-auto grid min-h-128 w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="sticky top-2 z-10 mx-auto flex h-max w-full flex-col gap-2 lg:order-2 lg:w-96"
+		class="top-2 z-10 mx-auto flex h-max w-full flex-col gap-2 lg:sticky lg:order-2 lg:w-96"
 	>
 		{let selected = $state("top")}
 		{let loading = $state(false)}
