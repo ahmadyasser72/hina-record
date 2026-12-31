@@ -1,3 +1,5 @@
+import { isDate } from "es-toolkit";
+
 type Formattable = Temporal.Instant | Temporal.ZonedDateTime;
 
 export const dateTimeFormat = (value: Formattable) =>
@@ -55,7 +57,12 @@ export const toDate = <T extends Formattable | undefined>(value: T) =>
 		? Date | undefined
 		: Date;
 
-export const toIsoDate = (value: Formattable) =>
-	("toZonedDateTimeISO" in value ? value.toZonedDateTimeISO("UTC") : value)
+export const toIsoDate = (value: Formattable | Date) => {
+	if (isDate(value)) return value.toISOString().split("T")[0];
+
+	return (
+		"toZonedDateTimeISO" in value ? value.toZonedDateTimeISO("UTC") : value
+	)
 		.toString()
 		.split("T")[0];
+};
