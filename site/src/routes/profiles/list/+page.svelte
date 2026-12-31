@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { snapshot } from "$app/navigation";
+	import { goto, snapshot } from "$app/navigation";
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CollapseIcon from "@iconify-svelte/pixelarticons/collapse";
@@ -9,7 +9,11 @@
 	import IconCategoryIcon from "@iconify-svelte/pixelarticons/icon-category";
 	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
 	import SearchIcon from "@iconify-svelte/pixelarticons/search";
-	import { Collapsible, Popover } from "@skeletonlabs/skeleton-svelte";
+	import {
+		Collapsible,
+		Popover,
+		SegmentedControl,
+	} from "@skeletonlabs/skeleton-svelte";
 	import { capitalize, omit, startCase } from "es-toolkit";
 	import { Debounced, watch } from "runed";
 	import { untrack } from "svelte";
@@ -199,9 +203,40 @@
 </script>
 
 <div class="flex min-h-full flex-col gap-4">
+	{let selected = $state("list")}
+	{let loading = $state(false)}
+	<SegmentedControl
+		value={selected}
+		onValueChange={async ({ value }) => {
+			selected = value!;
+			loading = true;
+			try {
+				await goto(`/profiles/${value}`);
+			} finally {
+				loading = false;
+			}
+		}}
+		disabled={loading}
+		class="mx-auto w-full max-w-96"
+		style="view-transition-name: profiles-page-select"
+	>
+		<SegmentedControl.Control>
+			<SegmentedControl.Indicator />
+			<SegmentedControl.Item value="list">
+				<SegmentedControl.ItemText>Profiles/List</SegmentedControl.ItemText>
+				<SegmentedControl.ItemHiddenInput />
+			</SegmentedControl.Item>
+			<SegmentedControl.Item value="top">
+				<SegmentedControl.ItemText>Profiles/Top</SegmentedControl.ItemText>
+				<SegmentedControl.ItemHiddenInput />
+			</SegmentedControl.Item>
+		</SegmentedControl.Control>
+	</SegmentedControl>
+
 	<Popover>
 		<Popover.Anchor
 			class="sticky top-2 z-10 w-full max-w-96 place-self-center rounded-container border border-surface-300-700 bg-surface-50-950/20 p-2 backdrop-blur-xs"
+			style="view-transition-name: profiles-page-sticky"
 		>
 			<div class="grid gap-2">
 				<div class="field-group grid-cols-[auto_1fr_auto]">

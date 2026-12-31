@@ -89,9 +89,9 @@ export const bands = {
 export const stageChallenges = {
 	1: band_1_logo,
 	2: band_2_logo,
-	3: band_3_logo,
-	4: band_4_logo,
-	5: band_5_logo,
+	3: band_4_logo,
+	4: band_5_logo,
+	5: band_3_logo,
 	6: band_21_logo,
 	7: band_18_logo,
 	169: stage_challenge_169,
