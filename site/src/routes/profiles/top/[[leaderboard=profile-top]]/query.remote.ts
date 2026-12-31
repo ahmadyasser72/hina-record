@@ -59,7 +59,7 @@ export const getLeaderboard = query(
 					aggregate,
 					count,
 					next: aggregate.stats.count > page * pageSize ? page + 1 : undefined,
-					results: results.map(({ key, data }, idx) => ({
+					results: results.map(({ key, data }) => ({
 						...(data as unknown as PlayerProfileJSON),
 						uid: key.replace(GBP.playersJSON, "").slice(1),
 						value:
