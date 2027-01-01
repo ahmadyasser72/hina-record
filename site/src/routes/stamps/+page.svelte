@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { page } from "$app/state";
-	import PlayIcon from "@iconify-svelte/pixelarticons/play";
+	import Volume2Icon from "@iconify-svelte/pixelarticons/volume-2";
 	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
-	import { onMount } from "svelte";
+	import { chunk } from "es-toolkit";
+	import { MediaQuery } from "svelte/reactivity";
+	import { WindowVirtualizer } from "virtua/svelte";
 
 	import { track } from "#lib/analytics.ts";
 	import PageLoader from "#lib/components/page-loader.svelte";
@@ -12,20 +13,12 @@
 
 	let { data: _ }: PageProps = $props();
 
+	const isLarge = new MediaQuery("width >= 64rem");
+	const isExtraLarge = new MediaQuery("width >= 80rem");
+
 	let selected = $state<string>();
 	let sort = $state<"default" | "latest">("latest");
 	let showVoiced = $state(true);
-
-	onMount(async () => {
-		const hash = page.url.hash;
-		if (!hash) return;
-
-		await getStamps();
-		const id = hash.slice(1);
-		const focus = document.querySelector<HTMLElement>(`[data-stamp=${id}]`);
-		focus?.scrollIntoView({ behavior: "smooth", block: "center" });
-		if (focus) selected = focus.dataset.stamp;
-	});
 </script>
 
 <div class="flex min-h-full flex-col gap-4">
@@ -55,97 +48,105 @@
 		</label>
 	</div>
 
-	{#await getStamps()}
-		<PageLoader class="flex-1" />
-	{:then data}
-		{#if data}
-			{const stamps = $derived.by(() => {
-				const all = Object.values(data[0]);
-				const stamps = showVoiced
-					? all
-					: all.filter(({ withVoice }) => !withVoice);
+	<svelte:boundary>
+		{#snippet pending()}
+			<PageLoader class="flex-1" />
+		{/snippet}
 
-				return (
-					sort === "latest"
-						? stamps.toSorted((a, b) => {
-								if (a.publishedAt == b.publishedAt) return 0;
-								if (!a.publishedAt) return 1;
-								if (!b.publishedAt) return -1;
+		{const data = $derived(await getStamps())}
+		{const stamps = $derived.by(() => {
+			const all = Object.values(data![0]);
+			const stamps = showVoiced
+				? all
+				: all.filter(({ withVoice }) => !withVoice);
 
-								return Number(b.publishedAt) - Number(a.publishedAt);
-							})
-						: stamps
-				).toSorted((a, b) => {
-					if (a.withVoice == b.withVoice) return 0;
-					if (!a.withVoice) return 1;
-					if (!b.withVoice) return -1;
+			return (
+				sort === "latest"
+					? stamps.toSorted((a, b) => {
+							if (a.publishedAt == b.publishedAt) return 0;
+							if (!a.publishedAt) return 1;
+							if (!b.publishedAt) return -1;
 
-					return Number(b.withVoice) - Number(a.withVoice);
-				});
-			})}
+							return Number(b.publishedAt) - Number(a.publishedAt);
+						})
+					: stamps
+			).toSorted((a, b) => {
+				if (a.withVoice == b.withVoice) return 0;
+				if (!a.withVoice) return 1;
+				if (!b.withVoice) return -1;
 
-			<div class="grid grid-cols-3 gap-2 lg:grid-cols-6 xl:grid-cols-8">
-				{#each stamps as stamp (stamp.id)}
-					{let audio = $state<HTMLAudioElement>()}
-					{let playing = $state(false)}
-					{const voiced = $derived(stamp.voice && stamp.withVoice)}
-					<a
-						class={[
-							"relative scroll-mt-2 card border-2 bg-surface-50-950/40 p-2 backdrop-blur-xs",
-							selected === stamp.image
-								? "border-primary-500"
-								: "border-dashed border-surface-300-700",
-						]}
-						data-stamp={stamp.image}
-						href="#{stamp.image}"
-						onclick={(event) => {
-							selected = stamp.image;
-							event.currentTarget.scrollIntoView({
-								behavior: "smooth",
-								block: "center",
-							});
+				return Number(b.withVoice) - Number(a.withVoice);
+			});
+		})}
 
-							if (!voiced) {
-								track("stamp.click", { stamp: stamp.image });
-								return;
-							} else if (playing) {
-								return;
-							}
+		<WindowVirtualizer
+			data={chunk(stamps, isExtraLarge.current ? 8 : isLarge.current ? 6 : 3)}
+			getKey={(stamps) => stamps.map(({ id }) => id).join(".")}
+		>
+			{#snippet children(stamps)}
+				<div class="my-1 grid grid-cols-3 gap-2 lg:grid-cols-6 xl:grid-cols-8">
+					{#each stamps as stamp (stamp.id)}
+						{let audio = $state<HTMLAudioElement>()}
+						{let playing = $state(false)}
+						{const voiced = $derived(stamp.voice && stamp.withVoice)}
+						<button
+							class={[
+								"relative card border-2 bg-surface-50-950/40 p-2 backdrop-blur-xs",
+								selected === stamp.image
+									? "border-primary-500"
+									: "border-dashed border-surface-300-700",
+							]}
+							onclick={(event) => {
+								selected = stamp.image;
+								event.currentTarget.scrollIntoView({
+									behavior: "smooth",
+									block: "center",
+								});
 
-							audio ??= new Audio(
-								`/proxy/bestdori/stamp.audio/${stamp.voice}.mp3`,
-							);
-							audio.addEventListener("ended", () => (playing = false), {
-								once: true,
-							});
+								if (!voiced) {
+									track("stamp.click", { stamp: stamp.image });
+									return;
+								} else if (playing) {
+									return;
+								}
 
-							playing = true;
-							audio.play();
-							track("stamp.play", {
-								stamp: stamp.image,
-								voice: stamp.voice,
-							});
-						}}
-						style:view-transition-name={stamp.image}
-					>
-						<img
-							src="/proxy/bestdori/stamp.image/{stamp.image}.png"
-							alt={stamp.image}
-							loading="lazy"
-							class="aspect-40/33 w-full"
-						/>
+								audio ??= new Audio(
+									`/proxy/bestdori/stamp.audio/${stamp.voice}.mp3`,
+								);
+								audio.addEventListener("ended", () => (playing = false), {
+									once: true,
+								});
 
-						{#if voiced}
-							<button
-								class="absolute right-1 bottom-1 btn-icon preset-tonal-brand backdrop-blur-xs btn-sm"
-								disabled={playing}
-							>
-								<PlayIcon />
-							</button>
-						{/if}
-					</a>
-				{/each}
-			</div>
-		{/if}
-	{/await}
+								playing = true;
+								audio.play();
+								track("stamp.play", {
+									stamp: stamp.image,
+									voice: stamp.voice,
+								});
+							}}
+							style:view-transition-name={stamp.image}
+							disabled={playing}
+						>
+							<img
+								src="/proxy/bestdori/stamp.image/{stamp.image}.png"
+								alt={stamp.image}
+								loading="lazy"
+								class="aspect-40/33 w-full"
+							/>
+
+							{#if voiced}
+								<div
+									class="absolute right-1 bottom-1 btn-icon preset-tonal-brand backdrop-blur-xs btn-sm"
+								>
+									<Volume2Icon />
+								</div>
+							{/if}
+						</button>
+					{/each}
+				</div>
+			{/snippet}
+		</WindowVirtualizer>
+
+		<div class="grid grid-cols-3 gap-2 lg:grid-cols-6 xl:grid-cols-8"></div>
+	</svelte:boundary>
 </div>
