@@ -20,7 +20,7 @@
 		"devalue": "6.0.4",
 		"drizzle-orm": "1.0.0-rc.5-ab785fc",
 		"es-toolkit": "1.54.0",
-		"nope-id": "1.4.2",
+		"nope-id": "1.4.3",
 		"temporal-polyfill": "1.0.9",
 		"xxhash-wasm": "1.1.0",
 		"zod": "4.6.7"
