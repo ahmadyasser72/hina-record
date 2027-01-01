@@ -17,7 +17,7 @@ export const getLeaderboard = query(
 	async ({ type, page }) => {
 		const index = await searchPlayerProfiles(redis);
 
-		const pageSize = 25;
+		const pageSize = 64;
 		const offset = (page - 1) * pageSize;
 		const now = Temporal.Now.instant().round({
 			smallestUnit: "hours",

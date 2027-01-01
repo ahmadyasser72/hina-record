@@ -7,6 +7,7 @@
 	import DeleteIcon from "@iconify-svelte/pixelarticons/delete";
 	import HashIcon from "@iconify-svelte/pixelarticons/hash";
 	import IconCategoryIcon from "@iconify-svelte/pixelarticons/icon-category";
+	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import PencilIcon from "@iconify-svelte/pixelarticons/pencil";
 	import SearchIcon from "@iconify-svelte/pixelarticons/search";
 	import {
@@ -266,11 +267,12 @@
 
 				<Collapsible>
 					<Collapsible.Trigger class="btn preset-tonal btn-sm">
-						{#await profilesData}
-							searching...
-						{:then { count }}
+						{#if profilesData.ready}
+							{const { count } = $derived(profilesData.current)}
 							{count} result{count !== 1 ? "s" : ""}
-						{/await}
+						{:else}
+							searching...
+						{/if}
 
 						<CollapseIcon />
 					</Collapsible.Trigger>
@@ -297,14 +299,8 @@
 						</div>
 
 						<div class="flex max-w-full flex-wrap justify-center gap-1">
-							{#await profilesData}
-								{#each changes as key}
-									<button class="btn preset-tonal-brand btn-xs" disabled>
-										{key}
-										<span class="badge preset-filled-brand">~</span>
-									</button>
-								{/each}
-							{:then { byChanges }}
+							{#if profilesData.ready}
+								{const { byChanges } = $derived(profilesData.current)}
 								{#each byChanges as [key, count] (key)}
 									<button
 										class={[
@@ -323,7 +319,14 @@
 										<span class="badge preset-filled-brand">{count}</span>
 									</button>
 								{/each}
-							{/await}
+							{:else}
+								{#each changes as key}
+									<button class="btn preset-tonal-brand btn-xs" disabled>
+										{key}
+										<span class="badge preset-filled-brand">~</span>
+									</button>
+								{/each}
+							{/if}
 						</div>
 					</Collapsible.Content>
 				</Collapsible>
@@ -751,9 +754,8 @@
 		</Popover.Positioner>
 	</Popover>
 
-	{#await profilesData}
-		<PageLoader class="flex-1" />
-	{:then { profiles }}
+	{#if profilesData.ready}
+		{let { profiles, next } = $derived(profilesData.current)}
 		<WindowMasonry
 			data={profiles}
 			lanes={isExtraLarge.current ? 4 : isLarge.current ? 3 : 2}
@@ -842,5 +844,42 @@
 				</a>
 			{/snippet}
 		</WindowMasonry>
-	{/await}
+
+		{#if next}
+			{let observer = $state<IntersectionObserver>()}
+			{let loading = $state(false)}
+			<div
+				class="grid place-items-center px-3 py-2"
+				{@attach (element) => {
+					observer ??= new IntersectionObserver(
+						(entries) => {
+							if (loading) return;
+
+							for (const { isIntersecting } of entries) {
+								if (!isIntersecting) continue;
+
+								loading = true;
+								getProfiles({
+									...filters.current,
+									page: next,
+								})
+									.then((nextPage) => {
+										profiles = [...profiles, ...nextPage.profiles];
+										next = nextPage.next;
+									})
+									.finally(() => (loading = false));
+							}
+						},
+						{ threshold: 0.5 },
+					);
+
+					observer.observe(element);
+				}}
+			>
+				<LoaderIcon class="size-12 animate-spin" />
+			</div>
+		{/if}
+	{:else}
+		<PageLoader class="flex-1" />
+	{/if}
 </div>

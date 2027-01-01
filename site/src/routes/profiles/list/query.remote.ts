@@ -43,6 +43,8 @@ export const getProfiles = query(
 
 			changes: z.array(z.string()),
 			lastUpdate: z.enum(["1d", "3d", "7d", "30d", "all"]),
+
+			page: z.number().positive().default(1),
 		})
 		.partial(),
 	async ({
@@ -55,6 +57,7 @@ export const getProfiles = query(
 		musicClearKinds,
 		changes,
 		lastUpdate = "1d",
+		page = 1,
 	}) => {
 		const filters: Record<string, any> = { $must: {} };
 
@@ -71,10 +74,7 @@ export const getProfiles = query(
 		const within = ({ min, max }: LevelFilter) => ({ $gte: min, $lte: max });
 
 		if (playerLevel) {
-			filters.$must["rank.player"] = {
-				$gte: playerLevel.min,
-				$lte: playerLevel.max,
-			};
+			filters.$must["rank.player"] = within(playerLevel);
 		}
 
 		if (isExist(bandLevels)) {
@@ -127,11 +127,13 @@ export const getProfiles = query(
 
 		if (!isExist(filters.$must)) delete filters.$must;
 
+		const pageSize = 64;
+		const offset = (page - 1) * pageSize;
 		return withCache(
 			{
 				key: isExist(filters)
-					? `profiles:search:${now}:${xxhash.h32ToString(JSON.stringify(filters))}`
-					: `profiles:list:${now}`,
+					? `profiles:search:${now}:${xxhash.h32ToString(JSON.stringify(filters))}:${page}`
+					: `profiles:list:${now}:${page}`,
 				ttl: 60 * 60,
 				useDevalue: false,
 			},
@@ -147,7 +149,8 @@ export const getProfiles = query(
 
 				const [results, { count }, { byChanges }] = await Promise.all([
 					index.query({
-						limit: 64,
+						offset,
+						limit: pageSize,
 						filter,
 						orderBy: hasFilter ? undefined : { id: "DESC" },
 					}),
@@ -162,6 +165,7 @@ export const getProfiles = query(
 
 				return {
 					count,
+					next: count > page * pageSize ? page + 1 : undefined,
 					byChanges: [
 						...byChanges.buckets.map(({ key, docCount }) => [key, docCount]),
 						["others", byChanges.sumOtherDocCount],
