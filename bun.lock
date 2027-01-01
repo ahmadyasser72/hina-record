@@ -58,8 +58,8 @@
       "name": "site",
       "version": "0.0.1",
       "dependencies": {
-        "@fontsource-variable/cause": "6.0.0",
-        "@fontsource/zen-maru-gothic": "6.0.0",
+        "@fontsource-variable/cause": "6.0.1",
+        "@fontsource/kosugi-maru": "6.0.1",
         "@hina-record/shared": "workspace:*",
         "@iconify-svelte/pixelarticons": "1.0.8",
         "@magic-spells/dialog-panel": "2.0.3",
@@ -224,9 +224,9 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/cause": ["@fontsource-variable/cause@6.0.0", "", {}, "sha512-citvFAyVdMsFm+vAH5fcfOJrcSNi0ULg2Idgk3aWqggaYc3F7Pzp4stj6p/8iO46pATZjyebgFcx/aObIP6CWQ=="],
+    "@fontsource-variable/cause": ["@fontsource-variable/cause@6.0.1", "", {}, "sha512-GW/XU5WcTMve8HcRt5ZoBlKsYjFsLCfCkkyp693w28WkXqjqCqmom8rUN9j6iVRloZvo3TTXFESMVh8emE7VBg=="],
 
-    "@fontsource/zen-maru-gothic": ["@fontsource/zen-maru-gothic@6.0.0", "", {}, "sha512-oV2PbLQklG6LS2iD/GpECOHDw/1WWnFC/+g8EijzqwlmvTgjjbtr1X5Vx7gv6Ts21sS2i68O5T/MpRL9HkRZig=="],
+    "@fontsource/kosugi-maru": ["@fontsource/kosugi-maru@6.0.1", "", {}, "sha512-UaXCNYZTXVSZrff/lRShm7Xpg0Q6p9QibFsc1bOfwzH8sPmCHnpcpV99Burs0f1wzHcoNq7/+Wsx+SiTvICvgA=="],
 
     "@google-cloud/precise-date": ["@google-cloud/precise-date@4.0.0", "", {}, "sha512-1TUx3KdaU3cN7nfCdNf+UVqA/PSX29Cjcox3fZZBtINlRrXVTmUkQnCKv2MbBUbCopbK4olAT1IHl76uZyCiVA=="],
 

@@ -18,8 +18,8 @@
 		"gen": "wrangler types"
 	},
 	"dependencies": {
-		"@fontsource-variable/cause": "6.0.0",
-		"@fontsource/zen-maru-gothic": "6.0.0",
+		"@fontsource-variable/cause": "6.0.1",
+		"@fontsource/kosugi-maru": "6.0.1",
 		"@hina-record/shared": "workspace:*",
 		"@iconify-svelte/pixelarticons": "1.0.8",
 		"@magic-spells/dialog-panel": "2.0.3",

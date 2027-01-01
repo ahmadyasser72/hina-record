@@ -6,13 +6,13 @@
 @import "layerchart/skeleton-5.css";
 
 @import "@fontsource-variable/cause";
-@import "@fontsource/zen-maru-gothic";
+@import "@fontsource/kosugi-maru";
 
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 [data-theme="mona"] {
-	--typo-heading--font-family: "Cause Variable", "Zen Maru Gothic", sans-serif;
-	--typo-base--font-family: "Cause Variable", "Zen Maru Gothic", sans-serif;
+	--typo-heading--font-family: "Cause Variable", "Kosugi Maru", sans-serif;
+	--typo-base--font-family: "Cause Variable", "Kosugi Maru", sans-serif;
 	--typo-anchor--font-family: "inherit";
 }
 
