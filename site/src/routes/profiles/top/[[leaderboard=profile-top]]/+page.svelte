@@ -28,7 +28,7 @@
 
 	let { data, params }: PageProps = $props();
 
-	let leaderboard = $derived(
+	const leaderboardData = $derived(
 		getLeaderboard({ type: params.leaderboard ?? "rank.player" }),
 	);
 
@@ -79,13 +79,9 @@
 				<h5 class="h5">{data.by}</h5>
 			</header>
 
-			<svelte:boundary>
-				{#snippet pending()}
-					<LoaderIcon class="size-4 animate-spin" />
-				{/snippet}
-
-				{const { aggregate, count } = $derived(await leaderboard)}
-				<div class="flex flex-wrap justify-center gap-2 p-4">
+			<div class="flex flex-wrap justify-center gap-2 p-4">
+				{#if leaderboardData.ready}
+					{const { aggregate, count } = $derived(leaderboardData.current)}
 					<span class="chip preset-filled-brand font-normal">
 						Tracked {aggregate.stats.count}/{count}
 					</span>
@@ -110,8 +106,12 @@
 							).toLocaleString()}
 						</span>
 					{/each}
-				</div>
-			</svelte:boundary>
+				{:else}
+					{#each { length: 9 }}
+						<div class="h-6 placeholder w-16 animate-pulse odd:w-24"></div>
+					{/each}
+				{/if}
+			</div>
 		</div>
 	</aside>
 	<article
@@ -124,7 +124,7 @@
 			{const onSelect = async ({ value }: { value: string }) => {
 				loading = true;
 				try {
-					await goto(`/profiles/top/${value}`, { replace: true, reset: false });
+					await goto(`/profiles/top/${value}`, { replace: true });
 				} finally {
 					loading = false;
 				}
@@ -132,17 +132,8 @@
 
 			<Menu {onSelect}>
 				<Menu.Trigger class="btn preset-filled-brand" disabled={loading}>
-					{const label = $derived(params.leaderboard ?? "rank.player")}
-					{#if loading || leaderboard.loading}
-						{#if !loading}
-							#{label}
-						{/if}
-
-						<LoaderIcon class="animate-spin" />
-					{:else}
-						#{label}
-						<ChevronDown2Icon />
-					{/if}
+					#{params.leaderboard ?? "rank.player"}
+					<ChevronDown2Icon />
 				</Menu.Trigger>
 				<Menu.Positioner>
 					<Menu.Content class="z-10 bg-surface-50-950/95 backdrop-blur-xs">
@@ -396,12 +387,8 @@
 			</Menu>
 		</header>
 
-		<svelte:boundary>
-			{#snippet pending()}
-				<PageLoader class="flex-1" />
-			{/snippet}
-
-			{let { results, next } = $derived(await leaderboard)}
+		{#if leaderboardData.ready}
+			{let { results, next } = $derived(leaderboardData.current)}
 			{#if results.length === 0}
 				<div class="bg-base-200/50 card p-8 text-center">
 					<p class="opacity-75">No entries found for this leaderboard.</p>
@@ -514,6 +501,8 @@
 					{/snippet}
 				</WindowVirtualizer>
 			{/if}
-		</svelte:boundary>
+		{:else}
+			<PageLoader class="flex-1" />
+		{/if}
 	</article>
 </div>
