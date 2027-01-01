@@ -15,17 +15,22 @@ export const getLeaderboard = query(
 		page: z.number().positive().default(1),
 	}),
 	async ({ type, page }) => {
+		const index = await searchPlayerProfiles(redis);
+
+		const pageSize = 25;
+		const offset = (page - 1) * pageSize;
+		const now = Temporal.Now.instant().round({
+			smallestUnit: "hours",
+			roundingMode: "floor",
+		});
+
 		return withCache(
 			{
-				key: `profiles:top:${type}`,
+				key: `profiles:top:${type}:${now}:${page}`,
 				ttl: 60 * 60,
 				useDevalue: false,
 			},
 			async () => {
-				const index = await searchPlayerProfiles(redis);
-
-				const pageSize = 25;
-				const offset = (page - 1) * pageSize;
 				const [results, aggregate, { count }] = await Promise.all([
 					index.query({
 						offset,
