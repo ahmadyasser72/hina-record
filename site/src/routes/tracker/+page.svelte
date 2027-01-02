@@ -21,6 +21,12 @@
 
 	const isLarge = new MediaQuery("width >= 64rem");
 	const isExtraLarge = new MediaQuery("width >= 80rem");
+
+	const now = Temporal.Now.instant();
+	const isActive = ({ startAt, endAt }: (typeof data.references)[number]) => {
+		const { compare } = Temporal.Instant;
+		return compare(now, startAt) > 0 && compare(endAt, now) > 0;
+	};
 </script>
 
 {#snippet card(reference: (typeof data.references)[number])}
@@ -30,7 +36,10 @@
 			"/tracker/[reference_id=tracker]/[[music_id=id]]/[[type=tracker-type]]",
 			{ reference_id: reference.id },
 		)}
-		class="relative block h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
+		class={[
+			"relative block h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20",
+			!isActive(reference) && "grayscale-80",
+		]}
 	>
 		{const assetBundleName = $derived(
 			reference.data.metadata.case === "monthly"
