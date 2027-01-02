@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import Volume2Icon from "@iconify-svelte/pixelarticons/volume-2";
 	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
 	import { chunk } from "es-toolkit";
@@ -111,7 +112,9 @@
 								}
 
 								audio ??= new Audio(
-									`/proxy/bestdori/stamp.audio/${stamp.voice}.mp3`,
+									resolve("/proxy/bestdori/stamp.audio/[name].mp3", {
+										name: stamp.voice,
+									}),
 								);
 								audio.addEventListener("ended", () => (playing = false), {
 									once: true,
@@ -128,7 +131,9 @@
 							disabled={playing}
 						>
 							<img
-								src="/proxy/bestdori/stamp.image/{stamp.image}.png"
+								src={resolve("/proxy/bestdori/stamp.image/[name].png", {
+									name: stamp.image,
+								})}
 								alt={stamp.image}
 								loading="lazy"
 								class="aspect-40/33 w-full"

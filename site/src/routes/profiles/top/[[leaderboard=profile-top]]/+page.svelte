@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import ChevronDown2Icon from "@iconify-svelte/pixelarticons/chevron-down-2";
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import CrownIcon from "@iconify-svelte/pixelarticons/crown";
@@ -12,6 +13,7 @@
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
 	import PageLoader from "#lib/components/page-loader.svelte";
 	import { toIsoDate } from "#lib/date.ts";
+	import { ProfileLeaderboard } from "#lib/schema.ts";
 	import {
 		MusicClearKind,
 		MusicDifficulty,
@@ -42,15 +44,15 @@
 	<aside
 		class="top-2 z-10 mx-auto flex h-max w-full flex-col gap-2 lg:sticky lg:order-2 lg:w-96"
 	>
-		{let selected = $state("top")}
+		{let selected = $state<"list" | "top">("top")}
 		{let loading = $state(false)}
 		<SegmentedControl
 			value={selected}
 			onValueChange={async ({ value }) => {
-				selected = value!;
+				selected = value as typeof selected;
 				loading = true;
 				try {
-					await goto(`/profiles/${value}`);
+					await goto(resolve(`profiles/${selected}`));
 				} finally {
 					loading = false;
 				}
@@ -124,7 +126,12 @@
 			{const onSelect = async ({ value }: { value: string }) => {
 				loading = true;
 				try {
-					await goto(`/profiles/top/${value}`, { replace: true });
+					await goto(
+						resolve("/profiles/top/[[leaderboard=profile-top]]", {
+							leaderboard: value as ProfileLeaderboard,
+						}),
+						{ replace: true },
+					);
 				} finally {
 					loading = false;
 				}
@@ -415,9 +422,14 @@
 				<WindowVirtualizer data={ranked} getKey={({ uid }) => uid}>
 					{#snippet children(entry, idx)}
 						<a
-							href="/profiles/{entry.uid}/{toIsoDate(
-								new Date(entry.timestamp),
-							)}"
+							href={resolve("/profiles/[uid=uid]/[date=iso-date]", {
+								uid: entry.uid,
+								date: toIsoDate(
+									new Date(entry.timestamp)
+										.toTemporalInstant()
+										.toZonedDateTimeISO("UTC"),
+								),
+							})}
 							class="grid gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:px-4"
 						>
 							<div class="flex items-center gap-x-3 md:gap-x-4">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import ArrowRightIcon from "@iconify-svelte/pixelarticons/arrow-right";
 	import ChevronDownIcon from "@iconify-svelte/pixelarticons/chevron-down";
@@ -282,7 +283,10 @@
 				{const date = $derived(toIsoDate(profile.timestamp))}
 				<a
 					class="btn-icon preset-filled-brand btn-lg"
-					href="/profiles/{data.uid}/{date}"
+					href={resolve("/profiles/[uid=uid]/[date=iso-date]", {
+						uid: data.uid,
+						date,
+					})}
 					data-sveltekit-reset="false"
 				>
 					<EyeIcon />

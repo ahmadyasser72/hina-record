@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import HomeIcon from "@iconify-svelte/pixelarticons/home";
 
 	import * as gifs from "#lib/assets/gifs/index.ts";
@@ -18,7 +19,7 @@
 		<p class="text-center text-sm font-medium text-error-700-300">
 			Error {error.status}: {error.message}
 		</p>
-		<a href="/" class="btn preset-filled-brand">
+		<a href={resolve("/")} class="btn preset-filled-brand">
 			<HomeIcon />
 			Back to home
 		</a>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from "$app/env";
+	import { resolve } from "$app/paths";
 	import DateTimeIcon from "@iconify-svelte/pixelarticons/date-time";
 	import ZapIcon from "@iconify-svelte/pixelarticons/zap";
 	import { startCase } from "es-toolkit";
@@ -25,7 +26,10 @@
 {#snippet card(reference: (typeof data.references)[number])}
 	{const slug = $derived(reference.id.replace(":", "-"))}
 	<a
-		href="/tracker/{reference.id}"
+		href={resolve(
+			"/tracker/[reference_id=tracker]/[[music_id=id]]/[[type=tracker-type]]",
+			{ reference_id: reference.id },
+		)}
 		class="relative block h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
 	>
 		{const assetBundleName = $derived(
@@ -35,7 +39,9 @@
 		)}
 		{#if assetBundleName}
 			<img
-				src="/proxy/bestdori/tracker.background/{assetBundleName}.png"
+				src={resolve("/proxy/bestdori/tracker.background/[asset].png", {
+					asset: assetBundleName,
+				})}
 				class="absolute size-full rounded-container object-cover opacity-40 brightness-115 dark:brightness-80"
 				alt={reference.name}
 				style:view-transition-name="tracker-background-{slug}"
@@ -43,7 +49,9 @@
 
 			<header class="pt-2 pb-4">
 				<img
-					src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"
+					src={resolve("/proxy/bestdori/tracker.logo/[asset].png", {
+						asset: assetBundleName,
+					})}
 					class="aspect-9/4 w-full"
 					alt={reference.name}
 					style:view-transition-name="tracker-banner-{slug}"

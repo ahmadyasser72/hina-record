@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import CircleInfoIcon from "@iconify-svelte/pixelarticons/circle-info";
 	import { Popover, Portal, usePopover } from "@skeletonlabs/skeleton-svelte";
 	import { omit, round, sum, sumBy } from "es-toolkit";
@@ -73,7 +74,10 @@
 				{const { illust } = $derived(member.value)}
 				<div class="absolute inset-0">
 					<img
-						src="/proxy/bestdori/card.splash/{member.resourceSetName}/{illust}.png"
+						src={resolve(
+							"/proxy/bestdori/card.splash/[resource]/[illust].png",
+							{ resource: member.resourceSetName, illust },
+						)}
 						loading="lazy"
 						alt={member.resourceSetName}
 						class="size-full rounded-container object-cover"

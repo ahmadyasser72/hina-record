@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from "$app/env";
 	import { goto, invalidate } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import ArrowBigUpIcon from "@iconify-svelte/pixelarticons/arrow-big-up";
 	import AvatarIcon from "@iconify-svelte/pixelarticons/avatar";
@@ -130,7 +131,7 @@
 	});
 
 	const ranking = $derived(
-		params.musicId ? (`${display}-${params.musicId!}` as const) : display,
+		params.music_id ? (`${display}-${params.music_id!}` as const) : display,
 	);
 
 	setGlobalTracking(() => ({
@@ -214,7 +215,9 @@
 		{#if assetBundleName}
 			<header class="pt-2 pb-4">
 				<img
-					src="/proxy/bestdori/tracker.logo/{assetBundleName}.png"
+					src={resolve("/proxy/bestdori/tracker.logo/[asset].png", {
+						asset: assetBundleName,
+					})}
 					class="mx-auto aspect-9/4 w-full max-w-96"
 					alt={reference.name}
 					style:view-transition-name="tracker-banner-{slug}"
@@ -396,7 +399,14 @@
 					onSelect={async ({ value }) => {
 						const url = new URL(page.url.href);
 						const [display, musicId = 0] = value.split("-");
-						url.pathname = `/tracker/${params.reference_id}/${musicId}/${display}`;
+						url.pathname = resolve(
+							"/tracker/[reference_id=tracker]/[[music_id=id]]/[[type=tracker-type]]",
+							{
+								reference_id: params.reference_id,
+								music_id: Number(musicId),
+								type: display as typeof params.type,
+							},
+						);
 						await goto(url, { replace: true, reset: false });
 
 						track("tracker.select-ranking", { ranking: value });
@@ -585,7 +595,7 @@
 					}}
 					disabled={
 						reference.snapshots.length === 0 ||
-						!!params.musicId ||
+						!!params.music_id ||
 						display === "border"
 					}
 				>
@@ -699,7 +709,7 @@
 						loader="manual"
 						class="grid gap-y-2 px-3 py-2 hover:bg-surface-100-900/40 md:px-4"
 						onclick={async function () {
-							const musicId = params.musicId ?? 0;
+							const { music_id: musicId = 0 } = params;
 							const { snapshots } = await getPlayerSnapshots({
 								referenceId: params.reference_id,
 								musicId,
@@ -771,7 +781,7 @@
 																: "preset-outlined-surface-500",
 														]}
 													>
-														{#if recentlyPlayed || params.musicId}
+														{#if recentlyPlayed || params.music_id}
 															<ClockIcon />
 														{:else}
 															<BedIcon />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto, snapshot } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import ChevronRightIcon from "@iconify-svelte/pixelarticons/chevron-right";
 	import ClockIcon from "@iconify-svelte/pixelarticons/clock";
 	import CollapseIcon from "@iconify-svelte/pixelarticons/collapse";
@@ -24,7 +25,7 @@
 	import * as assets from "#lib/bang-dream.ts";
 	import * as BangDream from "#lib/components/bang-dream/index.ts";
 	import PageLoader from "#lib/components/page-loader.svelte";
-	import { dateFormat } from "#lib/date.ts";
+	import { dateFormat, toIsoDate } from "#lib/date.ts";
 	import {
 		GbpBand,
 		GbpCharacter,
@@ -204,15 +205,15 @@
 </script>
 
 <div class="flex min-h-full flex-col gap-4">
-	{let selected = $state("list")}
+	{let selected = $state<"list" | "top">("list")}
 	{let loading = $state(false)}
 	<SegmentedControl
 		value={selected}
 		onValueChange={async ({ value }) => {
-			selected = value!;
+			selected = value as typeof selected;
 			loading = true;
 			try {
-				await goto(`/profiles/${value}`);
+				await goto(resolve(`profiles/${selected}`));
 			} finally {
 				loading = false;
 			}
@@ -769,7 +770,10 @@
 
 				<a
 					class="block h-max w-full divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20"
-					href="/profiles/{uid}/{date.toString().split('T')[0]}"
+					href={resolve("/profiles/[uid=uid]/[date=iso-date]", {
+						uid,
+						date: toIsoDate(date),
+					})}
 				>
 					<div class="flex flex-col gap-1 px-2 py-1.5 sm:py-2">
 						<div class="mx-auto flex flex-wrap-reverse justify-center gap-0.5">

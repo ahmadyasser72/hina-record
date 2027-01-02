@@ -1,3 +1,4 @@
+import { resolve } from "$app/paths";
 import { error } from "@sveltejs/kit";
 
 import { dateFormat } from "#lib/date.ts";
@@ -140,7 +141,10 @@ export const load: PageServerLoad = async ({ params }) => {
 		description: `${username} (${params.uid}) profile at ${dateFormat(profile.timestamp)}`,
 		background: avatar
 			? {
-					src: `/proxy/bestdori/card.splash/${avatar.resourceSetName}/${avatar.illust}.png`,
+					src: resolve("/proxy/bestdori/card.splash/[resource]/[illust].png", {
+						resource: avatar.resourceSetName,
+						illust: avatar.illust,
+					}),
 					alt: avatar.prefix,
 					class: "opacity-80 blur-sm brightness-60 dark:brightness-40",
 					"view-transition-name": `avatar-${params.uid}`,

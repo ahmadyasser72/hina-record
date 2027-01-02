@@ -1,3 +1,4 @@
+import { resolve } from "$app/paths";
 import { error } from "@sveltejs/kit";
 import z from "zod";
 
@@ -6,9 +7,14 @@ import { withCache, db } from "#lib/server/db.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params, url, depends }) => {
-	const { reference_id, musicId = 0, type = "t10" } = params;
+	const {
+		reference_id: referenceId,
+		music_id: musicId = 0,
+		type = "t10",
+	} = params;
+
 	const timestampQuery = z.coerce.number().parse(url.searchParams.get("t"));
-	const key = `tracker:${type}:${reference_id}:${musicId}:${timestampQuery || "latest"}`;
+	const key = `tracker:${type}:${referenceId}:${musicId}:${timestampQuery || "latest"}`;
 	depends(key);
 
 	const now = Temporal.Now.instant();
@@ -20,7 +26,7 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 
 	const t10 = () =>
 		db.query.trackerReferences.findFirst({
-			where: { id: reference_id },
+			where: { id: referenceId },
 			with: {
 				snapshots: {
 					columns: { id: true, timestamp: true },
@@ -61,7 +67,7 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 		});
 	const borders = () =>
 		db.query.trackerReferences.findFirst({
-			where: { id: reference_id },
+			where: { id: referenceId },
 			with: {
 				snapshots: {
 					columns: { id: true, timestamp: true },
@@ -123,9 +129,13 @@ export const load: PageServerLoad = async ({ params, url, depends }) => {
 
 		title: `${reference.name} tracker`,
 		description: `View detailed rankings and player statistics for tracker ${reference.name}.`,
-		image: `/proxy/bestdori/tracker.logo/${assetBundleName}.png`,
+		image: resolve("/proxy/bestdori/tracker.logo/[asset].png", {
+			asset: assetBundleName!,
+		}),
 		background: {
-			src: `/proxy/bestdori/tracker.background/${assetBundleName}.png`,
+			src: resolve("/proxy/bestdori/tracker.background/[asset].png", {
+				asset: assetBundleName!,
+			}),
 			alt: reference.name,
 			class: "brightness-115 dark:brightness-40",
 			"view-transition-name": `tracker-background-${reference.id.replace(":", "-")}`,

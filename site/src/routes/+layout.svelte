@@ -2,6 +2,7 @@
 	import { dev } from "$app/env";
 	import { INSIGHTFLARE_SCRIPT_URL } from "$app/env/public";
 	import { onNavigate } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import { page, updated } from "$app/state";
 	import AvatarCircleIcon from "@iconify-svelte/pixelarticons/avatar-circle";
 	import Calendar2Icon from "@iconify-svelte/pixelarticons/calendar-2";
@@ -32,9 +33,9 @@
 	let { children }: LayoutProps = $props();
 
 	const links = [
-		{ label: "Tracker", href: "/tracker", icon: Calendar2Icon },
-		{ label: "Profiles", href: "/profiles", icon: AvatarCircleIcon },
-		{ label: "Stamps", href: "/stamps", icon: SmileIcon },
+		{ label: "Tracker", href: resolve("/tracker"), icon: Calendar2Icon },
+		{ label: "Profiles", href: resolve("/profiles"), icon: AvatarCircleIcon },
+		{ label: "Stamps", href: resolve("/stamps"), icon: SmileIcon },
 	];
 
 	let bottomSheet = $state<SheetAction>();
@@ -142,7 +143,7 @@
 		style="view-transition-name: app-sidebar"
 	>
 		<Navigation.Header class="flex gap-4">
-			<a href="/" class="btn flex-1 preset-tonal-brand btn-lg">
+			<a href={resolve("/")} class="btn flex-1 preset-tonal-brand btn-lg">
 				<FaviconSvg />
 				Hiina
 			</a>
@@ -188,7 +189,7 @@
 	<Sheet bind:sheet={bottomSheet}>
 		{#snippet header()}
 			<div class="flex items-center justify-between">
-				<a href="/" class="btn preset-tonal-brand btn-lg">
+				<a href={resolve("/")} class="btn preset-tonal-brand btn-lg">
 					<FaviconSvg />
 					Hiina
 				</a>

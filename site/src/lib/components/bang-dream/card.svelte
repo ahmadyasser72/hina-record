@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import type { HTMLAttributes } from "svelte/elements";
 
 	import * as assets from "#lib/bang-dream.ts";
@@ -32,7 +33,11 @@
 <div class={["relative size-16 select-none", className]} {...rest}>
 	<img
 		class="size-full"
-		src="/proxy/bestdori/card.icon/{situationId}/{data.resourceSetName}/{illust}.png"
+		src={resolve("/proxy/bestdori/card.icon/[id=id]/[resource]/[illust].png", {
+			id: situationId,
+			resource: data.resourceSetName,
+			illust,
+		})}
 		alt={data.resourceSetName}
 		loading="lazy"
 	/>
