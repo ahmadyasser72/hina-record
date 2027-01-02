@@ -404,7 +404,7 @@
 	class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 lg:grid-cols-[1fr_auto]"
 >
 	<aside
-		class="sticky top-2 z-10 mx-auto flex h-max w-full flex-col gap-0.5 lg:order-2 lg:w-96"
+		class="top-2 z-10 mx-auto flex h-max w-full flex-col gap-0.5 lg:sticky lg:order-2 lg:w-96"
 	>
 		{#if previous}
 			{const changes = $derived(
