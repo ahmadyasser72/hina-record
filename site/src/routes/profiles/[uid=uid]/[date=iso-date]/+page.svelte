@@ -276,6 +276,7 @@
 						});
 					}}
 					class="btn-icon preset-tonal btn-lg"
+					disabled={!data.profile.previous && !data.profile.next}
 				>
 					<ExpandIcon />
 				</button>
