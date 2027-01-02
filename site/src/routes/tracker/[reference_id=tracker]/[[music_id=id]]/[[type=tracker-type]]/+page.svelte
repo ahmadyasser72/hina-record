@@ -388,7 +388,7 @@
 	</aside>
 
 	<article
-		class="flex flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/50"
+		class="flex h-max flex-col gap-1 card border border-surface-300-700 bg-surface-50-950/50"
 		style:view-transition-name="ranking-list"
 	>
 		<header
