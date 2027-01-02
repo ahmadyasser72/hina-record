@@ -52,11 +52,10 @@
 </script>
 
 <script lang="ts">
-	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
 	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
-	import { sentenceCase } from "es-toolkit";
 
 	import { track } from "#lib/analytics.ts";
+	import PageLoader from "#lib/components/page-loader.svelte";
 
 	let { data, tracker }: Pick<ProfileSheetProps, "data" | "tracker"> = $props();
 
@@ -122,10 +121,7 @@
 
 {#key chartType}
 	{#await charts[chartType]()}
-		<div class="flex flex-col items-center justify-center gap-1 py-8">
-			<LoaderIcon class="size-12 animate-spin" />
-			Loading {sentenceCase(chartType)}...
-		</div>
+		<PageLoader class="py-8" />
 	{:then { default: Chart }}
 		<Chart {hourlyData} {activityScale} />
 	{/await}
