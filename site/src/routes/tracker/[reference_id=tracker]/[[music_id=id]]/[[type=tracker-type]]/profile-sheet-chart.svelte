@@ -53,6 +53,7 @@
 
 <script lang="ts">
 	import LoaderIcon from "@iconify-svelte/pixelarticons/loader";
+	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
 	import { sentenceCase } from "es-toolkit";
 
 	import { track } from "#lib/analytics.ts";
@@ -79,21 +80,43 @@
 </script>
 
 <div class="flex flex-col gap-4 pb-4">
-	<div class="flex flex-wrap items-center gap-4">
-		<label class="label">
-			<span class="label-text">Activity scale</span>
-			<select class="select field-sm" bind:value={activityScale}>
-				<option value="points">Points</option>
-				<option value="games">Games</option>
-			</select>
-		</label>
-		<label class="label">
-			<span class="label-text">Chart type</span>
-			<select class="select field-sm" bind:value={chartType}>
-				<option value="heatmap">Heatmap</option>
-				<option value="treemap">Treemap</option>
-			</select>
-		</label>
+	<div class="flex justify-center gap-x-4 gap-y-2 max-sm:flex-col">
+		<SegmentedControl
+			value={chartType}
+			onValueChange={({ value }) => (chartType = value as typeof chartType)}
+		>
+			<SegmentedControl.Label>Chart type</SegmentedControl.Label>
+			<SegmentedControl.Control>
+				<SegmentedControl.Indicator />
+				<SegmentedControl.Item value="heatmap">
+					<SegmentedControl.ItemText>Heatmap</SegmentedControl.ItemText>
+					<SegmentedControl.ItemHiddenInput />
+				</SegmentedControl.Item>
+				<SegmentedControl.Item value="treemap">
+					<SegmentedControl.ItemText>Treemap</SegmentedControl.ItemText>
+					<SegmentedControl.ItemHiddenInput />
+				</SegmentedControl.Item>
+			</SegmentedControl.Control>
+		</SegmentedControl>
+		<SegmentedControl
+			value={activityScale}
+			onValueChange={({ value }) =>
+				(activityScale = value as typeof activityScale)
+			}
+		>
+			<SegmentedControl.Label>Activity scale</SegmentedControl.Label>
+			<SegmentedControl.Control>
+				<SegmentedControl.Indicator />
+				<SegmentedControl.Item value="points">
+					<SegmentedControl.ItemText>Points</SegmentedControl.ItemText>
+					<SegmentedControl.ItemHiddenInput />
+				</SegmentedControl.Item>
+				<SegmentedControl.Item value="games">
+					<SegmentedControl.ItemText>Games</SegmentedControl.ItemText>
+					<SegmentedControl.ItemHiddenInput />
+				</SegmentedControl.Item>
+			</SegmentedControl.Control>
+		</SegmentedControl>
 	</div>
 </div>
 

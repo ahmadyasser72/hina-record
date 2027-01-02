@@ -4,6 +4,7 @@
 	import BedIcon from "@iconify-svelte/pixelarticons/bed";
 	import GamepadIcon from "@iconify-svelte/pixelarticons/gamepad";
 	import HourglassIcon from "@iconify-svelte/pixelarticons/hourglass";
+	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
 	import { sumBy } from "es-toolkit";
 
 	import DisplayDate from "#lib/components/display-date.svelte";
@@ -106,35 +107,35 @@
 	</span>
 {/snippet}
 
-<div class="flex flex-col items-center gap-2 pb-4">
-	<label class="label w-64">
-		<span class="label-text">Max session break (minutes)</span>
-		<select
-			class="select field-sm"
-			bind:value={maxSessionBreak}
-			defaultValue={30}
-		>
-			{#each Array.from({ length: 6 }, (_, idx) => (idx + 1) * 15) as value}
-				<option {value}>{value} minutes</option>
+<div class="mx-auto grid w-max gap-4 pb-4">
+	<SegmentedControl
+		value={maxSessionBreak.toString()}
+		onValueChange={({ value }) => (maxSessionBreak = Number(value))}
+	>
+		<SegmentedControl.Label>Max session break</SegmentedControl.Label>
+		<SegmentedControl.Control>
+			<SegmentedControl.Indicator />
+
+			{#each [15, 30, 60, 120].map(String) as minutes}
+				<SegmentedControl.Item value={minutes}>
+					<SegmentedControl.ItemText>{minutes}m</SegmentedControl.ItemText>
+					<SegmentedControl.ItemHiddenInput />
+				</SegmentedControl.Item>
 			{/each}
-		</select>
-	</label>
-	<div class="flex flex-wrap gap-4">
-		<label class="flex items-center gap-x-1">
+		</SegmentedControl.Control>
+	</SegmentedControl>
+	<div class="flex flex-wrap justify-evenly gap-x-4 gap-y-2">
+		<label class="flex items-center gap-x-2">
 			<input
-				class="checkbox size-elem-sm"
+				class="checkbox"
 				type="checkbox"
 				bind:checked={displayRankChanges}
 			/>
-			<span class="label-text">Display rank changes</span>
+			<p>Rank changes</p>
 		</label>
-		<label class="flex items-center gap-x-1">
-			<input
-				class="checkbox size-elem-sm"
-				type="checkbox"
-				bind:checked={displayMetrics}
-			/>
-			<span class="label-text">Display metrics</span>
+		<label class="flex items-center gap-x-2">
+			<input class="checkbox" type="checkbox" bind:checked={displayMetrics} />
+			<p>Metrics</p>
 		</label>
 	</div>
 </div>

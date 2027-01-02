@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SegmentedControl } from "@skeletonlabs/skeleton-svelte";
 	import { schemeTableau10 } from "d3-scale-chromatic";
 	import { groupBy } from "es-toolkit";
 	import { BarChart, defaultChartPadding, Tooltip } from "layerchart";
@@ -75,15 +76,32 @@
 	/>
 {/snippet}
 
-<label class="label pb-2">
-	<span class="label-text">Interval</span>
-	<select class="select field-sm" bind:value={hoursInterval}>
-		<option value={6}>6 hours</option>
-		<option value={8}>8 hours</option>
-		<option value={12}>12 hours</option>
-		<option value={24}>24 hours / 1 day</option>
-	</select>
-</label>
+<SegmentedControl
+	value={hoursInterval.toString()}
+	onValueChange={({ value }) => (hoursInterval = Number(value))}
+	class="pb-4"
+>
+	<SegmentedControl.Label>Interval</SegmentedControl.Label>
+	<SegmentedControl.Control>
+		<SegmentedControl.Indicator />
+		<SegmentedControl.Item value="6">
+			<SegmentedControl.ItemText>6H</SegmentedControl.ItemText>
+			<SegmentedControl.ItemHiddenInput />
+		</SegmentedControl.Item>
+		<SegmentedControl.Item value="8">
+			<SegmentedControl.ItemText>8H</SegmentedControl.ItemText>
+			<SegmentedControl.ItemHiddenInput />
+		</SegmentedControl.Item>
+		<SegmentedControl.Item value="12">
+			<SegmentedControl.ItemText>12H</SegmentedControl.ItemText>
+			<SegmentedControl.ItemHiddenInput />
+		</SegmentedControl.Item>
+		<SegmentedControl.Item value="24">
+			<SegmentedControl.ItemText>24H</SegmentedControl.ItemText>
+			<SegmentedControl.ItemHiddenInput />
+		</SegmentedControl.Item>
+	</SegmentedControl.Control>
+</SegmentedControl>
 
 <BarChart
 	data={windowed}
