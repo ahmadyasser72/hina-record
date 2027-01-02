@@ -514,7 +514,7 @@
 				</WindowVirtualizer>
 			{/if}
 		{:else}
-			<PageLoader class="flex-1" />
+			<PageLoader class="flex-1 py-12" />
 		{/if}
 	</article>
 </div>
