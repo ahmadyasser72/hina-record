@@ -29,12 +29,14 @@
 </script>
 
 <WindowMasonry
-	data={data.references}
+	data={data.references
+		.map((reference) => ({ ...reference, active: isActive(reference) }))
+		.toSorted((a, b) => Number(b.active) - Number(a.active))}
 	lanes={isExtraLarge.current ? 3 : isLarge.current ? 2 : 1}
 	getKey={({ id }) => id}
 	gap={8}
 >
-	{#snippet children(reference: (typeof data.references)[number])}
+	{#snippet children(reference)}
 		{const slug = $derived(reference.id.replace(":", "-"))}
 		<a
 			href={resolve(
@@ -43,7 +45,7 @@
 			)}
 			class={[
 				"relative block h-max divide-y divide-surface-500/50 card border border-surface-200-800 bg-surface-50-950/20",
-				!isActive(reference) && "grayscale-80",
+				!reference.active && "grayscale-80",
 			]}
 		>
 			{const assetBundleName = $derived(
